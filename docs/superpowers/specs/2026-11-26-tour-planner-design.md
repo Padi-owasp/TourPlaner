@@ -84,6 +84,8 @@ flowchart LR
 
 ## User flow
 
+The tool opens with a map of Switzerland showing the base map and the cycle route overlay.
+
 1. **Waypoints**: the user enters start, destination and optional intermediate points in order (type a place, geocoded via the backend, or click on the map). Consecutive waypoints form a *leg*.
 2. **Route candidates**: for each leg the backend searches a corridor along the leg (a strip around the straight line, split into tiles so long legs of 1000+ km stay within Overpass fair use) for cycle route relations in OpenStreetMap (`network` = `icn`, `ncn`, `rcn`; `lcn` optionally). The map shows them colored by level, the side panel lists them sorted international → national → regional, then by how well they run in the leg's direction.
 3. **Select routes**: the user clicks candidates to add them to a leg. The tool orders them along the leg's direction; the user can reorder.
@@ -113,7 +115,7 @@ The file format carries a `version` field so older files can be migrated when th
 | Route candidates, accommodations | Overpass API | tags-only queries for candidates; geometry fetched separately |
 | Route geometry | Waymarked Trails API (GPX/GeoJSON per relation) | fallback: Overpass with geometry |
 | Gap routing | BRouter (public brouter.de first; own Docker instance if limits bite) | profile `trekking` |
-| Base map | OpenFreeMap vector tiles | free, no key |
+| Base map | OpenFreeMap vector tiles, Positron style | free, no key |
 | Cycle route overlay | Waymarked Trails cycling tiles | shows all official routes visually |
 | Booking | Booking.com search URL | link only |
 

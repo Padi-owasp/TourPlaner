@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** The tool opens with a map centered on Switzerland (OpenFreeMap Positron) showing the Waymarked Trails cycling route overlay, with pan, zoom and visible attribution.
 
@@ -102,8 +102,8 @@
 
 **Files:** `docs/superpowers/specs/2026-11-26-tour-planner-design.md`, `.claude/CLAUDE.md`, `docs/epics/E0-foundation.md`, this plan
 
-- [ ] **Step 1: Design doc** — external services table: base map "OpenFreeMap Positron style"; add start view Switzerland to the user flow intro.
-- [ ] **Step 2: CLAUDE.md** — tests line: browser integration tests use Playwright for Java with external services faked; devcontainer installs browser libraries.
-- [ ] **Step 3: Documentation check** — handbook: the map chapter with picture is delivered by S0.3 (screenshot capture); glossary: add "Base map" and "Cycle route overlay". Record here.
-- [ ] **Step 4: Story status** — S0.2 `done`; plan status `finished`.
-- [ ] **Step 5: Run** `cd backend && ./gradlew build` → BUILD SUCCESSFUL. **Commit** "Document map; mark S0.2 done".
+- [x] **Step 1: Design doc** — external services table: base map "OpenFreeMap Positron style"; add start view Switzerland to the user flow intro.
+- [x] **Step 2: CLAUDE.md** — tests line: browser integration tests use Playwright for Java with external services faked; devcontainer installs browser libraries.
+- [x] **Step 3: Documentation check** — handbook: the map chapter with picture is delivered by S0.3 (screenshot capture); glossary: added "Base map" and "Cycle route overlay". Checked.
+- [x] **Step 4: Story status** — S0.2 `done`; plan status `finished`.
+- [x] **Step 5: Run** `cd backend && ./gradlew build` → BUILD SUCCESSFUL. **Commit** "Document map; mark S0.2 done".
