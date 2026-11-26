@@ -5,7 +5,6 @@ plugins {
 
 repositories {
     mavenCentral()
-    mavenLocal()
 }
 
 val quarkusPlatformGroupId = project.property("quarkusPlatformGroupId") as String
