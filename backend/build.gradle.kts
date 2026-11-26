@@ -42,12 +42,25 @@ sourceSets {
     }
 }
 
-tasks.named<Test>("quarkusIntTest") {
+val quarkusIntTest = tasks.named<Test>("quarkusIntTest") {
     environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
+    useJUnitPlatform { excludeTags("handbook") }
+}
+
+tasks.register<Test>("handbookScreenshots") {
+    group = "documentation"
+    description = "Regenerates the handbook screenshots (needs internet)."
+    testClassesDirs = quarkusIntTest.get().testClassesDirs
+    classpath = quarkusIntTest.get().classpath
+    useJUnitPlatform { includeTags("handbook") }
+    dependsOn("quarkusBuild")
+    outputs.upToDateWhen { false }
+    environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
+    systemProperty("handbook.imagesDir", file("../docs/handbook/images").path)
 }
 
 tasks.check {
-    dependsOn(tasks.named("quarkusIntTest"))
+    dependsOn(quarkusIntTest)
 }
 
 tasks.named("quarkusAppPartsBuild") {
