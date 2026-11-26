@@ -66,15 +66,15 @@
 **Interfaces:**
 - Produces: `renderAppShell(root: HTMLElement): void` — renders an `<h1>` with text `TourPlaner` and an empty `<div id="map">` (container for S0.2). npm scripts `dev` (vite), `build`, `test` (`vitest run`). `index.html` has `<title>TourPlaner</title>`. Build output `frontend/dist`.
 
-- [ ] **Step 1: Scaffold** non-interactively with a pinned create-vite version and template `vanilla-ts` into `frontend/` (no "install and start" prompt; agent must not hang). Remove template demo code and assets; set `<title>TourPlaner</title>`; add `vitest` and `jsdom` dev dependencies; Vitest environment `jsdom`, include `test/**/*.test.ts`.
-- [ ] **Step 2: Add stub** `export function renderAppShell(root: HTMLElement): void {}` in `src/appShell.ts`.
-- [ ] **Step 3: Write failing tests** `appShell.test.ts`:
+- [x] **Step 1: Scaffold** non-interactively with a pinned create-vite version and template `vanilla-ts` into `frontend/` (no "install and start" prompt; agent must not hang). Remove template demo code and assets; set `<title>TourPlaner</title>`; add `vitest` and `jsdom` dev dependencies; Vitest environment `jsdom`, include `test/**/*.test.ts`.
+- [x] **Step 2: Add stub** `export function renderAppShell(root: HTMLElement): void {}` in `src/appShell.ts`.
+- [x] **Step 3: Write failing tests** `appShell.test.ts`:
   - `renders the application title` — after `renderAppShell(root)`, `root.querySelector('h1')?.textContent` equals `'TourPlaner'`
   - `provides a map container` — `root.querySelector('#map')` is not null
-- [ ] **Step 4: Run** `cd frontend && npm test` — expected FAIL on both assertions.
-- [ ] **Step 5: Implement** `renderAppShell`; `src/main.ts` calls it with `#app`.
-- [ ] **Step 6: Run** `npm test` → PASS; `npm run build` → `dist/index.html` exists.
-- [ ] **Step 7: Commit** "Add Vite frontend skeleton with app shell".
+- [x] **Step 4: Run** `cd frontend && npm test` — expected FAIL on both assertions.
+- [x] **Step 5: Implement** `renderAppShell`; `src/main.ts` calls it with `#app`.
+- [x] **Step 6: Run** `npm test` → PASS; `npm run build` → `dist/index.html` exists.
+- [x] **Step 7: Commit** "Add Vite frontend skeleton with app shell".
 
 ### Task 3: Backend serves frontend; one build command
 
