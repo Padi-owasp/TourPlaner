@@ -1,0 +1,14 @@
+{
+  "version": 8,
+  "sources": {
+    "base": {
+      "type": "geojson",
+      "data": { "type": "FeatureCollection", "features": [] },
+      "attribution": "© OpenFreeMap © OpenStreetMap contributors"
+    }
+  },
+  "layers": [
+    { "id": "background", "type": "background", "paint": { "background-color": "#eeeeee" } },
+    { "id": "base", "type": "fill", "source": "base" }
+  ]
+}

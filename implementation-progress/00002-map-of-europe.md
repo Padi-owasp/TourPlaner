@@ -85,18 +85,18 @@
 - Consumes: Task 2 config exports; `#map` from `renderAppShell`.
 - Produces: `createMap(container: HTMLElement): Map` (named imports from `maplibre-gl`, no default export; module sets the worker URL once) — style `BASE_STYLE_URL`, `INITIAL_VIEW`, `NavigationControl` (zoom buttons, no compass), metric `ScaleControl`, attribution not collapsed; on `load` adds `cyclingOverlaySource()` and `cyclingOverlayLayer()`. `main.ts`: `renderAppShell(app)` then `createMap(app.querySelector<HTMLElement>('#map')!)`. CSS: page fills the viewport, `#map` takes all space below the title; import `maplibre-gl/dist/maplibre-gl.css`.
 
-- [ ] **Step 1: Browser prerequisites** — `npx -y playwright@1.65.1 install --with-deps chromium` (no `sudo` prefix; it elevates itself). Same command as `postCreateCommand` in `.devcontainer/devcontainer.json`. The npx Playwright version must match the Java version. (System libraries already present in this Codespace.)
-- [ ] **Step 2: Write failing test** `MapIT` (`@QuarkusIntegrationTest`, `@TestHTTPResource("/") URL index`). Per test: Chromium headless, viewport 1280×800; one shared browser (`@BeforeAll`), new context per test; route `https://tiles.openfreemap.org/**` → `fake-tiles/style.json` (minimal v8 style: one `background` layer, one empty `geojson` source `base` with attribution `© OpenFreeMap © OpenStreetMap contributors` **and** a `fill` layer on it — attribution of unused sources is not shown; no sprite/glyphs) and `https://tile.waymarkedtrails.org/**` → `overlay-tile.png`. Waiting uses `page.waitForRequest(predicate, action)` / `page.waitForCondition` and `PlaywrightAssertions.assertThat(…)` (Playwright Java is single-threaded; no sleeps). Tests:
+- [x] **Step 1: Browser prerequisites** — `npx -y playwright@1.65.1 install --with-deps chromium` (no `sudo` prefix; it elevates itself). Same command as `postCreateCommand` in `.devcontainer/devcontainer.json`. The npx Playwright version must match the Java version. (System libraries already present in this Codespace.)
+- [x] **Step 2: Write failing test** `MapIT` (`@QuarkusIntegrationTest`, `@TestHTTPResource("/") URL index`). Per test: Chromium headless, viewport 1280×800; one shared browser (`@BeforeAll`), new context per test; route `https://tiles.openfreemap.org/**` → `fake-tiles/style.json` (minimal v8 style: one `background` layer, one empty `geojson` source `base` with attribution `© OpenFreeMap © OpenStreetMap contributors` **and** a `fill` layer on it — attribution of unused sources is not shown; no sprite/glyphs) and `https://tile.waymarkedtrails.org/**` → `overlay-tile.png`. Waiting uses `page.waitForRequest(predicate, action)` / `page.waitForCondition` and `PlaywrightAssertions.assertThat(…)` (Playwright Java is single-threaded; no sleeps). Tests:
   - `showsTheMap` — `.maplibregl-canvas` visible, bounding box height ≥ 300
   - `startsOverSwitzerland` — overlay tile `/cycling/8/133/90.png` is requested
   - `creditsBaseMapAndCyclingRoutes` — `.maplibregl-ctrl-attrib` text contains `OpenStreetMap` and `Waymarked Trails`
   - `zoomButtonLoadsMoreDetailedTiles` — click `.maplibregl-ctrl-zoom-in` → an overlay request matching `/cycling/9/` occurs
   - `draggingPansTheMap` — mouse drag 768 px to the left → an overlay request at tile zoom 8 with x ≥ 137 occurs
-- [ ] **Step 3: Run** `cd backend && ./gradlew quarkusIntTest` → `MapIT` FAILS (no canvas); `HealthIT`, `FrontendServedIT` pass.
-- [ ] **Step 4: Implement** `createMap.ts` (including worker URL), wire it in `main.ts`, add CSS and the chunk size limit.
-- [ ] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL; `build/test-results/quarkusIntTest/` shows `MapIT` 5/5 passed.
-- [ ] **Step 6: Manual check** — `./gradlew quarkusDev`, open port 8080: Switzerland with grey Positron map, cycle routes visible, zoom/pan work, attribution shown.
-- [ ] **Step 7: Commit** "Show map of Europe with cycling route overlay".
+- [x] **Step 3: Run** `cd backend && ./gradlew quarkusIntTest` → `MapIT` FAILS (no canvas); `HealthIT`, `FrontendServedIT` pass.
+- [x] **Step 4: Implement** `createMap.ts` (including worker URL), wire it in `main.ts`, add CSS and the chunk size limit.
+- [x] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL; `build/test-results/quarkusIntTest/` shows `MapIT` 5/5 passed.
+- [x] **Step 6: Manual check** — `./gradlew quarkusDev`, open port 8080: Switzerland with grey Positron map, cycle routes visible, zoom/pan work, attribution shown.
+- [x] **Step 7: Commit** "Show map of Europe with cycling route overlay".
 
 ### Task 4: Documentation and story status
 

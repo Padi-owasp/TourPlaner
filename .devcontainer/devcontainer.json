@@ -2,11 +2,20 @@
   "name": "TourPlaner",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
-    "ghcr.io/devcontainers/features/java:1": { "version": "25" },
-    "ghcr.io/devcontainers/features/node:1": { "version": "24" }
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
   },
-  "forwardPorts": [8080],
+  "forwardPorts": [
+    8080
+  ],
   "portsAttributes": {
-    "8080": { "label": "TourPlaner" }
-  }
+    "8080": {
+      "label": "TourPlaner"
+    }
+  },
+  "postCreateCommand": "npx -y playwright@1.65.1 install --with-deps chromium"
 }
