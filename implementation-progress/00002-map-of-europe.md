@@ -59,16 +59,16 @@
   - `cyclingOverlaySource(): RasterSourceSpecification`
   - `cyclingOverlayLayer(): RasterLayerSpecification` (id and source = `CYCLING_OVERLAY_ID`)
 
-- [ ] **Step 1: Install** `maplibre-gl@6.19.0` (exact version).
-- [ ] **Step 2: Write failing tests** `mapConfig.test.ts`:
+- [x] **Step 1: Install** `maplibre-gl@6.19.0` (exact version).
+- [x] **Step 2: Write failing tests** `mapConfig.test.ts`:
   - `starts over Switzerland` — center lon in [5.9, 10.5], lat in [45.8, 47.8]; zoom `7`
   - `overlay source serves Waymarked Trails cycling tiles` — type `raster`, tiles `[…cycling/{z}/{x}/{y}.png]`, tileSize 256
   - `overlay source credits Waymarked Trails` — attribution contains `Waymarked Trails` and `https://cycling.waymarkedtrails.org`
   - `overlay layer draws the overlay source` — type `raster`, `source === CYCLING_OVERLAY_ID`
   (spec types via `import type { RasterSourceSpecification, RasterLayerSpecification } from 'maplibre-gl'`)
-- [ ] **Step 3: Run** `npm test` → FAIL (module missing; then add exports with wrong/empty values to see assertion failures).
-- [ ] **Step 4: Implement** `mapConfig.ts` with the Global Constraints values.
-- [ ] **Step 5: Run** `npm test` → PASS. **Commit** "Add map configuration".
+- [x] **Step 3: Run** `npm test` → FAIL (module missing; then add exports with wrong/empty values to see assertion failures).
+- [x] **Step 4: Implement** `mapConfig.ts` with the Global Constraints values.
+- [x] **Step 5: Run** `npm test` → PASS. **Commit** "Add map configuration".
 
 ### Task 3: Map on the page
 
