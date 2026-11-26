@@ -90,7 +90,7 @@
 - Modify: `docs/handbook/README.md` (chapter 1 becomes a link)
 
 - [x] **Step 1: Look up** the route colours in the Waymarked Trails cycling legend (source: Waymarked Trails route style `maps/styles/inc/route_styles.inc` — international red, national blue, regional orange, local purple) and compare with the picture.
-- [x] **Step 2: Write the chapter** (short, rider's view): what TourPlaner does; opening it in the browser; the map — base map, cycle route overlay and what the colours mean, labels like "EV6"; moving and zooming (drag, mouse wheel, + / − buttons, scale bar); the credit line. Picture `images/getting-started-map.png` with a one-line caption.
+- [x] **Step 2: Write the chapter** (short, rider's view): what TourPlaner does; opening it in the browser; the map — base map, cycle route overlay and what the colours mean, labels like "EV6"; moving and zooming (drag, mouse wheel, + / − buttons, scale bar). Picture `images/getting-started-map.png` with a one-line caption.
 - [x] **Step 3: README** — chapter list item 1 links to `01-getting-started.md`.
 - [x] **Step 4: Commit** "Add handbook chapter Getting started".
 

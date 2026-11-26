@@ -31,7 +31,3 @@ The small boxes along a line show the route's name or number, for example **EV6*
 - **Move the map:** drag it with the mouse.
 - **Zoom:** use the mouse wheel, or the **+** and **−** buttons in the top right corner.
 - **Distances:** the scale bar in the bottom left corner shows how long a distance on the map is.
-
-## Credits
-
-The line at the bottom right names the sources of the map data: OpenStreetMap and OpenFreeMap for the base map, Waymarked Trails for the cycle routes.
