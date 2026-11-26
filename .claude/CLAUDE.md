@@ -18,6 +18,7 @@ Run in `backend/`:
 - `./gradlew build` — builds backend and frontend, runs frontend tests (via Quinoa), backend unit tests and integration tests (`quarkusIntTest`, against the packaged jar).
 - `./gradlew quarkusDev` — dev mode on port 8080 with live reload for backend and frontend.
 - `java -jar build/quarkus-app/quarkus-run.jar` — run the packaged application.
+- `./gradlew handbookScreenshots` — regenerates the handbook pictures in `docs/handbook/images` (needs internet; not part of `build`).
 - Frontend only (in `frontend/`): `npm test`, `npm run build`.
 
 ## Module Architecture
@@ -26,6 +27,7 @@ Run in `backend/`:
 - Quinoa builds the frontend into the backend; in dev mode Quarkus forwards UI requests to the Vite dev server.
 - Tests: backend unit tests `backend/src/test/java`, integration tests `backend/src/integration-test/java`; frontend unit tests `frontend/test`.
 - Browser integration tests use Playwright for Java (headless Chromium) against the packaged app, with external services faked via request routing. The devcontainer installs Chromium; keep the npx Playwright version equal to the Java one.
+- Handbook pictures: scenarios in `backend/src/integration-test/java/ch/tourplaner/handbook`, tagged `handbook`, one test method per picture. They load the live map and run only via `handbookScreenshots`.
 
 ## Working Directives
 - Use English in Code, Properties/Preferences, Plan and implementation-progress.
@@ -59,7 +61,7 @@ A task is done when:
 - The task's requirements are implemented.
 - All documentation is updated
 - The story's status in `docs/epics/` is updated.
-- For user-visible stories: the handbook chapter in `docs/handbook/` is updated and its screenshots are regenerated.
+- For user-visible stories: the handbook chapter in `docs/handbook/` is updated and its screenshots are regenerated with `./gradlew handbookScreenshots`.
 
 ## Documentation requirements
 - Documentation is for human readers. The idea is to provide enough information to understand how something works. But no implementation details.

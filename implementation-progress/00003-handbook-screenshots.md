@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** One command (`./gradlew handbookScreenshots`) starts the packaged app, takes the handbook pictures in a headless browser with the live map, and writes them to `docs/handbook/images`; the first handbook chapter "Getting started" uses the map picture.
 
@@ -98,8 +98,8 @@
 
 **Files:** `docs/epics/E0-foundation.md`, `.claude/CLAUDE.md`, `README.md`, this plan
 
-- [ ] **Step 1: Story text** — S0.3 first criterion becomes: "One command starts the app and writes screenshots to `docs/handbook/images`; the map is loaded live, the tool's own example data is fixed". Status `done`.
-- [ ] **Step 2: CLAUDE.md** — Build & Run: `./gradlew handbookScreenshots` (needs internet; regenerates handbook pictures; excluded from `build`). Amend the existing Definition of Done line to "…screenshots are regenerated with `./gradlew handbookScreenshots`". Browser-test line: handbook scenarios live in `backend/src/integration-test/java/ch/tourplaner/handbook`, tagged `handbook`, one method per picture, load live map tiles and run only via `handbookScreenshots`.
-- [ ] **Step 3: README** — add the command to the table.
-- [ ] **Step 4: Documentation check** — glossary: no new terms; design doc: no change; no unit tests (see Global Constraints). Record here. Plan status `finished`.
-- [ ] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL and `git status docs/handbook/images` clean. **Commit** "Document screenshot command; mark S0.3 done".
+- [x] **Step 1: Story text** — S0.3 first criterion becomes: "One command starts the app and writes screenshots to `docs/handbook/images`; the map is loaded live, the tool's own example data is fixed". Status `done`.
+- [x] **Step 2: CLAUDE.md** — Build & Run: `./gradlew handbookScreenshots` (needs internet; regenerates handbook pictures; excluded from `build`). Amend the existing Definition of Done line to "…screenshots are regenerated with `./gradlew handbookScreenshots`". Browser-test line: handbook scenarios live in `backend/src/integration-test/java/ch/tourplaner/handbook`, tagged `handbook`, one method per picture, load live map tiles and run only via `handbookScreenshots`.
+- [x] **Step 3: README** — add the command to the table.
+- [x] **Step 4: Documentation check** — glossary: no new terms; design doc: no change; no unit tests (see Global Constraints). Checked. Plan status `finished`.
+- [x] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL and `git status docs/handbook/images` clean. **Commit** "Document screenshot command; mark S0.3 done".
