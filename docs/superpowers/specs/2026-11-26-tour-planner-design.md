@@ -88,8 +88,8 @@ flowchart LR
 2. **Route candidates**: for each leg the backend searches a corridor along the leg (a strip around the straight line, split into tiles so long legs of 1000+ km stay within Overpass fair use) for cycle route relations in OpenStreetMap (`network` = `icn`, `ncn`, `rcn`; `lcn` optionally). The map shows them colored by level, the side panel lists them sorted international → national → regional, then by how well they run in the leg's direction.
 3. **Select routes**: the user clicks candidates to add them to a leg. The tool orders them along the leg's direction; the user can reorder.
 4. **Build tour**: per leg, the backend loads each route's geometry, cuts each route to the section actually used (from the point nearest the previous element to the point nearest the next element), and connects consecutive parts, starting and ending at the leg's waypoints. Where the gap between two parts exceeds a threshold, BRouter computes a bike-optimized connection (profile `trekking`). The tour shows which segments are official route and which are gap fill.
-5. **Stages**: the user enters a target per day: distance (km) or riding duration (h) with an average speed. The tool proposes stage ends; the user can drag a stage end along the track. Optional tour start date gives each stage a date.
-6. **Accommodation**: for each stage end the map shows nearby accommodations from OpenStreetMap (hotel, guest house, hostel, campsite) and a link that opens a Booking.com search for that location (with dates if known). The user pins an accommodation (from OSM or by clicking the map and entering a name/link). The pin sits beside the tour; the stage end stays on the track at the nearest point, and the detour to the accommodation is not counted. Optionally the user adds a pinned accommodation to the tour: it then becomes a regular intermediate waypoint, and the affected legs are rebuilt.
+5. **Stages**: the user enters a target per day: distance (km) or riding duration (h) with an average speed. The tool proposes stage ends; the user can drag a stage end along the track. Optional tour start date gives each stage a date; rest days after a stage shift the following dates. A stop can be marked as overnight stop, which always ends a stage.
+6. **Accommodation**: for each stage end the map shows nearby accommodations from OpenStreetMap (hotel, guest house, hostel, campsite) and a link that opens a Booking.com search for that location (with dates if known). The user keeps a shortlist of candidate accommodations per stage end (from OSM or by clicking the map and entering a name/link/note). Candidates sit beside the tour; their detour is not counted. One candidate can be marked as the selected overnight accommodation: it then becomes an overnight stop of the tour and the affected legs are rebuilt; deselecting restores the original tour.
 7. **Save / load**: every change is kept in browser storage automatically. "Save" downloads the plan as a JSON file; "Open" loads such a file and replaces the current plan.
 
 ## The plan
@@ -100,7 +100,8 @@ The plan is a single versioned JSON document owned by the client, containing:
 - per leg, the selected routes in order (OSM relation id, name, level)
 - the computed tour as ordered segments (geometry, kind: official route or gap fill, source route)
 - stage settings (mode, target, average speed, start date) and stage ends (position along the tour)
-- pinned accommodations per stage (name, position, optional link, note)
+- overnight flags on stops and rest days per stage
+- candidate accommodations per stage end (name, position, optional link, note) and which one is selected
 
 The file format carries a `version` field so older files can be migrated when the format evolves.
 
@@ -116,17 +117,9 @@ The file format carries a `version` field so older files can be migrated when th
 | Cycle route overlay | Waymarked Trails cycling tiles | shows all official routes visually |
 | Booking | Booking.com search URL | link only |
 
-## Iteration order
+## Epics and stories
 
-Each iteration delivers something visible and tested.
-
-1. **Skeleton**: Quarkus backend and Vite/MapLibre frontend in one repository, map of Europe with cycle overlay, health endpoint, build and test commands, `CLAUDE.md` updated.
-2. **Waypoints**: geocoding, start/intermediate/destination markers on the map.
-3. **Route candidates**: corridor search, list and map display by level.
-4. **Build tour**: selection, ordering, cutting, joining, gap filling via BRouter.
-5. **Save & load**: automatic browser storage, file download and upload.
-6. **Stages**: splitting by distance or duration, manual adjustment, dates.
-7. **Accommodation**: OSM candidates, Booking link, pinning.
+The work is split into epics and stories in [`docs/epics/`](../../epics/), implemented in the order of their numbers (E0 → E6). The stories are the reference for detailed behavior.
 
 ## Left to the builder
 

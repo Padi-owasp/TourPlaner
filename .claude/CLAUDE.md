@@ -26,6 +26,7 @@ to be extended
 - Use English in Code, Properties/Preferences, Plan and implementation-progress.
 - Use English for documentation. 
 - For documentation representing the state of the system (e.g. most of what is in /docs except superpowers directory) as well as comment in code, do not document things like "this was changed in task " or "before it was like y" or "this closes issue z", etc.
+- **Epics and stories** live in `docs/epics/E<n>-<epicName>.md` and are implemented in number order. One story = one iteration.
 - **Work in small increments.** Plan the next small increment — store the `iteration-plan` for each iteration in folder `implementation-progress` as a file `5DigitIterationNumber-NameOfFeature.md`. Then let it review and improve the plan. Only then start the implementation. Track the implementation progress in the plan. Mark each checklist item as done in the plan file immediately after completing it.
 - **Always use TDD.** Create unit tests (in folder `test`), integration tests (in folder `integration-test` — it is an integration test as soon as other processes are involved, like file system, Mock or real servers, HTTP server, etc. A `contextLoads()` test alone is never sufficient — every implemented behavior must have a test that verifies its actual output). This is a todo to cleanup into this.
 - Prefer clean code. Short, easy to read.
@@ -52,6 +53,8 @@ A task is done when:
 - Tests (Unit, Integration) are written and pass.
 - The task's requirements are implemented.
 - All documentation is updated
+- The story's status in `docs/epics/` is updated.
+- For user-visible stories: the handbook chapter in `docs/handbook/` is updated and its screenshots are regenerated.
 
 ## Documentation requirements
 - Documentation is for human readers. The idea is to provide enough information to understand how something works. But no implementation details.

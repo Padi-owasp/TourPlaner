@@ -1,0 +1,30 @@
+# E0 Foundation
+
+A working base: the tool runs and shows a map.
+
+## S0.1 Project skeleton
+
+Status: open
+
+As the developer I want backend and frontend building and running with one command so that every story starts from a working base.
+
+- One command builds and tests both parts; one command runs the tool locally / in Codespaces
+- Backend serves the frontend; a health endpoint answers
+
+## S0.2 Map of Europe
+
+Status: open
+
+As a rider I want a map of Europe with official cycle routes shown so that I can orient myself.
+
+- Base map (OpenFreeMap) with cycling route overlay (Waymarked Trails), pan and zoom
+- Map attribution visible
+
+## S0.3 Handbook screenshots
+
+Status: open
+
+As the developer I want screenshots captured automatically so that the handbook always matches the product.
+
+- One command starts the app with fixed example data (external services faked) and writes screenshots to `docs/handbook/images`
+- First handbook chapter "Getting started" with a picture of the map
