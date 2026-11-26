@@ -4,7 +4,6 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
-import com.microsoft.playwright.options.LoadState;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 import org.junit.jupiter.api.AfterAll;
@@ -36,6 +35,8 @@ class HandbookScreenshots {
 
     private static final int WIDTH = 1280;
     private static final int HEIGHT = 800;
+    private static final long QUIET_MILLIS = 1_000;
+    private static final double SETTLE_TIMEOUT_MILLIS = 30_000;
 
     private static Playwright playwright;
     private static Browser browser;
@@ -46,6 +47,8 @@ class HandbookScreenshots {
 
     private BrowserContext context;
     private Page page;
+    private int openRequests;
+    private long lastNetworkActivity;
 
     /** Starts one headless browser shared by all pictures. */
     @BeforeAll
@@ -65,6 +68,11 @@ class HandbookScreenshots {
     void openPage() {
         context = browser.newContext(new Browser.NewContextOptions().setViewportSize(WIDTH, HEIGHT));
         page = context.newPage();
+        openRequests = 0;
+        lastNetworkActivity = System.currentTimeMillis();
+        page.onRequest(request -> networkActivity(+1));
+        page.onRequestFinished(request -> networkActivity(-1));
+        page.onRequestFailed(request -> networkActivity(-1));
     }
 
     /** Closes the page and its browser context. */
@@ -80,8 +88,21 @@ class HandbookScreenshots {
                 response -> response.url().contains("tile.waymarkedtrails.org/cycling/") && response.status() == 200,
                 new Page.WaitForResponseOptions().setTimeout(20_000),
                 () -> page.navigate(index.toString()));
-        page.waitForLoadState(LoadState.NETWORKIDLE);
+        waitUntilNetworkQuiet();
         capture("getting-started-map");
+    }
+
+    private void networkActivity(int change) {
+        openRequests += change;
+        lastNetworkActivity = System.currentTimeMillis();
+    }
+
+    // Playwright's NETWORKIDLE fires once per navigation and can be reached in the pause between
+    // the base map and the overlay tiles; counting open requests waits for all of them.
+    private void waitUntilNetworkQuiet() {
+        page.waitForCondition(
+                () -> openRequests == 0 && System.currentTimeMillis() - lastNetworkActivity >= QUIET_MILLIS,
+                new Page.WaitForConditionOptions().setTimeout(SETTLE_TIMEOUT_MILLIS));
     }
 
     private void capture(String name) throws IOException {

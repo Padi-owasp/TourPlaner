@@ -17,7 +17,7 @@
 - Command: `cd backend && ./gradlew handbookScreenshots`. Output: `docs/handbook/images/<name>.png`, 1280×800 viewport.
 - Tag name `handbook`. The images directory reaches the tests as system property `handbook.imagesDir` (`file("../docs/handbook/images").path` in `build.gradle.kts`).
 - `quarkusIntTest` excludes tag `handbook`; `handbookScreenshots` includes only it, depends on `quarkusBuild`, is never up-to-date, sets `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`. (Verified by spike: a custom `Test` task with `quarkusIntTest`'s `testClassesDirs`/`classpath` runs `@QuarkusIntegrationTest` against the packaged jar.)
-- Screenshots wait for the map to finish loading via `page.waitForLoadState(NETWORKIDLE)` after the first overlay tile response — no sleeps, no test hooks in production code.
+- Screenshots wait for the first overlay tile response, then until no request has been open for 1 s (open requests counted via page events, `page.waitForCondition`). Playwright's `NETWORKIDLE` is not used: it fires once per navigation and can be reached in the pause before the overlay tiles load. No sleeps, no test hooks in production code.
 - No unit tests in this story: nothing here runs outside a browser against the packaged app.
 - Javadoc on the test class, `@Test` methods and package-private members (as in `MapIT`).
 - Handbook text is for riders: no technical details. English.
@@ -26,7 +26,7 @@
 ## Review Focus
 
 1. **Normal build accidentally takes screenshots** (needs internet, rewrites docs) → `./gradlew build` must not run `handbook`-tagged tests and must leave `docs/handbook/images` unchanged (Task 1).
-2. **Picture taken before the map has loaded** (grey or half-drawn image) → wait for a live overlay tile response and network idle before capturing (Task 2).
+2. **Picture taken before the map has loaded** (grey or half-drawn image) → wait for a live overlay tile response and until no request has been open for 1 s; three consecutive runs give pixel-identical pictures (Task 2).
 3. **Tile server unreachable while regenerating** → the run fails with a clear timeout (explicit timeout on the first-tile wait). Partial base-map failures can still produce a half-drawn picture; the by-eye check in Task 2 covers that (Task 2).
 4. **Stale image passes as new** (file from an earlier run already committed) → `capture` checks the freshly taken bytes before writing them to `handbook.imagesDir` (Task 2).
 5. **Handbook describes route colours incorrectly** → colours taken from the Waymarked Trails legend, checked against the picture (Task 3).
@@ -81,6 +81,7 @@
 - [x] **Step 3: Run** `./gradlew handbookScreenshots` → PASS; open `docs/handbook/images/getting-started-map.png` and check by eye: Switzerland, grey base map, coloured cycle routes, controls and attribution visible.
 - [x] **Step 4: Verify failure path** — temporarily block the overlay host in the test (`context.route("https://tile.waymarkedtrails.org/**", Route::abort)`) → run FAILS with a timeout; revert.
 - [x] **Step 5: Commit** "Capture map screenshot for the handbook" (including the PNG).
+- [x] **Step 6: Reliable wait** — `NETWORKIDLE` returned before all overlay tiles had loaded (missing tiles in the picture); replaced by counting open requests until 1 s of quiet. Verified: three consecutive runs pixel-identical.
 
 ### Task 3: Handbook chapter "Getting started"
 
