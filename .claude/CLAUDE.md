@@ -8,19 +8,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Design: `docs/superpowers/specs/2026-11-26-tour-planner-design.md`.
 
 ## Tech Stack
-- Backend: Quarkus, Java 21, Maven. Stateless — no database, no server-side plan storage.
+- Backend: Quarkus, Java 25, Gradle (Kotlin DSL). Stateless — no database, no server-side plan storage.
 - Frontend: TypeScript, Vite, MapLibre GL.
 - Plan state lives only in the client (browser storage + downloadable JSON plan file).
 - External services (OpenStreetMap ecosystem): Nominatim, Overpass, Waymarked Trails, BRouter, OpenFreeMap tiles. Respect their usage policies (rate limits, identifying User-Agent).
 
 ## Build & Run Commands
-
-to be extended
+Run in `backend/`:
+- `./gradlew build` — builds backend and frontend, runs frontend tests (via Quinoa), backend unit tests and integration tests (`quarkusIntTest`, against the packaged jar).
+- `./gradlew quarkusDev` — dev mode on port 8080 with live reload for backend and frontend.
+- `java -jar build/quarkus-app/quarkus-run.jar` — run the packaged application.
+- Frontend only (in `frontend/`): `npm test`, `npm run build`.
 
 ## Module Architecture
 - `backend/` — Quarkus REST API. Domain logic (route joining, gap detection, stage splitting) is framework-free; external services are accessed via adapter interfaces so tests can replace them.
 - `frontend/` — map UI; owns the plan, editing, save/load.
-- In production the backend serves the built frontend; in development the frontend dev server proxies `/api` to the backend.
+- Quinoa builds the frontend into the backend; in dev mode Quarkus forwards UI requests to the Vite dev server.
+- Tests: backend unit tests `backend/src/test/java`, integration tests `backend/src/integration-test/java`; frontend unit tests `frontend/test`.
 
 ## Working Directives
 - Use English in Code, Properties/Preferences, Plan and implementation-progress.
