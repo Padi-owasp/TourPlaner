@@ -1,5 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
+import { Map as MapLibreMap, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import {
   BASE_STYLE_URL,
@@ -16,8 +16,8 @@ setWorkerUrl(workerUrl);
  * Creates the map in the given container: base map, start view, zoom buttons,
  * scale bar and the cycling route overlay on top.
  */
-export function createMap(container: HTMLElement): Map {
-  const map = new Map({
+export function createMap(container: HTMLElement): MapLibreMap {
+  const map = new MapLibreMap({
     container,
     style: BASE_STYLE_URL,
     center: INITIAL_VIEW.center,

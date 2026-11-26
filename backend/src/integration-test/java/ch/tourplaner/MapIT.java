@@ -3,6 +3,7 @@ package ch.tourplaner;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
@@ -116,7 +117,7 @@ class MapIT {
         page.waitForRequest(overlayTile(8, x -> x >= 137, y -> true), () -> {
             page.mouse().move(900, 450);
             page.mouse().down();
-            page.mouse().move(132, 450, new com.microsoft.playwright.Mouse.MoveOptions().setSteps(10));
+            page.mouse().move(132, 450, new Mouse.MoveOptions().setSteps(10));
             page.mouse().up();
         });
     }
