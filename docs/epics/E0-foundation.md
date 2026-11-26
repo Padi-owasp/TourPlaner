@@ -4,7 +4,7 @@ A working base: the tool runs and shows a map.
 
 ## S0.1 Project skeleton
 
-Status: open
+Status: done
 
 As the developer I want backend and frontend building and running with one command so that every story starts from a working base.
 

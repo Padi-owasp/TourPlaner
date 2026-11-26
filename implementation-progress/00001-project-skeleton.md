@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** Backend and frontend build, test and run with one command each; the backend serves the frontend and answers a health check.
 
@@ -106,10 +106,10 @@
 **Files:**
 - Modify: `README.md`, `.claude/CLAUDE.md`, `docs/superpowers/specs/2026-11-26-tour-planner-design.md`, `docs/epics/E0-foundation.md`, this plan
 
-- [ ] **Step 1: README** — one-line purpose; prerequisites (Java 25, Node 24 — or open in Codespaces); build & test `cd backend && ./gradlew build`; dev mode `./gradlew quarkusDev`; packaged `java -jar build/quarkus-app/quarkus-run.jar`; in Codespaces open the forwarded port 8080 (keep it private).
-- [ ] **Step 2: CLAUDE.md** — fill "Build & Run Commands"; Tech Stack line (`.claude/CLAUDE.md:11`) → "Quarkus, Java 25, Gradle (Kotlin DSL)"; Module Architecture: dev-mode sentence → "Quinoa builds the frontend into the backend; in dev mode Quarkus forwards UI requests to the Vite dev server."
-- [ ] **Step 3: Design doc** — Java 25, Gradle; replace the "frontend dev server proxies `/api`" sentence with the Quinoa wording above.
-- [ ] **Step 4: Documentation check** — glossary and handbook: no change (no new terms, nothing rider-visible). Record this in the plan.
-- [ ] **Step 5: Story status** — S0.1 `done` in `docs/epics/E0-foundation.md`; this plan's status `finished`.
-- [ ] **Step 6: Run** `cd backend && ./gradlew build` → BUILD SUCCESSFUL.
-- [ ] **Step 7: Commit** "Document build and run; mark S0.1 done".
+- [x] **Step 1: README** — one-line purpose; prerequisites (Java 25, Node 24 — or open in Codespaces); build & test `cd backend && ./gradlew build`; dev mode `./gradlew quarkusDev`; packaged `java -jar build/quarkus-app/quarkus-run.jar`; in Codespaces open the forwarded port 8080 (keep it private).
+- [x] **Step 2: CLAUDE.md** — fill "Build & Run Commands"; Tech Stack line (`.claude/CLAUDE.md:11`) → "Quarkus, Java 25, Gradle (Kotlin DSL)"; Module Architecture: dev-mode sentence → "Quinoa builds the frontend into the backend; in dev mode Quarkus forwards UI requests to the Vite dev server."
+- [x] **Step 3: Design doc** — Java 25, Gradle; replace the "frontend dev server proxies `/api`" sentence with the Quinoa wording above.
+- [x] **Step 4: Documentation check** — glossary and handbook: no change (no new terms, nothing rider-visible). Checked: no change needed.
+- [x] **Step 5: Story status** — S0.1 `done` in `docs/epics/E0-foundation.md`; this plan's status `finished`.
+- [x] **Step 6: Run** `cd backend && ./gradlew build` → BUILD SUCCESSFUL.
+- [x] **Step 7: Commit** "Document build and run; mark S0.1 done".

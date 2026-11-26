@@ -78,8 +78,8 @@ flowchart LR
 ```
 
 - **Frontend**: TypeScript, Vite, MapLibre GL. Owns the plan, renders it, handles all editing, saves and loads.
-- **Backend**: Quarkus (Java 21, Maven). Exposes calculation endpoints; each request carries all input it needs. Domain logic is framework-free (clean architecture: domain does not depend on Quarkus or HTTP clients); external services are reached through adapter interfaces so they can be replaced by fakes in tests.
-- **To run it** the backend serves the built frontend, so one process runs the whole tool, locally or in a Codespace. During development the frontend dev server proxies `/api` to the backend.
+- **Backend**: Quarkus (Java 25, Gradle). Exposes calculation endpoints; each request carries all input it needs. Domain logic is framework-free (clean architecture: domain does not depend on Quarkus or HTTP clients); external services are reached through adapter interfaces so they can be replaced by fakes in tests.
+- **To run it** the backend serves the built frontend, so one process runs the whole tool, locally or in a Codespace. The Quinoa extension builds the frontend into the backend; in development Quarkus forwards UI requests to the Vite dev server.
 - An in-memory cache in the backend for external responses is allowed (it is not plan state) and helps respect usage policies.
 
 ## User flow
