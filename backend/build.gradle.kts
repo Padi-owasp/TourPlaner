@@ -5,7 +5,6 @@ plugins {
 
 repositories {
     mavenCentral()
-    mavenLocal()
 }
 
 val quarkusPlatformGroupId = project.property("quarkusPlatformGroupId") as String
@@ -20,6 +19,7 @@ dependencies {
     implementation("io.quarkiverse.quinoa:quarkus-quinoa:4.0.0")
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
+    integrationTestImplementation("com.microsoft.playwright:playwright:1.65.1")
 }
 
 group = "ch.tourplaner"
@@ -38,7 +38,12 @@ tasks.withType<JavaCompile> {
 sourceSets {
     named("integrationTest") {
         java.setSrcDirs(listOf("src/integration-test/java"))
+        resources.setSrcDirs(listOf("src/integration-test/resources"))
     }
+}
+
+tasks.named<Test>("quarkusIntTest") {
+    environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
 }
 
 tasks.check {

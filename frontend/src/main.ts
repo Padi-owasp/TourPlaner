@@ -1,4 +1,7 @@
 import './style.css';
 import { renderAppShell } from './appShell';
+import { createMap } from './map/createMap';
 
-renderAppShell(document.querySelector<HTMLElement>('#app')!);
+const app = document.querySelector<HTMLElement>('#app')!;
+renderAppShell(app);
+createMap(app.querySelector<HTMLElement>('#map')!);

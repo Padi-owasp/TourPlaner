@@ -25,6 +25,7 @@ Run in `backend/`:
 - `frontend/` — map UI; owns the plan, editing, save/load.
 - Quinoa builds the frontend into the backend; in dev mode Quarkus forwards UI requests to the Vite dev server.
 - Tests: backend unit tests `backend/src/test/java`, integration tests `backend/src/integration-test/java`; frontend unit tests `frontend/test`.
+- Browser integration tests use Playwright for Java (headless Chromium) against the packaged app, with external services faked via request routing. The devcontainer installs Chromium; keep the npx Playwright version equal to the Java one.
 
 ## Working Directives
 - Use English in Code, Properties/Preferences, Plan and implementation-progress.

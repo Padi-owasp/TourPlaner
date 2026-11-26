@@ -8,14 +8,14 @@
 
 **Architecture:** A Quarkus backend in `backend/` (Gradle, Kotlin DSL) uses the Quinoa extension to build and test the Vite/TypeScript frontend in `frontend/` and package it into the application. In dev mode Quarkus on port 8080 forwards UI requests to the Vite dev server that Quinoa starts.
 
-**Tech Stack:** Java 25, Quarkus 4.0.1, Quinoa 4.0.0, Gradle 9.8.2 (wrapper, Kotlin DSL), SmallRye Health, REST Assured; Node 24, Vite, TypeScript, Vitest + jsdom.
+**Tech Stack:** Java 25, Quarkus 4.0.1, Quinoa 4.0.0, Gradle 9.9.0 (wrapper, Kotlin DSL), SmallRye Health, REST Assured; Node 24, Vite, TypeScript, Vitest + jsdom.
 
 **Spec:** `docs/superpowers/specs/2026-11-26-tour-planner-design.md`, story S0.1 in `docs/epics/E0-foundation.md`.
 
 ## Global Constraints
 
 - Group id / base package: `ch.tourplaner`; artifact id: `tourplaner`.
-- Java toolchain 25. Gradle wrapper 9.8.2. Quarkus platform BOM `io.quarkus.platform:quarkus-bom:4.0.1`. Quinoa `io.quarkiverse.quinoa:quarkus-quinoa:4.0.0`.
+- Java toolchain 25. Gradle wrapper 9.9.0. Quarkus platform BOM `io.quarkus.platform:quarkus-bom:4.0.1`. Quinoa `io.quarkiverse.quinoa:quarkus-quinoa:4.0.0`.
 - Unit tests: backend `src/test/java`, frontend `frontend/test/`. Integration tests: backend `src/integration-test/java` (anything starting the app over HTTP).
 - HTTP port 8080. Health at `/q/health` (SmallRye default; `/q` holds Quarkus' technical endpoints, app endpoints will live under `/api`).
 - English everywhere; Javadoc on all non-private classes/methods; no commits to `main`.

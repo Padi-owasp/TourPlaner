@@ -13,7 +13,7 @@ As the developer I want backend and frontend building and running with one comma
 
 ## S0.2 Map of Europe
 
-Status: open
+Status: done
 
 As a rider I want a map of Europe with official cycle routes shown so that I can orient myself.
 
