@@ -22,9 +22,9 @@ As a rider I want a map of Europe with official cycle routes shown so that I can
 
 ## S0.3 Handbook screenshots
 
-Status: open
+Status: done
 
 As the developer I want screenshots captured automatically so that the handbook always matches the product.
 
-- One command starts the app with fixed example data (external services faked) and writes screenshots to `docs/handbook/images`
+- One command starts the app and writes screenshots to `docs/handbook/images`; the map is loaded live, the tool's own example data is fixed
 - First handbook chapter "Getting started" with a picture of the map

@@ -14,6 +14,7 @@ All commands run in `backend/`:
 |---|---|
 | Build and run all tests (backend and frontend) | `./gradlew build` |
 | Run in development mode with live reload | `./gradlew quarkusDev` |
+| Regenerate the handbook pictures (needs internet) | `./gradlew handbookScreenshots` |
 | Run the packaged application | `java -jar build/quarkus-app/quarkus-run.jar` |
 
 The tool is then available at http://localhost:8080. In Codespaces, open the forwarded port 8080 and keep its visibility private.
