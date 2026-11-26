@@ -37,23 +37,27 @@ class MapIT {
     private static Playwright playwright;
     private static Browser browser;
 
+    /** Root URL of the running application. */
     @TestHTTPResource("/")
     URL index;
 
     private BrowserContext context;
     private Page page;
 
+    /** Starts one headless browser shared by all tests. */
     @BeforeAll
     static void launchBrowser() {
         playwright = Playwright.create();
         browser = playwright.chromium().launch();
     }
 
+    /** Stops the shared browser. */
     @AfterAll
     static void closeBrowser() {
         playwright.close();
     }
 
+    /** Opens a fresh page whose tile requests are answered by local fakes. */
     @BeforeEach
     void openPageWithFakeTileServers() throws URISyntaxException {
         context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1280, 800));
@@ -66,6 +70,7 @@ class MapIT {
         page = context.newPage();
     }
 
+    /** Closes the page and its browser context. */
     @AfterEach
     void closeContext() {
         context.close();
@@ -75,9 +80,9 @@ class MapIT {
     @Test
     void showsTheMap() {
         page.navigate(index.toString());
-        Locator canvas = page.locator(".maplibregl-canvas");
-        assertThat(canvas).isVisible();
-        assertTrue(canvas.boundingBox().height >= 300, "map canvas must be at least 300 px high");
+        assertThat(page.locator(".maplibregl-canvas")).isVisible();
+        assertTrue(page.locator("#map").boundingBox().height >= 600,
+                "map must fill the 800 px viewport below the title");
     }
 
     /** The first overlay tiles cover Switzerland. */
@@ -91,6 +96,7 @@ class MapIT {
     void creditsBaseMapAndCyclingRoutes() {
         page.navigate(index.toString());
         Locator attribution = page.locator(".maplibregl-ctrl-attrib");
+        assertThat(attribution).isVisible();
         assertThat(attribution).containsText("OpenStreetMap");
         assertThat(attribution).containsText("Waymarked Trails");
     }
