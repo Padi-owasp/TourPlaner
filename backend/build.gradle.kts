@@ -8,15 +8,16 @@ repositories {
     mavenLocal()
 }
 
-val quarkusPlatformGroupId: String by project
-val quarkusPlatformArtifactId: String by project
-val quarkusPlatformVersion: String by project
+val quarkusPlatformGroupId = project.property("quarkusPlatformGroupId") as String
+val quarkusPlatformArtifactId = project.property("quarkusPlatformArtifactId") as String
+val quarkusPlatformVersion = project.property("quarkusPlatformVersion") as String
 
 dependencies {
     implementation(enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}"))
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-arc")
     implementation("io.quarkus:quarkus-smallrye-health")
+    implementation("io.quarkiverse.quinoa:quarkus-quinoa:4.0.0")
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
 }
@@ -42,4 +43,8 @@ sourceSets {
 
 tasks.check {
     dependsOn(tasks.named("quarkusIntTest"))
+}
+
+tasks.named("quarkusAppPartsBuild") {
+    inputs.files(fileTree("../frontend") { exclude("node_modules/**", "dist/**") })
 }

@@ -86,19 +86,20 @@
 - Consumes: frontend npm scripts `build`, `test`, `dev`.
 - Produces: `GET /` serves the frontend; `./gradlew build` = frontend tests + build + integration tests on the packaged jar; `./gradlew quarkusDev` = backend + Vite dev server with live reload.
 
-- [ ] **Step 1: Write failing test** `FrontendServedIT` (`@QuarkusIntegrationTest`): `GET /` → 200, content type HTML, body contains `<title>TourPlaner</title>` and `<div id="app">`.
-- [ ] **Step 2: Run** `./gradlew quarkusIntTest` — expected FAIL (404).
-- [ ] **Step 3: Add Quinoa** `io.quarkiverse.quinoa:quarkus-quinoa:4.0.0`; `application.properties`: `quarkus.quinoa.ui-dir=../frontend`, `quarkus.quinoa.run-tests=true` (dist dir and dev port use Quinoa's Vite defaults).
-- [ ] **Step 4: Make frontend sources a build input** in `build.gradle.kts`:
+- [x] **Step 1: Write failing test** `FrontendServedIT` (`@QuarkusIntegrationTest`): `GET /` → 200, content type HTML, body contains `<title>TourPlaner</title>` and `<div id="app">`.
+- [x] **Step 2: Run** `./gradlew quarkusIntTest` — expected FAIL (404).
+- [x] **Step 3: Add Quinoa** `io.quarkiverse.quinoa:quarkus-quinoa:4.0.0`; `application.properties`: `quarkus.quinoa.ui-dir=../frontend`, `quarkus.quinoa.run-tests=true` (dist dir and dev port use Quinoa's Vite defaults).
+- [x] **Step 4: Make frontend sources a build input** in `build.gradle.kts`:
   ```kotlin
   tasks.named("quarkusAppPartsBuild") {
       inputs.files(fileTree("../frontend") { exclude("node_modules/**", "dist/**") })
   }
   ```
-- [ ] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL; output shows the frontend tests ran; `build/test-results/quarkusIntTest/` contains passed `HealthIT` and `FrontendServedIT`.
-- [ ] **Step 6: Verify rebuild on frontend change**: change the `<h1>` text, `./gradlew build` → `quarkusAppPartsBuild` is not UP-TO-DATE (the frontend test now fails → build FAILS, which also proves failure propagation, Review Focus 4); revert → BUILD SUCCESSFUL.
-- [ ] **Step 7: Manual check**: `./gradlew quarkusDev`, open port 8080 → page shows "TourPlaner"; edit heading → page reloads with change; revert.
-- [ ] **Step 8: Commit** "Serve frontend from backend via Quinoa; single build command".
+- [x] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL; output shows the frontend tests ran; `build/test-results/quarkusIntTest/` contains passed `HealthIT` and `FrontendServedIT`.
+- [x] **Step 6: Verify rebuild on frontend change**: change the `<h1>` text, `./gradlew build` → `quarkusAppPartsBuild` is not UP-TO-DATE (the frontend test now fails → build FAILS, which also proves failure propagation, Review Focus 4); revert → BUILD SUCCESSFUL.
+- [x] **Step 7: Manual check**: `./gradlew quarkusDev`, open port 8080 → page shows "TourPlaner"; edit heading → page reloads with change; revert.
+- [x] **Step 7a: Dev mode needs a main Java source** — added `backend/src/main/java/ch/tourplaner/package-info.java` (Quarkus Gradle dev mode does not start without one).
+- [x] **Step 8: Commit** "Serve frontend from backend via Quinoa; single build command".
 
 ### Task 4: Documentation and story status
 
