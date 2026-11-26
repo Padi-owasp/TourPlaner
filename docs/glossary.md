@@ -1,0 +1,19 @@
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| Tour | Everything the rider plans for one trip: waypoints, chosen routes, stages and accommodations. |
+| Tour file | A tour saved as a file, which can be loaded again later. |
+| Waypoint | A point the tour passes: the **start**, any number of **stops**, and the **destination**. In a round trip the destination is the start. |
+| Overnight stop | A stop where a stage always ends. |
+| Leg | The part of the tour between two consecutive waypoints. |
+| Route | An official, signposted cycle route as recorded in OpenStreetMap. |
+| Route level | Importance of a route: international (e.g. EuroVelo), national, regional or local. |
+| Suggested route | A route found along a leg that the rider can choose for the tour. |
+| Gap | A stretch between chosen routes (or waypoints) that no chosen route covers; it is filled by bike routing. |
+| Segment | A continuous piece of the tour, either part of a route or a filled gap. |
+| Stage | One day's ride. |
+| Stage end | Where a stage ends and the rider spends the night. |
+| Rest day | A day without riding after a stage. |
+| Candidate accommodation | A place to sleep that the rider keeps on the shortlist for a stage end. |
+| Selected accommodation | The one candidate the rider chose for the night; the tour leads to it. |
