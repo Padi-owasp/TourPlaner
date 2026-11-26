@@ -76,11 +76,11 @@
 **Interfaces:**
 - Produces: `HandbookScreenshots.gettingStartedMap()` writing `getting-started-map.png`; private helper `capture(String name)`: `byte[] png = page.screenshot()`, assert it decodes (`ImageIO.read(new ByteArrayInputStream(png))`) to 1280×800, then `Files.write(<imagesDir>/<name>.png, png)`. Later stories add one test method per picture.
 
-- [ ] **Step 1: Write failing test** `gettingStartedMap`: shared headless Chromium (`@BeforeAll`), context viewport 1280×800; `page.waitForResponse(r -> r.url().contains("tile.waymarkedtrails.org/cycling/") && r.status() == 200, new Page.WaitForResponseOptions().setTimeout(20_000), () -> page.navigate(index))`; `page.waitForLoadState(LoadState.NETWORKIDLE)` (the first tile alone is not enough — verified); `capture("getting-started-map")`. Start with `capture` returning without taking a screenshot but asserting on `null` bytes → FAIL. Replace the Task 1 placeholder test (the directory check moves into `capture`).
-- [ ] **Step 2: Implement** `capture` as specified.
-- [ ] **Step 3: Run** `./gradlew handbookScreenshots` → PASS; open `docs/handbook/images/getting-started-map.png` and check by eye: Switzerland, grey base map, coloured cycle routes, controls and attribution visible.
-- [ ] **Step 4: Verify failure path** — temporarily block the overlay host in the test (`context.route("https://tile.waymarkedtrails.org/**", Route::abort)`) → run FAILS with a timeout; revert.
-- [ ] **Step 5: Commit** "Capture map screenshot for the handbook" (including the PNG).
+- [x] **Step 1: Write failing test** `gettingStartedMap`: shared headless Chromium (`@BeforeAll`), context viewport 1280×800; `page.waitForResponse(r -> r.url().contains("tile.waymarkedtrails.org/cycling/") && r.status() == 200, new Page.WaitForResponseOptions().setTimeout(20_000), () -> page.navigate(index))`; `page.waitForLoadState(LoadState.NETWORKIDLE)` (the first tile alone is not enough — verified); `capture("getting-started-map")`. Start with `capture` returning without taking a screenshot but asserting on `null` bytes → FAIL. Replace the Task 1 placeholder test (the directory check moves into `capture`).
+- [x] **Step 2: Implement** `capture` as specified.
+- [x] **Step 3: Run** `./gradlew handbookScreenshots` → PASS; open `docs/handbook/images/getting-started-map.png` and check by eye: Switzerland, grey base map, coloured cycle routes, controls and attribution visible.
+- [x] **Step 4: Verify failure path** — temporarily block the overlay host in the test (`context.route("https://tile.waymarkedtrails.org/**", Route::abort)`) → run FAILS with a timeout; revert.
+- [x] **Step 5: Commit** "Capture map screenshot for the handbook" (including the PNG).
 
 ### Task 3: Handbook chapter "Getting started"
 

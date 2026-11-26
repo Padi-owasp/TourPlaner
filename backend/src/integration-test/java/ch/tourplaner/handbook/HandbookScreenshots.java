@@ -1,28 +1,102 @@
 package ch.tourplaner.handbook;
 
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.LoadState;
+import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Takes the pictures for the handbook from the running application.
- * Runs only via {@code ./gradlew handbookScreenshots}.
+ * Takes the pictures for the handbook from the running application with the live map.
+ * Runs only via {@code ./gradlew handbookScreenshots}; one test method per picture.
  */
 @QuarkusIntegrationTest
 @Tag("handbook")
 class HandbookScreenshots {
 
-    /** The directory for the handbook pictures is handed over by the build. */
+    private static final int WIDTH = 1280;
+    private static final int HEIGHT = 800;
+
+    private static Playwright playwright;
+    private static Browser browser;
+
+    /** Root URL of the running application. */
+    @TestHTTPResource("/")
+    URL index;
+
+    private BrowserContext context;
+    private Page page;
+
+    /** Starts one headless browser shared by all pictures. */
+    @BeforeAll
+    static void launchBrowser() {
+        playwright = Playwright.create();
+        browser = playwright.chromium().launch();
+    }
+
+    /** Stops the shared browser. */
+    @AfterAll
+    static void closeBrowser() {
+        playwright.close();
+    }
+
+    /** Opens a fresh page with the handbook's picture size. */
+    @BeforeEach
+    void openPage() {
+        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(WIDTH, HEIGHT));
+        page = context.newPage();
+    }
+
+    /** Closes the page and its browser context. */
+    @AfterEach
+    void closeContext() {
+        context.close();
+    }
+
+    /** Chapter "Getting started": the map as it appears when the tool opens. */
     @Test
-    void imagesDirectoryIsConfigured() {
+    void gettingStartedMap() throws IOException {
+        page.waitForResponse(
+                response -> response.url().contains("tile.waymarkedtrails.org/cycling/") && response.status() == 200,
+                new Page.WaitForResponseOptions().setTimeout(20_000),
+                () -> page.navigate(index.toString()));
+        page.waitForLoadState(LoadState.NETWORKIDLE);
+        capture("getting-started-map");
+    }
+
+    private void capture(String name) throws IOException {
+        byte[] png = page.screenshot();
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
+        assertEquals(WIDTH, image.getWidth());
+        assertEquals(HEIGHT, image.getHeight());
+        Files.write(imagesDir().resolve(name + ".png"), png);
+    }
+
+    private static Path imagesDir() {
         String dir = System.getProperty("handbook.imagesDir");
         assertNotNull(dir, "system property handbook.imagesDir is missing");
-        assertTrue(Files.isDirectory(Path.of(dir)), "handbook images directory must exist: " + dir);
+        Path path = Path.of(dir);
+        assertTrue(Files.isDirectory(path), "handbook images directory must exist: " + dir);
+        return path;
     }
 }
