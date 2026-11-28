@@ -119,8 +119,12 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
       action();
     }
   });
-  // Results shown no longer match edited text.
-  input.addEventListener('input', () => listbox.close());
+  // Results shown or still to come no longer match edited text.
+  input.addEventListener('input', () => {
+    latestSearch++;
+    field.setAttribute('aria-busy', 'false');
+    listbox.close();
+  });
   field.addEventListener('focusout', (event) => {
     if (field.contains(event.relatedTarget as Node | null)) {
       return;
@@ -131,7 +135,10 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
       input.value = place.name;
     }
   });
-  searchButton.addEventListener('click', () => void runSearch());
+  searchButton.addEventListener('click', () => {
+    input.focus();
+    void runSearch();
+  });
   removeButton.addEventListener('click', () => store.clearWaypoint(role));
   document.addEventListener('click', (event) => {
     if (!field.contains(event.target as Node)) {

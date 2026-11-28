@@ -79,6 +79,26 @@ describe('createPlaceSearchField', () => {
     expect(field.getAttribute('aria-busy')).toBe('true');
   });
 
+  it('shows the results of the Search button even when the input was not focused', async () => {
+    input().value = 'Bern';
+    searchButton().click();
+    pending[0].resolve([bern]);
+    await settle();
+    expect(document.activeElement).toBe(input());
+    expect(options().map((option) => option.textContent)).toEqual(['BernCity · Switzerland']);
+  });
+
+  it('cancels a pending search when the text is edited', async () => {
+    typeAndEnter('Bern');
+    input().value = 'Basel';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    expect(field.getAttribute('aria-busy')).toBe('false');
+    pending[0].resolve([bern]);
+    await settle();
+    expect(listbox().hidden).toBe(true);
+    expect(field.getAttribute('aria-busy')).toBe('false');
+  });
+
   it('shows results as options and chooses one on click', async () => {
     await searchWith('Bern', [bern, bernBE]);
     expect(listbox().hidden).toBe(false);
