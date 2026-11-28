@@ -1,6 +1,7 @@
 package ch.tourplaner.place.nominatim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import ch.tourplaner.place.domain.Place;
 import tools.jackson.databind.ObjectMapper;
@@ -64,5 +65,22 @@ class NominatimPlaceMapperTest {
                 {"name": " ", "display_name": "Col du Pillon, Ormont-Dessus, Vaud, Switzerland",
                  "lat": "1", "lon": "2"}
                 """).name());
+    }
+
+    @Test
+    void missingOrUnparseableCoordinatesAreMalformed() {
+        assertThrows(MalformedNominatimResultException.class, () -> map("""
+                {"name": "X", "lon": "2"}
+                """));
+        assertThrows(MalformedNominatimResultException.class, () -> map("""
+                {"name": "X", "lat": "north", "lon": "2"}
+                """));
+    }
+
+    @Test
+    void missingNameAndDisplayNameIsMalformed() {
+        assertThrows(MalformedNominatimResultException.class, () -> map("""
+                {"lat": "1", "lon": "2"}
+                """));
     }
 }

@@ -7,6 +7,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import com.github.tomakehurst.wiremock.client.MappingBuilder;
+import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,11 +42,11 @@ public class FakeNominatim implements QuarkusTestResourceLifecycleManager {
                 "quarkus.rest-client.nominatim.read-timeout", "1000");
     }
 
-    private static com.github.tomakehurst.wiremock.client.MappingBuilder search(String query) {
+    private static MappingBuilder search(String query) {
         return get(urlPathEqualTo("/search")).atPriority(1).withQueryParam("q", equalTo(query));
     }
 
-    private static com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder json(String file) {
+    private static ResponseDefinitionBuilder json(String file) {
         return aResponse().withHeader("Content-Type", "application/json").withBody(read(file));
     }
 

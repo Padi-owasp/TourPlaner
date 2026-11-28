@@ -10,6 +10,7 @@ import jakarta.ws.rs.WebApplicationException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
@@ -17,14 +18,16 @@ import org.junit.jupiter.api.Test;
 class NominatimGeocoderTest {
 
     private static final NominatimResult BERN = new NominatimResult(
-            "Bern", "Bern, Switzerland", "city", "46.9", "7.4", java.util.Map.of("country", "Switzerland"));
+            "Bern", "Bern, Switzerland", "city", "46.9", "7.4", Map.of("country", "Switzerland"));
 
     private final List<String> requests = new ArrayList<>();
     private final List<Long> sleeps = new ArrayList<>();
+    private final List<Integer> sleepsAtCall = new ArrayList<>();
     private final AtomicLong clock = new AtomicLong();
 
     private NominatimGeocoder geocoderAnswering(List<NominatimResult> results) {
         return geocoder((q, format, limit, details, language, viewbox, bounded) -> {
+            sleepsAtCall.add(sleeps.size());
             requests.add(String.join("|", q, format, String.valueOf(limit), String.valueOf(details), language,
                     viewbox, String.valueOf(bounded)));
             return results;
@@ -83,7 +86,7 @@ class NominatimGeocoderTest {
         geocoder.search("bern");
         geocoder.search("thun");
 
-        assertEquals(1, sleeps.size());
-        assertEquals(Duration.ofSeconds(1).toNanos(), sleeps.get(0));
+        assertEquals(List.of(0, 1), sleepsAtCall);
+        assertEquals(List.of(Duration.ofSeconds(1).toNanos()), sleeps);
     }
 }

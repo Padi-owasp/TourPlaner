@@ -15,6 +15,7 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.verification.LoggedRequest;
 import io.quarkus.test.common.WithTestResource;
+import io.restassured.response.ValidatableResponse;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,15 +29,17 @@ import org.junit.jupiter.api.Test;
 @WithTestResource(FakeNominatim.class)
 class PlaceSearchIT {
 
+    /** The fake Nominatim the application talks to. */
     @InjectFakeNominatim
     WireMockServer nominatim;
 
+    /** Forgets requests of earlier tests. */
     @BeforeEach
     void resetRequestLog() {
         nominatim.resetRequests();
     }
 
-    private static io.restassured.response.ValidatableResponse search(String query) {
+    private static ValidatableResponse search(String query) {
         return given().queryParam("q", query).when().get("/api/places").then();
     }
 
@@ -114,6 +117,9 @@ class PlaceSearchIT {
     @Test
     void unavailableNominatimGives503() {
         search("broken").statusCode(503);
+        search("broken").statusCode(503);
+        assertEquals(2, nominatim.getAllServeEvents().size(), "failures must not be cached");
+        nominatim.resetRequests();
         search("slow").statusCode(503);
     }
 }

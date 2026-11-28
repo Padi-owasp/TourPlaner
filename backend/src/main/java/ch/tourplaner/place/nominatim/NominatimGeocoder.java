@@ -10,6 +10,7 @@ import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import java.util.List;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.jboss.logging.Logger;
 
 /**
  * {@link Geocoder} backed by the public Nominatim service. Answers are cached per normalized query;
@@ -23,14 +24,27 @@ public class NominatimGeocoder implements Geocoder {
     /** Europe: west, north, east, south. */
     private static final String VIEWBOX = "-25,72,60,34";
 
+    private static final Logger LOG = Logger.getLogger(NominatimGeocoder.class);
+
     private final NominatimClient client;
     private final RequestThrottle throttle;
 
+    /**
+     * Creates the geocoder with the production throttle of one request per second.
+     *
+     * @param client REST client of Nominatim
+     */
     @Inject
     NominatimGeocoder(@RestClient NominatimClient client) {
         this(client, RequestThrottle.oncePerSecond());
     }
 
+    /**
+     * Creates the geocoder with a given throttle.
+     *
+     * @param client   REST client of Nominatim
+     * @param throttle spaces the calls to Nominatim
+     */
     NominatimGeocoder(NominatimClient client, RequestThrottle throttle) {
         this.client = client;
         this.throttle = throttle;
@@ -49,7 +63,8 @@ public class NominatimGeocoder implements Geocoder {
         try {
             return throttle.run(() -> client.search(normalizedQuery, FORMAT, 5, 1, LANGUAGE, VIEWBOX, 1))
                     .stream().map(NominatimPlaceMapper::toPlace).toList();
-        } catch (ProcessingException | WebApplicationException | NullPointerException | NumberFormatException e) {
+        } catch (ProcessingException | WebApplicationException | MalformedNominatimResultException e) {
+            LOG.warn("Nominatim cannot answer", e);
             throw new GeocoderUnavailableException("Nominatim cannot answer", e);
         }
     }

@@ -19,16 +19,31 @@ final class NominatimPlaceMapper {
      *
      * @param result the result to convert
      * @return the place; the type is the capitalized address type, the area is state and country
+     * @throws MalformedNominatimResultException if the name or the coordinates are missing or unreadable
      */
     static Place toPlace(NominatimResult result) {
         String name = nameOf(result);
         return new Place(name, typeOf(result), areaOf(result, name),
-                Double.parseDouble(result.lat()), Double.parseDouble(result.lon()));
+                coordinate(result.lat(), "lat"), coordinate(result.lon(), "lon"));
+    }
+
+    private static double coordinate(String text, String field) {
+        if (text == null) {
+            throw new MalformedNominatimResultException("Nominatim result has no " + field, null);
+        }
+        try {
+            return Double.parseDouble(text);
+        } catch (NumberFormatException e) {
+            throw new MalformedNominatimResultException("Nominatim result has unreadable " + field + ": " + text, e);
+        }
     }
 
     private static String nameOf(NominatimResult result) {
         if (result.name() != null && !result.name().isBlank()) {
             return result.name();
+        }
+        if (result.displayName() == null) {
+            throw new MalformedNominatimResultException("Nominatim result has neither name nor display_name", null);
         }
         return result.displayName().split(",")[0].trim();
     }

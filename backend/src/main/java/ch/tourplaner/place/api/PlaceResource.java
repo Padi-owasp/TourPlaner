@@ -16,6 +16,11 @@ public class PlaceResource {
 
     private final PlaceSearch placeSearch;
 
+    /**
+     * Creates the resource.
+     *
+     * @param placeSearch the place search to use
+     */
     @Inject
     PlaceResource(PlaceSearch placeSearch) {
         this.placeSearch = placeSearch;
