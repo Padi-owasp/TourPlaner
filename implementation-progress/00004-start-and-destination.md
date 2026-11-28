@@ -78,15 +78,15 @@
   - `class PlaceSearch { PlaceSearch(Geocoder geocoder); List<Place> find(String query); static String normalize(String query); static final int MAX_RESULTS = 5; }`
   - `class InvalidPlaceQueryException extends RuntimeException`, `class GeocoderUnavailableException extends RuntimeException` (message + cause constructors)
 
-- [ ] **Step 1: Failing tests** in `PlaceSearchTest` with a lambda `Geocoder` that records its argument:
+- [x] **Step 1: Failing tests** in `PlaceSearchTest` with a lambda `Geocoder` that records its argument:
   - `normalizesQueryBeforeSearching`: `find("  Bern   Bümpliz ")` → geocoder received `"bern bümpliz"`.
   - `rejectsBlankQueryWithoutSearching`: `find("   ")` and `find(null)` throw `InvalidPlaceQueryException`; geocoder never called.
   - `returnsAtMostFiveResults`: geocoder returns 7 places → `find` returns the first 5.
   - `passesUnavailabilityOn`: geocoder throws `GeocoderUnavailableException` → `find` throws it.
-- [ ] **Step 2: Run** `./gradlew test --tests '*PlaceSearchTest'` → FAIL (compilation).
-- [ ] **Step 3: Implement** the types above. `normalize`: `strip()`, lower case with `Locale.ROOT`, `\s+` → single space.
-- [ ] **Step 4: Run** → PASS.
-- [ ] **Step 5: Commit** "Add place search domain".
+- [x] **Step 2: Run** `./gradlew test --tests '*PlaceSearchTest'` → FAIL (compilation).
+- [x] **Step 3: Implement** the types above. `normalize`: `strip()`, lower case with `Locale.ROOT`, `\s+` → single space.
+- [x] **Step 4: Run** → PASS.
+- [x] **Step 5: Commit** "Add place search domain".
 
 ### Task 3: Request throttle
 
