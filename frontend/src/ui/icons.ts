@@ -6,9 +6,16 @@ export const LOGO_SVG =
   '<circle cx="55" cy="48" r="36" style="fill: var(--meadow)"/>' +
   '<polygon points="22,62 42,34 52,48 62,30 88,62" style="fill: var(--forest-green)"/></svg>';
 
-/** A solid map pin in the logo's shape with no picture inside, filled with the current text colour. */
-export function pinSvg(): string {
-  return `<svg width="28" height="33" viewBox="0 0 110 130" aria-hidden="true"><path d="${PIN_PATH}" fill="currentColor"/></svg>`;
+/**
+ * A solid map pin in the logo's shape, filled with the current text colour, with no picture inside.
+ * An optional short label, such as a stop number, is written in white in the middle of the pin head.
+ */
+export function pinSvg(label?: string): string {
+  const text =
+    label === undefined
+      ? ''
+      : `<text x="55" y="66" font-size="52" font-weight="700" fill="white" text-anchor="middle">${label}</text>`;
+  return `<svg width="28" height="33" viewBox="0 0 110 130" aria-hidden="true"><path d="${PIN_PATH}" fill="currentColor"/>${text}</svg>`;
 }
 
 /** Map button icon: both pins with corner marks. */

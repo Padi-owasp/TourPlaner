@@ -1,11 +1,13 @@
 import './style.css';
 import { renderAppShell } from './appShell';
-import { fetchAppInfo, searchPlaces } from './api/backendApi';
+import { fetchAppInfo, reversePlace, searchPlaces } from './api/backendApi';
 import { Marker } from 'maplibre-gl';
 import { createMap } from './map/createMap';
+import { createMapClickMenu } from './map/mapClickMenu';
 import { createMapNavigator } from './map/mapNavigator';
 import { TourViewControl } from './map/tourViewControl';
-import { syncWaypointPins } from './map/waypointPins';
+import { syncWaypointPins, type Pin } from './map/waypointPins';
+import { createMapEditing } from './plan/mapEditing';
 import { createPlanStore } from './plan/planStore';
 import type { PinKind, Waypoint } from './plan/waypoint';
 import { createAboutDialog } from './ui/aboutDialog';
@@ -23,10 +25,39 @@ shell.sidebarContent.append(renderWaypointPanel(store, (query) => searchPlaces(q
 const map = createMap(shell.map);
 const mapNavigator = createMapNavigator(map);
 map.addControl(new TourViewControl(store, mapNavigator), 'top-right');
+const mapEditing = createMapEditing(store, (position) => reversePlace(position));
 
-syncWaypointPins(store, mapNavigator, ({ position }: Waypoint, { kind }: PinKind) => {
+const menu = createMapClickMenu(map.getContainer(), (kind, position) => mapEditing.placeAt(kind, position));
+map.on('click', (event) => {
+  if (menu.isOpen()) {
+    menu.close();
+  } else if (!(event.originalEvent.target as Element).closest('.waypoint-pin')) {
+    menu.open(event.point, { latitude: event.lngLat.lat, longitude: event.lngLat.lng });
+  }
+});
+map.on('movestart', () => menu.close());
+
+/** Shows the pin of the kind in the pin element: its role colour and, for stops, the number. */
+const drawPin = (element: HTMLElement, pinKind: PinKind): void => {
+  element.classList.remove('waypoint-pin--start', 'waypoint-pin--stop', 'waypoint-pin--destination');
+  element.classList.add('waypoint-pin', `waypoint-pin--${pinKind.kind}`);
+  element.innerHTML = pinSvg(pinKind.kind === 'stop' ? String(pinKind.number) : undefined);
+};
+
+syncWaypointPins(store, mapNavigator, ({ id, position }: Waypoint, kind: PinKind): Pin => {
   const element = document.createElement('div');
-  element.className = `waypoint-pin waypoint-pin--${kind}`;
-  element.innerHTML = pinSvg();
-  return new Marker({ element, anchor: 'bottom' }).setLngLat([position.longitude, position.latitude]).addTo(map);
+  drawPin(element, kind);
+  element.addEventListener('click', (event) => event.stopPropagation());
+  const marker = new Marker({ element, anchor: 'bottom', draggable: true })
+    .setLngLat([position.longitude, position.latitude])
+    .addTo(map);
+  marker.on('dragend', () => {
+    const { lat, lng } = marker.getLngLat();
+    mapEditing.move(id, { latitude: lat, longitude: lng });
+  });
+  return {
+    setPosition: ({ latitude, longitude }) => marker.setLngLat([longitude, latitude]),
+    setKind: (next) => drawPin(element, next),
+    remove: () => marker.remove(),
+  };
 });
