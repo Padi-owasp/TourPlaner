@@ -1,50 +1,90 @@
-/** A place found by the search, as delivered by the backend. */
-export type Place = {
-  name: string;
-  type: string;
-  area: string;
-  latitude: number;
-  longitude: number;
-};
+import type { Waypoint } from './waypoint';
 
-/** The role a place plays in the tour. */
-export type WaypointRole = 'start' | 'destination';
+/** The role of a waypoint at one end of the tour. */
+export type EndRole = 'start' | 'destination';
 
-/** Immutable snapshot of the tour plan: the places by role, absent while not set. */
-export type Plan = Readonly<Partial<Record<WaypointRole, Place>>>;
+/** Immutable snapshot of the tour plan: the ends, absent while not set, and the stops in tour order. */
+export type Plan = Readonly<{ start?: Waypoint; stops: readonly Waypoint[]; destination?: Waypoint }>;
 
-/** Holds the plan and tells subscribers about every change. */
+/** The fields of a waypoint that can be changed in place. */
+export type WaypointChange = Partial<Pick<Waypoint, 'position' | 'name' | 'nameSource'>>;
+
+/**
+ * Holds the plan and tells subscribers about every change. Waypoints a change does not touch keep
+ * their object identity; changes of unknown ids are ignored.
+ */
 export interface PlanStore {
   /** Returns the current plan snapshot. */
   plan(): Plan;
-  /** Sets the place for the role, replacing any previous one. */
-  setWaypoint(role: WaypointRole, place: Place): void;
-  /** Removes the place for the role. */
-  clearWaypoint(role: WaypointRole): void;
+  /** Sets the waypoint for the end, replacing any previous one. */
+  setEnd(role: EndRole, waypoint: Waypoint): void;
+  /** Inserts the stop at the index of the stop list. */
+  addStop(index: number, waypoint: Waypoint): void;
+  /** Puts the waypoint into the slot of the waypoint with the id; it keeps that id. */
+  replace(id: string, waypoint: Waypoint): void;
+  /** Changes the given fields of the waypoint; a new position drops the search details. */
+  update(id: string, change: WaypointChange): void;
+  /** Removes the waypoint from the plan. */
+  remove(id: string): void;
   /** Registers a listener for plan changes; returns a function that unregisters it. */
   subscribe(listener: (plan: Plan) => void): () => void;
 }
 
-/** Creates an empty plan store. */
+/** Returns all set waypoints in tour order: start, stops, destination. */
+export function waypointsInOrder(plan: Plan): Waypoint[] {
+  return [plan.start, ...plan.stops, plan.destination].filter((waypoint) => waypoint !== undefined);
+}
+
+/** Returns the waypoint with the id, if the plan holds it. */
+export function findWaypoint(plan: Plan, id: string): Waypoint | undefined {
+  return waypointsInOrder(plan).find((waypoint) => waypoint.id === id);
+}
+
+/** Creates a store with an empty plan. */
 export function createPlanStore(): PlanStore {
-  let plan: Plan = {};
+  let plan: Plan = { stops: [] };
   const listeners = new Set<(plan: Plan) => void>();
 
-  const update = (next: Plan): void => {
+  const publish = (next: Plan): void => {
     plan = next;
     listeners.forEach((listener) => listener(plan));
+  };
+  /** Publishes the plan with the waypoint of the id mapped to a new one, or to nothing to remove it. */
+  const mapWaypoint = (id: string, map: (waypoint: Waypoint) => Waypoint | undefined): void => {
+    if (!findWaypoint(plan, id)) {
+      return;
+    }
+    const mapEnd = (waypoint: Waypoint | undefined) => (waypoint?.id === id ? map(waypoint) : waypoint);
+    const { start, destination, ...rest } = plan;
+    const stops = plan.stops.flatMap((stop) => mapEnd(stop) ?? []);
+    publish(withEnds({ ...rest, stops }, mapEnd(start), mapEnd(destination)));
   };
 
   return {
     plan: () => plan,
-    setWaypoint: (role, place) => update({ ...plan, [role]: place }),
-    clearWaypoint: (role) => {
-      const { [role]: _removed, ...rest } = plan;
-      update(rest);
-    },
+    setEnd: (role, waypoint) => publish({ ...plan, [role]: waypoint }),
+    addStop: (index, waypoint) => publish({ ...plan, stops: plan.stops.toSpliced(index, 0, waypoint) }),
+    replace: (id, waypoint) => mapWaypoint(id, () => ({ ...waypoint, id })),
+    update: (id, change) => mapWaypoint(id, (waypoint) => changed(waypoint, change)),
+    remove: (id) => mapWaypoint(id, () => undefined),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
   };
+}
+
+/** Applies the change to the waypoint; a new position drops the search details. */
+function changed(waypoint: Waypoint, change: WaypointChange): Waypoint {
+  const next = { ...waypoint, ...change };
+  if (!change.position) {
+    return next;
+  }
+  const { place: _dropped, ...moved } = next;
+  return moved;
+}
+
+/** Adds the ends to the plan, leaving out those that are not set. */
+function withEnds(plan: Plan, start: Waypoint | undefined, destination: Waypoint | undefined): Plan {
+  return { ...(start && { start }), ...plan, ...(destination && { destination }) };
 }

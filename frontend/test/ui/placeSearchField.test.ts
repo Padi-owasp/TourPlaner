@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaceSearchUnavailableError } from '../../src/api/backendApi';
-import { createPlanStore, type Place, type PlanStore } from '../../src/plan/planStore';
+import type { Place } from '../../src/plan/place';
+import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
+import { waypointFromPlace } from '../../src/plan/waypoint';
 import { createPlaceSearchField } from '../../src/ui/placeSearchField';
 
 const bern: Place = { name: 'Bern', type: 'City', area: 'Switzerland', latitude: 46.95, longitude: 7.45 };
@@ -110,14 +112,14 @@ describe('createPlaceSearchField', () => {
 
     options()[1].click();
 
-    expect(store.plan().start).toEqual(bernBE);
+    expect(store.plan().start?.place).toEqual(bernBE);
     expect(input().value).toBe('Bern');
     expect(listbox().hidden).toBe(true);
     expect(input().getAttribute('aria-expanded')).toBe('false');
   });
 
   it('mouse choice survives blur', async () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     await searchWith('Bern', [bern]);
     const option = options()[0];
 
@@ -127,7 +129,7 @@ describe('createPlaceSearchField', () => {
     option.click();
 
     expect(mousedown.defaultPrevented).toBe(true);
-    expect(store.plan().start).toEqual(bern);
+    expect(store.plan().start?.place).toEqual(bern);
     expect(input().value).toBe('Bern');
   });
 
@@ -151,7 +153,7 @@ describe('createPlaceSearchField', () => {
 
     press('Enter');
 
-    expect(store.plan().start).toEqual(bern);
+    expect(store.plan().start?.place).toEqual(bern);
     expect(listbox().hidden).toBe(true);
     expect(input().hasAttribute('aria-activedescendant')).toBe(false);
     expect(search).toHaveBeenCalledOnce();
@@ -162,25 +164,25 @@ describe('createPlaceSearchField', () => {
     press('ArrowDown');
     press('Escape');
     expect(listbox().hidden).toBe(true);
-    expect(store.plan()).toEqual({});
+    expect(store.plan()).toEqual({ stops: [] });
   });
 
   it('reports an unknown place', async () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     await searchWith('Brn', []);
     expect(message().textContent).toBe(NOT_FOUND);
     expect(listbox().hidden).toBe(true);
-    expect(store.plan().start).toEqual(basel);
+    expect(store.plan().start?.place).toEqual(basel);
   });
 
   it.each([new PlaceSearchUnavailableError(), new Error('boom')])('reports an unavailable search (%s)', async (error) => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     typeAndEnter('Bern');
     pending[0].reject(error);
     await settle();
     expect(message().textContent).toBe(UNAVAILABLE);
     expect(field.getAttribute('aria-busy')).toBe('false');
-    expect(store.plan().start).toEqual(basel);
+    expect(store.plan().start?.place).toEqual(basel);
   });
 
   it('clears the message when a new search starts', async () => {
@@ -212,7 +214,7 @@ describe('createPlaceSearchField', () => {
   });
 
   it('restores the chosen name on blur', () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     const listener = vi.fn();
     store.subscribe(listener);
     input().focus();
@@ -223,7 +225,7 @@ describe('createPlaceSearchField', () => {
   });
 
   it('restores the chosen name when focus leaves via the buttons', async () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     await searchWith('Bas', [basel]);
     searchButton().focus();
     expect(input().value).toBe('Bas');
@@ -249,7 +251,7 @@ describe('createPlaceSearchField', () => {
     input().dispatchEvent(new Event('input', { bubbles: true }));
     press('Enter');
     expect(search).toHaveBeenLastCalledWith('Basel');
-    expect(store.plan()).toEqual({});
+    expect(store.plan()).toEqual({ stops: [] });
   });
 
   it('lets the arrow keys act normally while the dropdown is closed', () => {
@@ -260,7 +262,7 @@ describe('createPlaceSearchField', () => {
 
   it('shows the Remove button only while a place is set and removes it', () => {
     expect(removeButton().hidden).toBe(true);
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     expect(removeButton().hidden).toBe(false);
     removeButton().click();
     expect(store.plan().start).toBeUndefined();
@@ -269,20 +271,20 @@ describe('createPlaceSearchField', () => {
   });
 
   it('removes the place on Enter in an empty input without searching', () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     typeAndEnter('  ');
     expect(store.plan().start).toBeUndefined();
     expect(search).not.toHaveBeenCalled();
   });
 
   it('redraws the input from the store', () => {
-    store.setWaypoint('start', bern);
+    store.setEnd('start', waypointFromPlace(bern));
     expect(input().value).toBe('Bern');
   });
 
   it('ignores changes of the other role', () => {
     input().value = 'Bas';
-    store.setWaypoint('destination', bern);
+    store.setEnd('destination', waypointFromPlace(bern));
     expect(input().value).toBe('Bas');
   });
 

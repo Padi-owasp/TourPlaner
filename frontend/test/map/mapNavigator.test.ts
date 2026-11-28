@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMapNavigator, type MapNavigator, type NavigableMap } from '../../src/map/mapNavigator';
-import type { Place } from '../../src/plan/planStore';
+import type { Position } from '../../src/plan/waypoint';
 
-const zurich: Place = { name: 'Zürich', type: 'City', area: 'Switzerland', latitude: 47.37, longitude: 8.54 };
-const bern: Place = { name: 'Bern', type: 'City', area: 'Switzerland', latitude: 46.95, longitude: 7.45 };
+const zurich: Position = { latitude: 47.37, longitude: 8.54 };
+const bern: Position = { latitude: 46.95, longitude: 7.45 };
 
 /** Fake map whose view is set directly and whose moves are recorded. */
 function fakeMap(center: [number, number], zoom: number) {
@@ -31,7 +31,7 @@ describe('createMapNavigator', () => {
     expect(navigator.canGoBack()).toBe(false);
   });
 
-  it('centres on a place at zoom 11 and remembers the view before', () => {
+  it('centres on a position at zoom 11 and remembers the view before', () => {
     navigator.centerOn(zurich);
 
     expect(map.easeTo).toHaveBeenCalledWith({ center: [8.54, 47.37], zoom: 11 });
@@ -66,7 +66,7 @@ describe('createMapNavigator', () => {
     expect(map.easeTo).toHaveBeenCalledTimes(2);
   });
 
-  it('ignores a tour without places', () => {
+  it('ignores a tour without positions', () => {
     navigator.zoomToTour([]);
 
     expect(map.fitBounds).not.toHaveBeenCalled();

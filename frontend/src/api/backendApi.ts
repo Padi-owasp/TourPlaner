@@ -1,4 +1,4 @@
-import type { Place } from '../plan/planStore';
+import type { Place } from '../plan/place';
 
 /** Name and version of the running backend. */
 export type AppInfo = { name: string; version: string };

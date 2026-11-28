@@ -1,4 +1,5 @@
-import type { Place, PlanStore } from '../plan/planStore';
+import type { Place } from '../plan/place';
+import type { PlanStore } from '../plan/planStore';
 import { createPlaceSearchField } from './placeSearchField';
 
 /** Builds the sidebar section "Waypoints" with the Start and Destination search fields. */

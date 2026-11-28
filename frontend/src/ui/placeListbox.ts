@@ -1,4 +1,4 @@
-import type { Place } from '../plan/planStore';
+import type { Place } from '../plan/place';
 
 /** The results dropdown of a place search field. */
 export type PlaceListbox = {

@@ -1,11 +1,13 @@
-import type { Place, PlanStore, WaypointRole } from '../plan/planStore';
+import type { Place } from '../plan/place';
+import type { EndRole, PlanStore } from '../plan/planStore';
+import { waypointFromPlace, type Waypoint } from '../plan/waypoint';
 import { SEARCH_SVG } from './icons';
 import { createPlaceListbox } from './placeListbox';
 
 /** What a place search field needs to work. */
 export type PlaceSearchFieldOptions = {
   /** The waypoint the field edits. */
-  role: WaypointRole;
+  role: EndRole;
   /** Visible label of the input. */
   label: string;
   /** Plan store the chosen place goes to and is redrawn from. */
@@ -54,10 +56,16 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
   message.className = 'place-search__message';
   message.setAttribute('role', 'status');
 
-  const chosenPlace = () => store.plan()[role];
+  const chosenWaypoint = () => store.plan()[role];
   const choose = (place: Place): void => {
     listbox.close();
-    store.setWaypoint(role, place);
+    store.setEnd(role, waypointFromPlace(place));
+  };
+  const clear = (): void => {
+    const waypoint = chosenWaypoint();
+    if (waypoint) {
+      store.remove(waypoint.id);
+    }
   };
   const listbox = createPlaceListbox(input, choose);
 
@@ -70,7 +78,7 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
     message.textContent = '';
     if (!query) {
       field.setAttribute('aria-busy', 'false');
-      store.clearWaypoint(role);
+      clear();
       return;
     }
     field.setAttribute('aria-busy', 'true');
@@ -130,27 +138,27 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
       return;
     }
     listbox.close();
-    const place = chosenPlace();
-    if (place) {
-      input.value = place.name;
+    const waypoint = chosenWaypoint();
+    if (waypoint) {
+      input.value = waypoint.name;
     }
   });
   searchButton.addEventListener('click', () => {
     input.focus();
     void runSearch();
   });
-  removeButton.addEventListener('click', () => store.clearWaypoint(role));
+  removeButton.addEventListener('click', clear);
   document.addEventListener('click', (event) => {
     if (!field.contains(event.target as Node)) {
       listbox.close();
     }
   });
 
-  const redraw = (place: Place | undefined): void => {
-    input.value = place?.name ?? '';
-    removeButton.hidden = !place;
+  const redraw = (waypoint: Waypoint | undefined): void => {
+    input.value = waypoint?.name ?? '';
+    removeButton.hidden = !waypoint;
   };
-  let shown = chosenPlace();
+  let shown = chosenWaypoint();
   redraw(shown);
   store.subscribe((plan) => {
     if (plan[role] !== shown) {

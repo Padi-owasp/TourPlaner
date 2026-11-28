@@ -103,11 +103,11 @@ Refactor; S1.1 behaviour must stay green.
   - `syncWaypointPins(store, navigator, addPin)` keyed by waypoint id; `AddPin = (waypoint: Waypoint, kind: PinKind) => Pin`; centres on a waypoint that is new or replaced and has source `search`.
   - `TourViewControl`: visible with `waypointsInOrder(plan).length >= 2`; zooms over all positions.
 
-- [ ] **Step 1: Failing tests** — store: starts `{ stops: [] }`; `setEnd`; `addStop(0|1|end)`; `replace` keeps slot and id; `update` changes only the given fields and drops `place` on position change; `remove` for start/stop/destination; untouched waypoints keep identity; one notification per change. `waypointsInOrder` order. Pins/control/navigator tests adapted (control visible with start + one stop; pins centre only on `search` waypoints).
-- [ ] **Step 2: Run** `cd frontend && npm test` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → PASS; `npm run build`; `cd backend && ./gradlew quarkusIntTest --tests '*WaypointsIT'` → 4/4.
-- [ ] **Step 5: Commit** "Hold stops in the plan".
+- [x] **Step 1: Failing tests** — store: starts `{ stops: [] }`; `setEnd`; `addStop(0|1|end)`; `replace` keeps slot and id; `update` changes only the given fields and drops `place` on position change; `remove` for start/stop/destination; untouched waypoints keep identity; one notification per change. `waypointsInOrder` order. Pins/control/navigator tests adapted (control visible with start + one stop; pins centre only on `search` waypoints).
+- [x] **Step 2: Run** `cd frontend && npm test` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → PASS; `npm run build`; `cd backend && ./gradlew quarkusIntTest --tests '*WaypointsIT'` → 4/4.
+- [x] **Step 5: Commit** "Hold stops in the plan".
 
 ### Task 4: Search fields work on waypoint slots
 
