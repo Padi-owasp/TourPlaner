@@ -11,3 +11,14 @@ describe('pinSvg', () => {
     expect(svg).not.toMatch(/<circle|<polygon/);
   });
 });
+
+describe('icons', () => {
+  it('take their colours from the palette instead of fixed values', async () => {
+    const icons = await import('../../src/ui/icons');
+    const markup = Object.values(icons).map((icon) => (typeof icon === 'function' ? icon() : icon));
+
+    for (const svg of markup) {
+      expect(svg).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
+    }
+  });
+});

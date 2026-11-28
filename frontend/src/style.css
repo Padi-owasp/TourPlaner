@@ -4,6 +4,9 @@
   --lake-blue: #2b6ca3;
   --sunset-orange: #e07a2f;
   --paper: #f6f4ee;
+  --meadow: #eaf3ea;
+  --line: #d8d4c8;
+  --line-strong: #c9c4b6;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--night-blue);
 }
@@ -25,13 +28,13 @@ body {
   display: flex;
   flex-direction: column;
   background: var(--paper);
-  border-right: 1px solid #d8d4c8;
+  border-right: 1px solid var(--line);
 }
 
 .sidebar-header {
   position: relative;
   background: #fff;
-  border-bottom: 1px solid #d8d4c8;
+  border-bottom: 1px solid var(--line);
 }
 
 .header {
@@ -71,7 +74,7 @@ button:focus-visible {
   z-index: 10;
   min-width: 12rem;
   background: #fff;
-  border: 1px solid #d8d4c8;
+  border: 1px solid var(--line);
   border-radius: 4px;
   box-shadow: 0 2px 8px #0003;
 }
@@ -169,7 +172,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   background: #fff;
-  border: 1px solid #c9c4b6;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
 }
 
@@ -234,7 +237,7 @@ button:focus-visible {
   padding: 0.25rem 0;
   list-style: none;
   background: #fff;
-  border: 1px solid #d8d4c8;
+  border: 1px solid var(--line);
   border-radius: 4px;
   box-shadow: 0 2px 8px #0003;
 }
