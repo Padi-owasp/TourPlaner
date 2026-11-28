@@ -25,6 +25,12 @@ export type PinKind = { kind: 'start' } | { kind: 'stop'; number: number } | { k
 /** Name shown while the name of a waypoint set on the map is being looked up. */
 export const PENDING_NAME = 'Looking up name…';
 
+/** Returns the waypoint name for a lookup result: near the place, or the coordinates if none was found. */
+export function nameFor(place: Place | null, position: Position): string {
+  const degrees = (value: number): string => (value.toFixed(4) === '-0.0000' ? '0.0000' : value.toFixed(4));
+  return place ? `near ${place.name}` : `${degrees(position.latitude)}, ${degrees(position.longitude)}`;
+}
+
 let lastId = 0;
 
 /** Returns a new waypoint id, unique within the page. */

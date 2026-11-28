@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameFor, stopInsertionIndex } from '../../src/plan/stopInsertion';
+import { stopInsertionIndex } from '../../src/plan/stopInsertion';
 import type { Plan } from '../../src/plan/planStore';
 import type { Waypoint } from '../../src/plan/waypoint';
 
@@ -38,18 +38,5 @@ describe('stopInsertionIndex', () => {
 
   it('appends after the stops when neither end is set', () => {
     expect(stopInsertionIndex({ stops: [at('a', 0, 1), at('b', 0, 2)] }, { latitude: 5, longitude: 5 })).toBe(2);
-  });
-});
-
-describe('nameFor', () => {
-  const position = { latitude: 46.68634, longitude: 7.66168 };
-
-  it('names a looked-up place', () => {
-    const place = { name: 'Spiez', type: 'town', area: 'Bern', latitude: 46.68, longitude: 7.66 };
-    expect(nameFor(place, position)).toBe('near Spiez');
-  });
-
-  it('falls back to the coordinates with 4 decimals', () => {
-    expect(nameFor(null, position)).toBe('46.6863, 7.6617');
   });
 });

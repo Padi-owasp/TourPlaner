@@ -62,7 +62,7 @@ describe('reversePlace', () => {
     );
   });
 
-  it.each(['null', '[]', '<html>'])('rejects body %s that is not a place as unavailable', async (body) => {
+  it.each(['null', '[]', '{}', '<html>'])('rejects body %s that is not a place as unavailable', async (body) => {
     await expect(reversePlace({ latitude: 0, longitude: 0 }, answering(body))).rejects.toBeInstanceOf(
       PlaceSearchUnavailableError,
     );

@@ -1,7 +1,7 @@
 import type { Place } from './place';
 import { findWaypoint, type PlanStore } from './planStore';
-import { nameFor, stopInsertionIndex } from './stopInsertion';
-import { pendingWaypoint, PENDING_NAME, type Position } from './waypoint';
+import { stopInsertionIndex } from './stopInsertion';
+import { nameFor, pendingWaypoint, PENDING_NAME, type Position } from './waypoint';
 
 /** Where a point set on the map goes in the tour. */
 export type PointKind = 'start' | 'stop' | 'destination';
@@ -29,7 +29,9 @@ export function createMapEditing(store: PlanStore, reverse: (position: Position)
         store.update(id, { name: nameFor(place, position), nameSource: 'lookup' });
       }
     };
-    reverse(position).then(apply, () => apply(null));
+    reverse(position)
+      .then(apply, () => apply(null))
+      .catch((error: unknown) => console.warn('Applying a name lookup failed', error));
   };
 
   return {

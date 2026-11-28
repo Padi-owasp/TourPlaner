@@ -1,4 +1,3 @@
-import type { Place } from './place';
 import type { Plan } from './planStore';
 import type { Position } from './waypoint';
 
@@ -27,9 +26,4 @@ export function stopInsertionIndex(plan: Plan, position: Position): number {
     .slice(0, -1)
     .map((from, i) => haversine(from, position) + haversine(position, route[i + 1]!) - haversine(from, route[i + 1]!));
   return added.indexOf(Math.min(...added));
-}
-
-/** Returns the waypoint name for a lookup result: near the place, or the coordinates if none was found. */
-export function nameFor(place: Place | null, position: Position): string {
-  return place ? `near ${place.name}` : `${position.latitude.toFixed(4)}, ${position.longitude.toFixed(4)}`;
 }

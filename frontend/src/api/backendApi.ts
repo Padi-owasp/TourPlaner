@@ -52,7 +52,7 @@ export async function reversePlace(position: Position, fetchFn: typeof fetch = f
       throw new Error(`Backend answered ${response.status}`);
     }
     const body: unknown = await response.json();
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    if (typeof body !== 'object' || body === null || typeof (body as Partial<Place>).name !== 'string') {
       throw new Error('Backend answered something other than a place');
     }
     return body as Place;
