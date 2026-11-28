@@ -1,0 +1,34 @@
+import type { Place } from '../plan/planStore';
+
+/** Name and version of the running backend. */
+export type AppInfo = { name: string; version: string };
+
+/** Thrown when the place search cannot deliver a result, whatever the reason. */
+export class PlaceSearchUnavailableError extends Error {
+  constructor(cause?: unknown) {
+    super('Place search is unavailable', { cause });
+    this.name = 'PlaceSearchUnavailableError';
+  }
+}
+
+/** Searches places by name; rejects with {@link PlaceSearchUnavailableError} on any failure. */
+export async function searchPlaces(query: string, fetchFn: typeof fetch = fetch): Promise<Place[]> {
+  try {
+    const response = await fetchFn(`/api/places?q=${encodeURIComponent(query)}`);
+    if (!response.ok) {
+      throw new Error(`Backend answered ${response.status}`);
+    }
+    return (await response.json()) as Place[];
+  } catch (error) {
+    throw new PlaceSearchUnavailableError(error);
+  }
+}
+
+/** Reads name and version of the backend. */
+export async function fetchAppInfo(fetchFn: typeof fetch = fetch): Promise<AppInfo> {
+  const response = await fetchFn('/api/info');
+  if (!response.ok) {
+    throw new Error(`Backend answered ${response.status}`);
+  }
+  return (await response.json()) as AppInfo;
+}

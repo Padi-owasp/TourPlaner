@@ -192,13 +192,13 @@
   - `searchPlaces(query: string, fetchFn: typeof fetch = fetch): Promise<Place[]>`; `class PlaceSearchUnavailableError extends Error`
   - `type AppInfo = { name: string; version: string }`; `fetchAppInfo(fetchFn: typeof fetch = fetch): Promise<AppInfo>`
 
-- [ ] **Step 1: Failing tests**:
+- [x] **Step 1: Failing tests**:
   - store: starts empty; `setWaypoint('start', bern)` notifies subscribers with `{ start: bern }`; `clearWaypoint` notifies with `start` absent; unsubscribe stops notifications; `plan()` returns a new object per change (old snapshot unchanged).
   - api: calls `/api/places?q=St.%20Gallen%20%26%20Appenzell` for `"St. Gallen & Appenzell"`; returns parsed places; status 503, status 500, status 400, invalid JSON and fetch rejection → all reject with `PlaceSearchUnavailableError`; `fetchAppInfo` reads `/api/info`.
-- [ ] **Step 2: Run** `cd frontend && npm test` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → PASS.
-- [ ] **Step 5: Commit** "Add plan store and backend API client".
+- [x] **Step 2: Run** `cd frontend && npm test` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → PASS.
+- [x] **Step 5: Commit** "Add plan store and backend API client".
 
 ### Task 8: Sidebar, header, menu and About
 
