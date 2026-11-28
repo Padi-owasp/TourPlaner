@@ -142,7 +142,7 @@ class WaypointsIT {
         input.fill(place);
         input.press("Enter");
         Locator option = page.getByRole(AriaRole.OPTION,
-                new Page.GetByRoleOptions().setName(Pattern.compile("^" + Pattern.quote(place))));
+                new Page.GetByRoleOptions().setName(Pattern.compile("^" + place)));
         assertThat(option).isVisible();
         option.click();
     }

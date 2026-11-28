@@ -272,3 +272,25 @@ button:focus-visible {
 .place-search__message:empty {
   display: none;
 }
+
+.waypoint-pin {
+  display: flex;
+  align-items: flex-end;
+  width: 28px;
+  height: 36px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 40%));
+}
+
+.tour-view-control[hidden] {
+  display: none;
+}
+
+.tour-view-control button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tour-view-control button:disabled svg {
+  opacity: 0.3;
+}

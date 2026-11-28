@@ -283,15 +283,15 @@
   - `syncWaypointPins(store: PlanStore, navigator: MapNavigator, addPin: (role: WaypointRole, place: Place) => { remove(): void }): void` — on each store change: for every role whose place changed, remove the old pin, add the new one and `navigator.centerOn(place)`; removed place → remove pin only. (`main.ts` passes an `addPin` that creates a MapLibre `Marker` with `element` from `pinSvg`, `anchor: 'bottom'`, class `waypoint-pin waypoint-pin--<role>`.)
   - `class TourViewControl implements IControl` — `constructor(store: PlanStore, navigator: MapNavigator)`; `onAdd`/`onRemove`; two buttons with `title`/`aria-label` `Zoom to whole tour` and `Back to previous view`; container hidden unless start and destination are set; Back `disabled` unless `navigator.canGoBack()`.
 
-- [ ] **Step 1: Failing tests** (fake `NavigableMap` recording calls):
+- [x] **Step 1: Failing tests** (fake `NavigableMap` recording calls):
   - navigator: `centerOn` remembers the current view and calls `easeTo({center:[lon,lat], zoom: 11})`; `zoomToTour([zurich, bern])` remembers and calls `fitBounds([[minLon,minLat],[maxLon,maxLat]], {padding: 60, maxZoom: 11})`; `back()` calls `easeTo` with the remembered view, then `canGoBack()` is false; only one view is kept (two moves, back → view before the second move); `onChange` fires when `canGoBack` changes.
   - pins: setting start adds a start pin and centres; replacing start removes the old pin first; clearing removes the pin without centring; setting destination does not touch the start pin.
   - control: hidden with only a start; visible with both; Zoom calls `zoomToTour` with both places; Back disabled initially, enabled after `onChange` with `canGoBack() == true`, click calls `back()`.
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement**; `main.ts` adds `TourViewControl` at `top-right` below the zoom buttons. Pin CSS: 28×36 px, drop shadow.
-- [ ] **Step 4: Run** → PASS; `npm run build` → OK.
-- [ ] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL, all of `WaypointsIT` passes.
-- [ ] **Step 6: Commit** "Show waypoint pins and tour view buttons".
+- [x] **Step 2: Run** → FAIL.
+- [x] **Step 3: Implement**; `main.ts` adds `TourViewControl` at `top-right` below the zoom buttons. Pin CSS: 28×36 px, drop shadow.
+- [x] **Step 4: Run** → PASS; `npm run build` → OK.
+- [x] **Step 5: Run** `./gradlew build` → BUILD SUCCESSFUL, all of `WaypointsIT` passes.
+- [x] **Step 6: Commit** "Show waypoint pins and tour view buttons".
 
 ### Task 12: Handbook and documentation
 
