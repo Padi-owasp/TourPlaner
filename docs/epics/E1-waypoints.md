@@ -4,7 +4,7 @@ Define where the tour starts, ends and passes through.
 
 ## S1.1 Start and destination by name
 
-Status: open
+Status: done
 
 As a rider I want to type a place name for start and destination so that I don't have to search the map.
 

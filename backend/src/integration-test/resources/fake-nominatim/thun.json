@@ -1,0 +1,5 @@
+[
+  {"place_id": 1, "osm_type": "relation", "lat": "46.7579", "lon": "7.6280", "category": "boundary", "type": "administrative",
+   "addresstype": "city", "name": "Thun", "display_name": "Thun, Bern, Switzerland",
+   "address": {"city": "Thun", "state": "Bern", "country": "Switzerland", "country_code": "ch"}}
+]

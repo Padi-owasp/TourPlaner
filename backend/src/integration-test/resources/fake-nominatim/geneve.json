@@ -1,0 +1,5 @@
+[
+  {"place_id": 1, "osm_type": "relation", "lat": "46.2017559", "lon": "6.1466014", "category": "boundary", "type": "administrative",
+   "addresstype": "city", "name": "Genève", "display_name": "Genève, Geneva, Switzerland",
+   "address": {"city": "Genève", "state": "Genève", "country": "Switzerland", "country_code": "ch"}}
+]

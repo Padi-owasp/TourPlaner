@@ -1,0 +1,5 @@
+[
+  {"place_id": 1, "osm_type": "relation", "lat": "46.2328", "lon": "7.3606", "category": "boundary", "type": "administrative",
+   "addresstype": "town", "name": "Sion", "display_name": "Sion, Valais, Switzerland",
+   "address": {"town": "Sion", "state": "Valais", "country": "Switzerland", "country_code": "ch"}}
+]

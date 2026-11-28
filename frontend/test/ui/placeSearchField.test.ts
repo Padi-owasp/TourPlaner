@@ -1,0 +1,294 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PlaceSearchUnavailableError } from '../../src/api/backendApi';
+import { createPlanStore, type Place, type PlanStore } from '../../src/plan/planStore';
+import { createPlaceSearchField } from '../../src/ui/placeSearchField';
+
+const bern: Place = { name: 'Bern', type: 'City', area: 'Switzerland', latitude: 46.95, longitude: 7.45 };
+const bernBE: Place = { name: 'Bern', type: 'Administrative', area: 'Bern, Switzerland', latitude: 46.9, longitude: 7.5 };
+const basel: Place = { name: 'Basel', type: 'City', area: 'Switzerland', latitude: 47.56, longitude: 7.59 };
+const pass: Place = { name: 'Grimsel Pass', type: 'Pass', area: '', latitude: 46.56, longitude: 8.33 };
+
+const NOT_FOUND = "No place found for 'Brn'. Check the spelling or try a nearby town.";
+const UNAVAILABLE = 'Place search is not available right now. Please try again in a moment.';
+
+type PendingSearch = { query: string; resolve: (places: Place[]) => void; reject: (error: unknown) => void };
+
+/** Lets pending promise callbacks run. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('createPlaceSearchField', () => {
+  let store: PlanStore;
+  let pending: PendingSearch[];
+  let search: ReturnType<typeof vi.fn<(query: string) => Promise<Place[]>>>;
+  let field: HTMLElement;
+
+  const input = () => field.querySelector<HTMLInputElement>('input')!;
+  const searchButton = () => field.querySelector<HTMLButtonElement>('button[aria-label="Search"]')!;
+  const removeButton = () => field.querySelector<HTMLButtonElement>('button[aria-label="Remove"]')!;
+  const listbox = () => field.querySelector<HTMLElement>('[role="listbox"]')!;
+  const options = () => [...field.querySelectorAll<HTMLElement>('[role="option"]')];
+  const message = () => field.querySelector<HTMLElement>('[role="status"]')!;
+  const press = (key: string) => input().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+
+  const typeAndEnter = (text: string) => {
+    input().focus();
+    input().value = text;
+    press('Enter');
+  };
+
+  const searchWith = async (text: string, places: Place[]) => {
+    typeAndEnter(text);
+    pending.at(-1)!.resolve(places);
+    await settle();
+  };
+
+  beforeEach(() => {
+    document.body.replaceChildren();
+    store = createPlanStore();
+    pending = [];
+    search = vi.fn(
+      (query: string) => new Promise<Place[]>((resolve, reject) => pending.push({ query, resolve, reject })),
+    );
+    field = createPlaceSearchField({ role: 'start', label: 'Start', store, search });
+    document.body.append(field);
+  });
+
+  it('labels the input and links it to the dropdown', () => {
+    const label = field.querySelector('label')!;
+    expect(label.textContent).toBe('Start');
+    expect(label.htmlFor).toBe(input().id);
+    expect(label.querySelector('.waypoint-dot--start')).not.toBeNull();
+    expect(input().getAttribute('aria-controls')).toBe(listbox().id);
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('searches the input text on Enter and is busy while waiting', async () => {
+    typeAndEnter('Bern');
+    expect(search).toHaveBeenCalledWith('Bern');
+    expect(field.getAttribute('aria-busy')).toBe('true');
+    pending[0].resolve([bern]);
+    await settle();
+    expect(field.getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('searches the input text with the Search button', () => {
+    input().focus();
+    input().value = 'Bern';
+    searchButton().click();
+    expect(search).toHaveBeenCalledWith('Bern');
+    expect(field.getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('shows the results of the Search button even when the input was not focused', async () => {
+    input().value = 'Bern';
+    searchButton().click();
+    pending[0].resolve([bern]);
+    await settle();
+    expect(document.activeElement).toBe(input());
+    expect(options().map((option) => option.textContent)).toEqual(['BernCity · Switzerland']);
+  });
+
+  it('cancels a pending search when the text is edited', async () => {
+    typeAndEnter('Bern');
+    input().value = 'Basel';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    expect(field.getAttribute('aria-busy')).toBe('false');
+    pending[0].resolve([bern]);
+    await settle();
+    expect(listbox().hidden).toBe(true);
+    expect(field.getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('shows results as options and chooses one on click', async () => {
+    await searchWith('Bern', [bern, bernBE]);
+    expect(listbox().hidden).toBe(false);
+    expect(input().getAttribute('aria-expanded')).toBe('true');
+    expect(options().map((option) => option.textContent)).toEqual([
+      'BernCity · Switzerland',
+      'BernAdministrative · Bern, Switzerland',
+    ]);
+
+    options()[1].click();
+
+    expect(store.plan().start).toEqual(bernBE);
+    expect(input().value).toBe('Bern');
+    expect(listbox().hidden).toBe(true);
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('mouse choice survives blur', async () => {
+    store.setWaypoint('start', basel);
+    await searchWith('Bern', [bern]);
+    const option = options()[0];
+
+    const mousedown = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    option.dispatchEvent(mousedown);
+    input().blur();
+    option.click();
+
+    expect(mousedown.defaultPrevented).toBe(true);
+    expect(store.plan().start).toEqual(bern);
+    expect(input().value).toBe('Bern');
+  });
+
+  it('option without area has no separator', async () => {
+    await searchWith('Grimsel', [pass]);
+    expect(options()[0].textContent).toBe('Grimsel PassPass');
+    expect(options()[0].textContent).not.toContain('·');
+  });
+
+  it('moves the active option with the arrow keys and chooses it with Enter', async () => {
+    await searchWith('Bern', [bern, bernBE]);
+    const selected = () => options().map((option) => option.getAttribute('aria-selected'));
+
+    press('ArrowDown');
+    expect(selected()).toEqual(['true', 'false']);
+    expect(input().getAttribute('aria-activedescendant')).toBe(options()[0].id);
+    press('ArrowDown');
+    expect(selected()).toEqual(['false', 'true']);
+    press('ArrowUp');
+    expect(selected()).toEqual(['true', 'false']);
+
+    press('Enter');
+
+    expect(store.plan().start).toEqual(bern);
+    expect(listbox().hidden).toBe(true);
+    expect(input().hasAttribute('aria-activedescendant')).toBe(false);
+    expect(search).toHaveBeenCalledOnce();
+  });
+
+  it('closes the dropdown on Escape and leaves the store unchanged', async () => {
+    await searchWith('Bern', [bern]);
+    press('ArrowDown');
+    press('Escape');
+    expect(listbox().hidden).toBe(true);
+    expect(store.plan()).toEqual({});
+  });
+
+  it('reports an unknown place', async () => {
+    store.setWaypoint('start', basel);
+    await searchWith('Brn', []);
+    expect(message().textContent).toBe(NOT_FOUND);
+    expect(listbox().hidden).toBe(true);
+    expect(store.plan().start).toEqual(basel);
+  });
+
+  it.each([new PlaceSearchUnavailableError(), new Error('boom')])('reports an unavailable search (%s)', async (error) => {
+    store.setWaypoint('start', basel);
+    typeAndEnter('Bern');
+    pending[0].reject(error);
+    await settle();
+    expect(message().textContent).toBe(UNAVAILABLE);
+    expect(field.getAttribute('aria-busy')).toBe('false');
+    expect(store.plan().start).toEqual(basel);
+  });
+
+  it('clears the message when a new search starts', async () => {
+    await searchWith('Brn', []);
+    typeAndEnter('Bern');
+    expect(message().textContent).toBe('');
+  });
+
+  it('ignores the failure of an outdated search', async () => {
+    typeAndEnter('Bas');
+    typeAndEnter('Bern');
+    pending[1].resolve([bern]);
+    await settle();
+    pending[0].reject(new Error('late'));
+    await settle();
+    expect(message().textContent).toBe('');
+    expect(options().map((option) => option.textContent)).toEqual(['BernCity · Switzerland']);
+  });
+
+  it('ignores results of an outdated search', async () => {
+    typeAndEnter('Bas');
+    typeAndEnter('Bern');
+    pending[1].resolve([bern]);
+    await settle();
+    pending[0].resolve([basel]);
+    await settle();
+    expect(options().map((option) => option.textContent)).toEqual(['BernCity · Switzerland']);
+    expect(field.getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('restores the chosen name on blur', () => {
+    store.setWaypoint('start', basel);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    input().focus();
+    input().value = 'Bas';
+    input().blur();
+    expect(input().value).toBe('Basel');
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('restores the chosen name when focus leaves via the buttons', async () => {
+    store.setWaypoint('start', basel);
+    await searchWith('Bas', [basel]);
+    searchButton().focus();
+    expect(input().value).toBe('Bas');
+    expect(listbox().hidden).toBe(false);
+    searchButton().blur();
+    expect(input().value).toBe('Basel');
+    expect(listbox().hidden).toBe(true);
+  });
+
+  it('does not open the dropdown when results arrive after focus left', async () => {
+    typeAndEnter('Bern');
+    input().blur();
+    pending[0].resolve([bern]);
+    await settle();
+    expect(listbox().hidden).toBe(true);
+    expect(field.getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('searches the new text after editing instead of choosing a stale option', async () => {
+    await searchWith('Bern', [bern]);
+    press('ArrowDown');
+    input().value = 'Basel';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    press('Enter');
+    expect(search).toHaveBeenLastCalledWith('Basel');
+    expect(store.plan()).toEqual({});
+  });
+
+  it('lets the arrow keys act normally while the dropdown is closed', () => {
+    const arrow = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    input().dispatchEvent(arrow);
+    expect(arrow.defaultPrevented).toBe(false);
+  });
+
+  it('shows the Remove button only while a place is set and removes it', () => {
+    expect(removeButton().hidden).toBe(true);
+    store.setWaypoint('start', basel);
+    expect(removeButton().hidden).toBe(false);
+    removeButton().click();
+    expect(store.plan().start).toBeUndefined();
+    expect(input().value).toBe('');
+    expect(removeButton().hidden).toBe(true);
+  });
+
+  it('removes the place on Enter in an empty input without searching', () => {
+    store.setWaypoint('start', basel);
+    typeAndEnter('  ');
+    expect(store.plan().start).toBeUndefined();
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it('redraws the input from the store', () => {
+    store.setWaypoint('start', bern);
+    expect(input().value).toBe('Bern');
+  });
+
+  it('ignores changes of the other role', () => {
+    input().value = 'Bas';
+    store.setWaypoint('destination', bern);
+    expect(input().value).toBe('Bas');
+  });
+
+  it('closes the dropdown on a click outside', async () => {
+    await searchWith('Bern', [bern]);
+    document.body.click();
+    expect(listbox().hidden).toBe(true);
+  });
+});

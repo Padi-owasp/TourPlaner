@@ -7,7 +7,7 @@ All pictures in this handbook are taken automatically from the current version o
 ## Chapters
 
 1. [Getting started](01-getting-started.md)
-2. Waypoints: start, stops and destination
+2. [Waypoints](02-waypoints.md): start and destination
 3. Saving and loading a tour
 4. Finding routes
 5. Building the tour

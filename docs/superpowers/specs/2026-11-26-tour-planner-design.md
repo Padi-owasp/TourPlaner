@@ -2,7 +2,7 @@
 
 ## Intent
 
-A personal tool to plan multi-day bicycle tours across Europe along official, signposted cycle routes (EuroVelo, national and regional networks). Switzerland is often, but not always, the start or destination. The single user is the author; the tool is not published or shared.
+A personal tool to plan multi-day bicycle tours across Europe along official, signposted cycle routes (EuroVelo, national and regional networks). Switzerland is often, but not always, the start or destination. The single user is the author; the tool is not hosted or shared. The source code is public on GitHub.
 
 The value lies in combining what is otherwise done by hand: finding which official routes lie between start and destination, stitching them into one tour, closing the gaps with bike-friendly paths, cutting the tour into daily stages and finding a place to sleep at the end of each stage.
 
@@ -81,6 +81,8 @@ flowchart LR
 - **Backend**: Quarkus (Java 25, Gradle). Exposes calculation endpoints; each request carries all input it needs. Domain logic is framework-free (clean architecture: domain does not depend on Quarkus or HTTP clients); external services are reached through adapter interfaces so they can be replaced by fakes in tests.
 - **To run it** the backend serves the built frontend, so one process runs the whole tool, locally or in a Codespace. The Quinoa extension builds the frontend into the backend; in development Quarkus forwards UI requests to the Vite dev server.
 - An in-memory cache in the backend for external responses is allowed (it is not plan state) and helps respect usage policies.
+
+The current structure of the implemented system is described in [architecture](../../architecture.md).
 
 ## User flow
 

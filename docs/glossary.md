@@ -7,6 +7,7 @@
 | Tour | Everything the rider plans for one trip: waypoints, chosen routes, stages and accommodations. |
 | Tour file | A tour saved as a file, which can be loaded again later. |
 | Waypoint | A point the tour passes: the **start**, any number of **stops**, and the **destination**. In a round trip the destination is the start. |
+| Pin | The marker showing a waypoint on the map (blue = start, orange = destination). |
 | Overnight stop | A stop where a stage always ends. |
 | Leg | The part of the tour between two consecutive waypoints. |
 | Route | An official, signposted cycle route as recorded in OpenStreetMap. |

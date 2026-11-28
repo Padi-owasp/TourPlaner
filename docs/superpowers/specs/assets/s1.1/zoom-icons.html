@@ -1,0 +1,65 @@
+<h2>Icons for "Zoom to whole tour" and "Back to previous view"</h2>
+<p class="subtitle">The two buttons sit with the map's zoom buttons (top right) and appear as soon as start and destination are both set. Each icon is shown large and at real button size. Hover the small buttons to see the tooltip.</p>
+
+<style>
+  .ctl{display:inline-flex;flex-direction:column;background:#fff;border-radius:4px;box-shadow:0 0 0 2px #0000001a}
+  .ctl button{width:29px;height:29px;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .ctl button+button{border-top:1px solid #ddd}
+  .ctl button:hover{background:#f2f2f2}
+  .ctl button.off svg{opacity:.35}
+  .big{display:flex;gap:28px;justify-content:center;margin-bottom:16px}
+  .big div{text-align:center;font:12px system-ui;color:#1f3b57}
+  .row{display:flex;gap:20px;align-items:flex-start;justify-content:center}
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="frame" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#e8eee4;padding:20px">
+      <div class="big">
+        <div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="8" cy="15" r="1.6" fill="#2b6ca3" stroke="none"/><circle cx="16" cy="9" r="1.6" fill="#e07a2f" stroke="none"/><path d="M8 15c2-1 3-4 8-6" stroke="#2f6b3f" stroke-dasharray="2 2"/></svg><br>Zoom to whole tour</div>
+        <div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M15 9h-4a3 3 0 0 0 0 6h3"/><path d="M13 7l-2 2 2 2"/></svg><br>Back to previous view</div>
+      </div>
+      <div class="row"><div class="ctl">
+        <button title="Zoom to whole tour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="8" cy="15" r="1.6" fill="#2b6ca3" stroke="none"/><circle cx="16" cy="9" r="1.6" fill="#e07a2f" stroke="none"/><path d="M8 15c2-1 3-4 8-6" stroke="#2f6b3f" stroke-dasharray="2 2"/></svg></button>
+        <button title="Back to previous view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M15 9h-4a3 3 0 0 0 0 6h3"/><path d="M13 7l-2 2 2 2"/></svg></button>
+      </div></div>
+    </div>
+    <div class="card-body"><h3>A. Viewfinder</h3><p>Camera-style frame corners. "Tour": start dot, path, destination dot inside the frame. "Back": the same frame with a return arrow. The two belong together visually.</p></div>
+  </div>
+
+  <div class="card" data-choice="pins" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#e8eee4;padding:20px">
+      <div class="big">
+        <div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21s-4-4.5-4-7.5a4 4 0 0 1 8 0C11 16.5 7 21 7 21z" fill="#2b6ca3"/><path d="M17 13s-4-4.5-4-7.5a4 4 0 0 1 8 0C21 8.5 17 13 17 13z" fill="#e07a2f"/><path d="M2 3l3 0M2 3v3M22 21h-3M22 21v-3" stroke="#1f3b57" stroke-width="2"/></svg><br>Zoom to whole tour</div>
+        <div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v4h4"/><circle cx="12" cy="12" r="2" fill="#1f3b57"/></svg><br>Back to previous view</div>
+      </div>
+      <div class="row"><div class="ctl">
+        <button title="Zoom to whole tour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21s-4-4.5-4-7.5a4 4 0 0 1 8 0C11 16.5 7 21 7 21z" fill="#2b6ca3"/><path d="M17 13s-4-4.5-4-7.5a4 4 0 0 1 8 0C21 8.5 17 13 17 13z" fill="#e07a2f"/><path d="M2 3l3 0M2 3v3M22 21h-3M22 21v-3" stroke="#1f3b57" stroke-width="2"/></svg></button>
+        <button title="Back to previous view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v4h4"/><circle cx="12" cy="12" r="2" fill="#1f3b57"/></svg></button>
+      </div></div>
+    </div>
+    <div class="card-body"><h3>B. Two pins + history</h3><p>"Tour": our blue and orange pins with corner marks, so it clearly means "show start and destination". "Back": a familiar history/undo arrow. Most colourful; matches the markers.</p></div>
+  </div>
+
+  <div class="card" data-choice="mountain" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#e8eee4;padding:20px">
+      <div class="big">
+        <div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M6 17l4-6 2.5 3L15 9l3 8z" fill="#2f6b3f" stroke="#2f6b3f" stroke-width="1"/></svg><br>Zoom to whole tour</div>
+        <div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M13.5 11h-5M10 8.5L7.5 11l2.5 2.5"/></svg><br>Back to previous view</div>
+      </div>
+      <div class="row"><div class="ctl">
+        <button title="Zoom to whole tour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M6 17l4-6 2.5 3L15 9l3 8z" fill="#2f6b3f" stroke="#2f6b3f" stroke-width="1"/></svg></button>
+        <button title="Back to previous view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M13.5 11h-5M10 8.5L7.5 11l2.5 2.5"/></svg></button>
+      </div></div>
+    </div>
+    <div class="card-body"><h3>C. Landscape + magnifier</h3><p>"Tour": the logo's mountains inside expand-corners ("show the whole landscape"). "Back": a magnifier with a back arrow ("previous zoom"). Ties to the logo; the magnifier is the most explicit about zoom.</p></div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <p class="label">Behaviour (same for all)</p>
+  <ul>
+    <li><b>Zoom to whole tour</b> remembers the current view, then fits all set waypoints with some margin. Tooltip: "Zoom to whole tour".</li>
+    <li><b>Back to previous view</b> restores the remembered view. It is greyed out until there is a view to go back to. Tooltip: "Back to previous view".</li>
+  </ul>
+</div>

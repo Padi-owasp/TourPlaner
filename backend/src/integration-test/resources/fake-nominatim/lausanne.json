@@ -1,0 +1,5 @@
+[
+  {"place_id": 1, "osm_type": "relation", "lat": "46.5218269", "lon": "6.6327025", "category": "boundary", "type": "administrative",
+   "addresstype": "city", "name": "Lausanne", "display_name": "Lausanne, Vaud, Switzerland",
+   "address": {"city": "Lausanne", "state": "Vaud", "country": "Switzerland", "country_code": "ch"}}
+]

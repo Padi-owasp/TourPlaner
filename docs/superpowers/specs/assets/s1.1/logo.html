@@ -1,0 +1,88 @@
+<h2>Logo and branding: which direction?</h2>
+<p class="subtitle">Imagery: bicycles, nature, cities, mountains. The logo sits next to the hamburger menu in the top left (about 32 px high), so it has to be readable when small. Each card shows it large and at its real size.</p>
+
+<div class="cards">
+  <div class="card" data-choice="peak-bike" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f6f4ee;padding:24px;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <svg width="160" height="110" viewBox="0 0 160 110">
+        <polygon points="20,80 62,22 84,52 98,34 140,80" fill="#2f6b3f"/>
+        <polygon points="62,22 72,36 66,34 58,40 54,33" fill="#fff"/>
+        <polygon points="98,34 106,45 100,43 94,47" fill="#fff"/>
+        <circle cx="48" cy="84" r="20" fill="none" stroke="#1f3b57" stroke-width="5"/>
+        <circle cx="112" cy="84" r="20" fill="none" stroke="#1f3b57" stroke-width="5"/>
+        <polyline points="48,84 70,60 98,60 112,84" fill="none" stroke="#e07a2f" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="70" y1="60" x2="80" y2="84" stroke="#e07a2f" stroke-width="5"/>
+        <line x1="80" y1="84" x2="98" y2="60" stroke="#e07a2f" stroke-width="5"/>
+      </svg>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;padding:6px 10px;border-radius:6px;box-shadow:0 1px 3px #0002">
+        <span style="font-size:20px;color:#1f3b57">&#9776;</span>
+        <svg width="40" height="28" viewBox="0 0 160 110"><polygon points="20,80 62,22 84,52 98,34 140,80" fill="#2f6b3f"/><circle cx="48" cy="84" r="20" fill="none" stroke="#1f3b57" stroke-width="8"/><circle cx="112" cy="84" r="20" fill="none" stroke="#1f3b57" stroke-width="8"/><polyline points="48,84 70,60 98,60 112,84" fill="none" stroke="#e07a2f" stroke-width="8"/></svg>
+        <span style="font:700 18px system-ui;color:#1f3b57">Tour<span style="color:#2f6b3f">Planer</span></span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Mountain bike</h3>
+      <p>Alpine peaks rise behind a simple bicycle. Strong and recognisable when small. Shows bike + mountains; nature through the green.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="pin-path" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f6f4ee;padding:24px;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <svg width="110" height="130" viewBox="0 0 110 130">
+        <path d="M55 125 C55 125 8 72 8 48 A47 47 0 0 1 102 48 C102 72 55 125 55 125Z" fill="#2b6ca3"/>
+        <circle cx="55" cy="48" r="36" fill="#eaf3ea"/>
+        <polygon points="22,62 42,34 52,48 62,30 88,62" fill="#2f6b3f"/>
+        <rect x="30" y="56" width="6" height="12" fill="#1f3b57"/><rect x="38" y="52" width="5" height="16" fill="#1f3b57"/><polygon points="45,68 45,54 48,49 51,54 51,68" fill="#1f3b57"/>
+        <path d="M30 76 C50 70 60 62 80 64" fill="none" stroke="#e07a2f" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+      </svg>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;padding:6px 10px;border-radius:6px;box-shadow:0 1px 3px #0002">
+        <span style="font-size:20px;color:#1f3b57">&#9776;</span>
+        <svg width="24" height="28" viewBox="0 0 110 130"><path d="M55 125 C55 125 8 72 8 48 A47 47 0 0 1 102 48 C102 72 55 125 55 125Z" fill="#2b6ca3"/><circle cx="55" cy="48" r="36" fill="#eaf3ea"/><polygon points="22,62 42,34 52,48 62,30 88,62" fill="#2f6b3f"/></svg>
+        <span style="font:700 18px system-ui;color:#1f3b57">TourPlaner</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Map pin landscape</h3>
+      <p>A map pin holding mountains, a small town and a dashed bike path. Says "planning places"; the bicycle is only hinted at by the path.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="badge" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f6f4ee;padding:24px;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <defs><clipPath id="c"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+        <circle cx="60" cy="60" r="54" fill="#cfe6f5"/>
+        <g clip-path="url(#c)">
+          <circle cx="86" cy="36" r="10" fill="#f2b84b"/>
+          <polygon points="0,78 30,40 50,62 70,30 120,80 120,120 0,120" fill="#2f6b3f"/>
+          <polygon points="70,30 78,42 70,40 63,44" fill="#fff"/>
+          <rect x="0" y="86" width="120" height="40" fill="#7fae6a"/>
+          <rect x="74" y="70" width="7" height="16" fill="#1f3b57"/><rect x="83" y="64" width="6" height="22" fill="#1f3b57"/><polygon points="91,86 91,72 95,66 99,72 99,86" fill="#1f3b57"/>
+          <path d="M10 110 C40 96 60 104 88 90" fill="none" stroke="#f6f4ee" stroke-width="5"/>
+          <circle cx="34" cy="100" r="6" fill="none" stroke="#e07a2f" stroke-width="2.5"/><circle cx="50" cy="98" r="6" fill="none" stroke="#e07a2f" stroke-width="2.5"/><polyline points="34,100 40,92 47,92 50,98" fill="none" stroke="#e07a2f" stroke-width="2.5"/>
+        </g>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#1f3b57" stroke-width="4"/>
+      </svg>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;padding:6px 10px;border-radius:6px;box-shadow:0 1px 3px #0002">
+        <span style="font-size:20px;color:#1f3b57">&#9776;</span>
+        <svg width="28" height="28" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#cfe6f5"/><polygon points="12,78 30,40 50,62 70,30 110,80 100,100 20,100" fill="#2f6b3f"/><circle cx="60" cy="60" r="54" fill="none" stroke="#1f3b57" stroke-width="8"/></svg>
+        <span style="font:700 18px system-ui;color:#1f3b57">TourPlaner</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Landscape badge</h3>
+      <p>A round scene with sun, mountains, a town, meadow and a cyclist on a winding road. Has all four themes but loses detail at small size.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px">
+  <p class="label">Proposed colour palette (applies to all three)</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div style="text-align:center"><div style="width:64px;height:40px;background:#1f3b57;border-radius:4px"></div><small>Night blue<br>text, wheels</small></div>
+    <div style="text-align:center"><div style="width:64px;height:40px;background:#2f6b3f;border-radius:4px"></div><small>Forest green<br>primary</small></div>
+    <div style="text-align:center"><div style="width:64px;height:40px;background:#2b6ca3;border-radius:4px"></div><small>Lake blue<br>links, start</small></div>
+    <div style="text-align:center"><div style="width:64px;height:40px;background:#e07a2f;border-radius:4px"></div><small>Sunset orange<br>accent, destination</small></div>
+    <div style="text-align:center"><div style="width:64px;height:40px;background:#f6f4ee;border:1px solid #ccc;border-radius:4px"></div><small>Paper<br>sidebar background</small></div>
+  </div>
+</div>
