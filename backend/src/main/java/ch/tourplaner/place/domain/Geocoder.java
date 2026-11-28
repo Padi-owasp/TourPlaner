@@ -1,6 +1,7 @@
 package ch.tourplaner.place.domain;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Port to a service that resolves place names to coordinates. */
 public interface Geocoder {
@@ -13,4 +14,13 @@ public interface Geocoder {
      * @throws GeocoderUnavailableException if the service cannot answer
      */
     List<Place> search(String normalizedQuery);
+
+    /**
+     * Finds the place nearest to a position.
+     *
+     * @param rounded position, already rounded by {@link Coordinates#rounded()}
+     * @return the nearest place; empty if nothing is near
+     * @throws GeocoderUnavailableException if the service cannot answer
+     */
+    Optional<Place> reverse(Coordinates rounded);
 }

@@ -1,5 +1,6 @@
 package ch.tourplaner.place.nominatim;
 
+import ch.tourplaner.place.domain.Coordinates;
 import ch.tourplaner.place.domain.Geocoder;
 import ch.tourplaner.place.domain.GeocoderUnavailableException;
 import ch.tourplaner.place.domain.Place;
@@ -9,6 +10,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import java.util.List;
+import java.util.Optional;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.logging.Logger;
 
@@ -67,5 +69,17 @@ public class NominatimGeocoder implements Geocoder {
             LOG.warn("Nominatim cannot answer", e);
             throw new GeocoderUnavailableException("Nominatim cannot answer", e);
         }
+    }
+
+    /**
+     * Not yet supported.
+     *
+     * @param rounded position to look up
+     * @return never returns normally
+     * @throws GeocoderUnavailableException always
+     */
+    @Override
+    public Optional<Place> reverse(Coordinates rounded) {
+        throw new GeocoderUnavailableException("Reverse lookup not available");
     }
 }

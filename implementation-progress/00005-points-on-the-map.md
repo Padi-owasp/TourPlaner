@@ -57,11 +57,11 @@
   - `Geocoder`: add `Optional<Place> reverse(Coordinates rounded)` (throws `GeocoderUnavailableException`).
   - `PlaceSearch`: add `Optional<Place> at(String latitude, String longitude)` — `Coordinates.parse(...).rounded()` to `geocoder.reverse`.
 
-- [ ] **Step 1: Failing tests** — `CoordinatesTest`: `roundsToThreeDecimals` (46.68634, 7.66175 → 46.686, 7.662; 7.6615 → 7.662); `rejectsOutOfRange` (95, 0), (0, −181), (NaN, 0); `parseRejectsMissingOrNonNumeric` (null, "", "abc"). `PlaceSearchTest`: `atPassesRoundedCoordinates`; `atRejectsInvalidInputWithoutLookup`; `atReturnsEmptyWhenNothingNear`.
-- [ ] **Step 2: Run** `./gradlew test --tests '*PlaceSearchTest' --tests '*CoordinatesTest'` → FAIL.
-- [ ] **Step 3: Implement**; existing `Geocoder` lambdas in tests become small fake classes.
-- [ ] **Step 4: Run** → PASS.
-- [ ] **Step 5: Commit** "Add reverse lookup to place search domain".
+- [x] **Step 1: Failing tests** — `CoordinatesTest`: `roundsToThreeDecimals` (46.68634, 7.66175 → 46.686, 7.662; 7.6615 → 7.662); `rejectsOutOfRange` (95, 0), (0, −181), (NaN, 0); `parseRejectsMissingOrNonNumeric` (null, "", "abc"). `PlaceSearchTest`: `atPassesRoundedCoordinates`; `atRejectsInvalidInputWithoutLookup`; `atReturnsEmptyWhenNothingNear`.
+- [x] **Step 2: Run** `./gradlew test --tests '*PlaceSearchTest' --tests '*CoordinatesTest'` → FAIL.
+- [x] **Step 3: Implement**; existing `Geocoder` lambdas in tests become small fake classes.
+- [x] **Step 4: Run** → PASS.
+- [x] **Step 5: Commit** "Add reverse lookup to place search domain".
 
 ### Task 2: Reverse lookup endpoint with Nominatim
 
