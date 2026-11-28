@@ -144,10 +144,10 @@ class WaypointsIT {
 
     private boolean insideMap(Locator pin) {
         double[] tip = MapPage.tip(pin);
-        var map = page.locator("#map").boundingBox();
+        var mapBox = page.locator("#map").boundingBox();
         return tip != null
-                && tip[0] >= map.x && tip[0] <= map.x + map.width
-                && tip[1] >= map.y && tip[1] <= map.y + map.height;
+                && tip[0] >= mapBox.x && tip[0] <= mapBox.x + mapBox.width
+                && tip[1] >= mapBox.y && tip[1] <= mapBox.y + mapBox.height;
     }
 
     private void assertClearOfMapControls(Locator pin, String name) {

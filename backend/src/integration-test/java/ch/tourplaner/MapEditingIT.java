@@ -129,13 +129,18 @@ class MapEditingIT {
         Locator destination = page.locator(".waypoint-pin--destination");
         showWholeTour(start, destination);
 
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Rename")).last().click();
+        page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Destination").setExact(true))
+                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Rename").setExact(true)).click();
         Locator destinationField = field("Destination");
         destinationField.fill("Hotel Bären");
         destinationField.press("Enter");
         assertThat(destinationField).hasValue("Hotel Bären");
 
         dragLeft(destination);
+        // Lookups are serialized by the backend throttle: once Start's lookup landed, a lookup started
+        // for Destination would have landed too.
+        dragLeft(start);
+        assertThat(field("Start")).hasValue("near Spiez");
 
         assertThat(destinationField).hasValue("Hotel Bären");
     }
