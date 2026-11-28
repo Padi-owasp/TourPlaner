@@ -77,13 +77,14 @@ class MapIT {
         context.close();
     }
 
-    /** The map fills the page below the title. */
+    /** The map fills the page beside the sidebar. */
     @Test
     void showsTheMap() {
         page.navigate(index.toString());
         assertThat(page.locator(".maplibregl-canvas")).isVisible();
-        assertTrue(page.locator("#map").boundingBox().height >= 600,
-                "map must fill the 800 px viewport below the title");
+        var box = page.locator("#map").boundingBox();
+        assertTrue(box.width >= 900, "map must fill the viewport width beside the 300 px sidebar");
+        assertTrue(box.height >= 790, "map must fill the 800 px viewport height");
     }
 
     /** The first overlay tiles cover Switzerland. */

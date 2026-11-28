@@ -216,12 +216,12 @@
   - `renderHeader(onAbout: () => void): HTMLElement` — button `aria-label="Menu"` toggles a menu (`role="menu"`) with one item `About TourPlaner`; Escape or click outside closes it. `main.ts` puts it into `headerSlot`.
   - `createAboutDialog(loadInfo: () => Promise<AppInfo>): { element: HTMLElement; open(): Promise<void> }` — `role="dialog"`, shows "TourPlaner" and "Version ‹version›"; close button and Escape close it.
 
-- [ ] **Step 1: Failing tests**: shell has `aside.sidebar` with header slot and `.sidebar-content`, and `#map`; header shows logo (`svg`) and text `TourPlaner`; menu hidden → click Menu → `About TourPlaner` visible → click it → `onAbout` called and menu closes; Escape and click outside close the menu; About dialog shows name and version from `loadInfo` and closes with the button and Escape.
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement**; CSS: palette variables, sidebar 300 px on `--paper`, `#app` as row flex, header white with bottom border.
-- [ ] **Step 4: Run** → PASS; `npm run build` → OK.
-- [ ] **Step 5: Adapt `MapIT.showsTheMap`** — Javadoc "The map fills the page beside the sidebar."; asserts map width ≥ 900 px and height ≥ 790 px. Run `./gradlew quarkusIntTest --tests '*MapIT'` → PASS.
-- [ ] **Step 6: Commit** "Add sidebar with header, menu and About dialog".
+- [x] **Step 1: Failing tests**: shell has `aside.sidebar` with header slot and `.sidebar-content`, and `#map`; header shows logo (`svg`) and text `TourPlaner`; menu hidden → click Menu → `About TourPlaner` visible → click it → `onAbout` called and menu closes; Escape and click outside close the menu; About dialog shows name and version from `loadInfo` and closes with the button and Escape.
+- [x] **Step 2: Run** → FAIL.
+- [x] **Step 3: Implement**; CSS: palette variables, sidebar 300 px on `--paper`, `#app` as row flex, header white with bottom border.
+- [x] **Step 4: Run** → PASS; `npm run build` → OK.
+- [x] **Step 5: Adapt `MapIT.showsTheMap`** — Javadoc "The map fills the page beside the sidebar."; asserts map width ≥ 900 px and height ≥ 790 px. Run `./gradlew quarkusIntTest --tests '*MapIT'` → PASS.
+- [x] **Step 6: Commit** "Add sidebar with header, menu and About dialog".
 
 ### Task 9: Browser test for waypoints (written first, fails)
 
