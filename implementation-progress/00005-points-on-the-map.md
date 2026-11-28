@@ -152,14 +152,14 @@ Refactor; S1.1 behaviour must stay green.
 
 Setup for map clicks: set Start `Zürich` and Destination `Bern` by search, click `Zoom to whole tour`, wait until both pins are settled, then click the pixel midway between the two pin tips (inside the map). The fake answers `Spiez` for any unstubbed reverse point.
 
-- [ ] **Step 1: Write tests**:
+- [x] **Step 1: Write tests**:
   - `clickAddsStopWithLookedUpName`: midpoint click → menu with the three entries → `Add as stop` → `.waypoint-pin--stop` with text `1` visible; field `Stop 1` shows `near Spiez`; start pin position unchanged (±1 px).
   - `escapeClosesMenu`: click → menu visible → Escape → no menu, no stop pin.
   - `draggingAPinRenamesIt`: drag the destination pin (press at its bounding-box centre, move by (−60, 0) with `steps(10)`, release) → Destination field changes from `Bern` to `near Spiez`; no menu visible.
   - `renamedPinKeepsItsName`: `Rename` on Destination, type `Hotel Bären`, Enter → field shows it; drag the pin → field still `Hotel Bären`.
   - `addStopBySearch`: only Destination `Bern` set; click `+ Add stop` → field `Stop 1` focused → type `Zürich`, Enter, choose the option → `.waypoint-pin--stop` visible and `Stop 1` shows `Zürich`.
-- [ ] **Step 2: Run** `./gradlew quarkusIntTest --tests '*MapEditingIT'` → all FAIL on missing UI; record failures. The full build stays red until Task 8.
-- [ ] **Step 3: Commit** "Add browser test for points on the map".
+- [x] **Step 2: Run** `./gradlew quarkusIntTest --tests '*MapEditingIT'` → all FAIL on missing UI; record failures. The full build stays red until Task 8.
+- [x] **Step 3: Commit** "Add browser test for points on the map".
 
 ### Task 7: Map menu, draggable numbered pins, wiring
 
