@@ -2,10 +2,14 @@ package ch.tourplaner.handbook;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
 import com.microsoft.playwright.TimeoutError;
+import com.microsoft.playwright.options.AriaRole;
+import ch.tourplaner.FakeNominatim;
+import io.quarkus.test.common.WithTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 import org.junit.jupiter.api.AfterAll;
@@ -24,7 +28,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusIntegrationTest
 @Tag("handbook")
+@WithTestResource(FakeNominatim.class)
 class HandbookScreenshots {
 
     private static final int WIDTH = 1280;
@@ -100,6 +107,88 @@ class HandbookScreenshots {
         }
         waitUntilNetworkQuiet();
         capture("getting-started-map");
+    }
+
+    /** Chapter "Waypoints": start chosen, a destination being searched with the list open. */
+    @Test
+    void waypointsSearch() throws IOException {
+        openAndWaitForMap();
+        choosePlace("Start", "Zürich");
+        Locator destination = field("Destination");
+        destination.fill("Bern");
+        destination.press("Enter");
+        assertThat(option("Bern")).isVisible();
+        waitUntilNetworkQuiet();
+        capture("waypoints-search");
+    }
+
+    /** Chapter "Waypoints": start and destination set, the map showing the whole tour. */
+    @Test
+    void waypointsStartAndDestination() throws IOException {
+        openAndWaitForMap();
+        choosePlace("Start", "Zürich");
+        choosePlace("Destination", "Bern");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Zoom to whole tour")).click();
+        awaitPinsStill();
+        waitUntilNetworkQuiet();
+        capture("waypoints-start-and-destination");
+    }
+
+    private void openAndWaitForMap() {
+        try {
+            page.waitForResponse(
+                    response -> response.url().contains("tile.waymarkedtrails.org/cycling/") && response.status() == 200,
+                    new Page.WaitForResponseOptions().setTimeout(FIRST_TILE_TIMEOUT_MILLIS),
+                    () -> page.navigate(index.toString()));
+        } catch (TimeoutError e) {
+            throw new AssertionError("No cycle route tile from tile.waymarkedtrails.org within "
+                    + seconds(FIRST_TILE_TIMEOUT_MILLIS) + " s. Is the machine offline?", e);
+        }
+    }
+
+    private Locator field(String label) {
+        return page.getByLabel(label, new Page.GetByLabelOptions().setExact(true));
+    }
+
+    private Locator option(String place) {
+        return page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(Pattern.compile("^" + place)));
+    }
+
+    private void choosePlace(String label, String place) {
+        Locator input = field(label);
+        input.fill(place);
+        input.press("Enter");
+        assertThat(option(place)).isVisible();
+        option(place).click();
+        waitUntilNetworkQuiet();
+    }
+
+    // Waits until both pins have stopped moving, i.e. the map animation has ended.
+    private void awaitPinsStill() {
+        Locator pin = page.locator(".waypoint-pin--destination");
+        double[][] last = {null};
+        long[] lastAt = {0};
+        page.waitForCondition(() -> {
+            long now = System.nanoTime();
+            if (now - lastAt[0] < 100_000_000L) {
+                return false;
+            }
+            double[] current = position(pin);
+            boolean still = current != null && last[0] != null
+                    && Math.abs(current[0] - last[0][0]) < 0.5 && Math.abs(current[1] - last[0][1]) < 0.5;
+            last[0] = current;
+            lastAt[0] = now;
+            return still;
+        }, new Page.WaitForConditionOptions().setTimeout(QUIET_TIMEOUT_MILLIS));
+    }
+
+    private static double[] position(Locator pin) {
+        try {
+            var box = pin.boundingBox(new Locator.BoundingBoxOptions().setTimeout(1000));
+            return box == null ? null : new double[] {box.x, box.y};
+        } catch (TimeoutError e) {
+            return null;
+        }
     }
 
     private void networkActivity(boolean ignored) {

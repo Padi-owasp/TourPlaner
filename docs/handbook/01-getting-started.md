@@ -4,11 +4,15 @@ TourPlaner helps you plan a bike tour of several days along official, signposted
 
 ## Opening TourPlaner
 
-Open TourPlaner in your web browser. It starts with a map of Switzerland and its neighbours.
+Open TourPlaner in your web browser. It starts with a map of Switzerland and its neighbours and a panel on the left for planning your tour.
 
 ![The map when TourPlaner opens](images/getting-started-map.png)
 
-*The map when TourPlaner opens: Switzerland with the official cycle routes.*
+*The map when TourPlaner opens: the panel on the left and Switzerland with the official cycle routes.*
+
+## The left panel
+
+The panel on the left holds your tour. At the top are the menu button (three lines), the logo and the name TourPlaner. The menu leads to **About TourPlaner**, which shows the version. Below, the **Waypoints** section lets you choose a start and a destination; see [Waypoints](02-waypoints.md).
 
 ## The map
 

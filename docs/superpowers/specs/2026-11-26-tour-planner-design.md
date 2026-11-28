@@ -82,6 +82,8 @@ flowchart LR
 - **To run it** the backend serves the built frontend, so one process runs the whole tool, locally or in a Codespace. The Quinoa extension builds the frontend into the backend; in development Quarkus forwards UI requests to the Vite dev server.
 - An in-memory cache in the backend for external responses is allowed (it is not plan state) and helps respect usage policies.
 
+The current structure of the implemented system is described in [architecture](../../architecture.md).
+
 ## User flow
 
 The tool opens with a map of Switzerland showing the base map and the cycle route overlay.

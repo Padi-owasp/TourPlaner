@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** finished
 
 **Goal:** The rider types a start and a destination by name in a left sidebar, picks a place from a dropdown and sees a pin with the map centred on it. Once both are set, the map offers "Zoom to whole tour" and "Back to previous view". The sidebar header carries a hamburger menu (About), the logo and the app name.
 
@@ -300,11 +300,11 @@
 - Create: `docs/handbook/02-waypoints.md`, `docs/architecture.md`
 - Modify: `docs/handbook/README.md`, `docs/handbook/01-getting-started.md`, `docs/glossary.md`, `docs/epics/E1-waypoints.md`, `docs/superpowers/specs/2026-11-26-tour-planner-design.md` (link to `docs/architecture.md`), this plan
 
-- [ ] **Step 1: Screenshot scenarios** — `waypointsSearch` (Start = Zürich chosen, "Bern" searched in Destination with dropdown open) and `waypointsStartAndDestination` (both set, after "Zoom to whole tour"). Each waits for live tiles to be quiet, as in `gettingStartedMap`.
-- [ ] **Step 2: Run** `./gradlew handbookScreenshots` → BUILD SUCCESSFUL; inspect the three pictures by eye (getting-started now shows the sidebar).
-- [ ] **Step 3: Handbook chapter 2 "Waypoints"** — choosing start and destination by name, picking from the list, what the message means, changing or removing a place (✕), the two map buttons, the About entry. Rider language only, no technical details. Link it in `README.md`; in chapter 1, mention the sidebar and the menu.
-- [ ] **Step 4: `docs/architecture.md`** — modules, backend packages and their dependency direction, the place search flow (mermaid), how Nominatim's usage policy is respected (1 req/s, identifying label, cache, Europe limit), and the frontend's one-way data flow rule with the E4 checkpoint. Short, no implementation details.
-- [ ] **Step 5: Glossary** — add "Pin: the marker showing a waypoint on the map (blue = start, orange = destination)". Check that the other terms still fit.
-- [ ] **Step 6: Story status** — S1.1 `Status: done`.
-- [ ] **Step 7: Final check** — `./gradlew build` → BUILD SUCCESSFUL; set this plan's **Status:** finished.
+- [x] **Step 1: Screenshot scenarios** — `waypointsSearch` (Start = Zürich chosen, "Bern" searched in Destination with dropdown open) and `waypointsStartAndDestination` (both set, after "Zoom to whole tour"). Each waits for live tiles to be quiet, as in `gettingStartedMap`.
+- [x] **Step 2: Run** `./gradlew handbookScreenshots` → BUILD SUCCESSFUL; inspect the three pictures by eye (getting-started now shows the sidebar).
+- [x] **Step 3: Handbook chapter 2 "Waypoints"** — choosing start and destination by name, picking from the list, what the message means, changing or removing a place (✕), the two map buttons, the About entry. Rider language only, no technical details. Link it in `README.md`; in chapter 1, mention the sidebar and the menu.
+- [x] **Step 4: `docs/architecture.md`** — modules, backend packages and their dependency direction, the place search flow (mermaid), how Nominatim's usage policy is respected (1 req/s, identifying label, cache, Europe limit), and the frontend's one-way data flow rule with the E4 checkpoint. Short, no implementation details.
+- [x] **Step 5: Glossary** — add "Pin: the marker showing a waypoint on the map (blue = start, orange = destination)". Check that the other terms still fit.
+- [x] **Step 6: Story status** — S1.1 `Status: done`.
+- [x] **Step 7: Final check** — `./gradlew build` → BUILD SUCCESSFUL; set this plan's **Status:** finished.
 - [ ] **Step 8: Commit** "Document start and destination".
