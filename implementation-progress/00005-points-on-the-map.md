@@ -122,9 +122,9 @@ Refactor; S1.1 behaviour must stay green.
   - `createPlaceSearchField(slot: WaypointSlot, store: PlanStore, search): { element: HTMLElement; dispose(): void }` — `dispose` removes the document listener and the store subscription. Input id `place-search-<key>`; start/destination keep keys `start`/`destination`.
   - `renderWaypointPanel(store, search)` builds start/destination slots (`choose` → `setEnd(role, waypointFromPlace(place))`).
   - The input is not redrawn from the store while it has focus and its text differs from the shown name.
-- [ ] **Step 1: Failing tests** — existing field behaviour via slots (all S1.1 cases still pass); `dispose` stops redraws and outside-click handling; "store change while the rider types keeps the typed text".
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS; `npm run build`; `WaypointsIT` 4/4.
-- [ ] **Step 5: Commit** "Let search fields edit waypoint slots".
+- [x] **Step 1: Failing tests** — existing field behaviour via slots (all S1.1 cases still pass); `dispose` stops redraws and outside-click handling; "store change while the rider types keeps the typed text".
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS; `npm run build`; `WaypointsIT` 4/4.
+- [x] **Step 5: Commit** "Let search fields edit waypoint slots".
 
 ### Task 5: Stop insertion and name lookup
 

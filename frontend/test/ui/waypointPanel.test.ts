@@ -9,7 +9,28 @@ describe('renderWaypointPanel', () => {
 
     expect(panel.querySelector('h2')!.textContent).toBe('Waypoints');
     expect([...panel.querySelectorAll('label')].map((label) => label.textContent)).toEqual(['Start', 'Destination']);
-    const ids = [...panel.querySelectorAll('input')].map((input) => input.id);
-    expect(new Set(ids).size).toBe(2);
+    expect([...panel.querySelectorAll('input')].map((input) => input.id)).toEqual([
+      'place-search-start',
+      'place-search-destination',
+    ]);
+  });
+
+  it('sets and removes the ends of the plan', async () => {
+    const store = createPlanStore();
+    const bern = { name: 'Bern', type: 'City', area: 'Switzerland', latitude: 46.95, longitude: 7.45 };
+    const panel = renderWaypointPanel(store, vi.fn(async () => [bern]));
+    document.body.replaceChildren(panel);
+    const destination = panel.querySelector<HTMLInputElement>('#place-search-destination')!;
+
+    destination.focus();
+    destination.value = 'Bern';
+    destination.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    panel.querySelector<HTMLElement>('[role="option"]')!.click();
+
+    expect(store.plan().destination?.place).toEqual(bern);
+    expect(store.plan().start).toBeUndefined();
+    panel.querySelectorAll<HTMLButtonElement>('button[aria-label="Remove"]')[1].click();
+    expect(store.plan().destination).toBeUndefined();
   });
 });

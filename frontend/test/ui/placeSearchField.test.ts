@@ -3,7 +3,7 @@ import { PlaceSearchUnavailableError } from '../../src/api/backendApi';
 import type { Place } from '../../src/plan/place';
 import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
 import { waypointFromPlace } from '../../src/plan/waypoint';
-import { createPlaceSearchField } from '../../src/ui/placeSearchField';
+import { createPlaceSearchField, type WaypointSlot } from '../../src/ui/placeSearchField';
 
 const bern: Place = { name: 'Bern', type: 'City', area: 'Switzerland', latitude: 46.95, longitude: 7.45 };
 const bernBE: Place = { name: 'Bern', type: 'Administrative', area: 'Bern, Switzerland', latitude: 46.9, longitude: 7.5 };
@@ -23,6 +23,7 @@ describe('createPlaceSearchField', () => {
   let pending: PendingSearch[];
   let search: ReturnType<typeof vi.fn<(query: string) => Promise<Place[]>>>;
   let field: HTMLElement;
+  let dispose: () => void;
 
   const input = () => field.querySelector<HTMLInputElement>('input')!;
   const searchButton = () => field.querySelector<HTMLButtonElement>('button[aria-label="Search"]')!;
@@ -51,7 +52,20 @@ describe('createPlaceSearchField', () => {
     search = vi.fn(
       (query: string) => new Promise<Place[]>((resolve, reject) => pending.push({ query, resolve, reject })),
     );
-    field = createPlaceSearchField({ role: 'start', label: 'Start', store, search });
+    const slot: WaypointSlot = {
+      key: 'start',
+      label: 'Start',
+      pin: { kind: 'start' },
+      current: (plan) => plan.start,
+      choose: (place) => store.setEnd('start', waypointFromPlace(place)),
+      clear: () => {
+        const start = store.plan().start;
+        if (start) {
+          store.remove(start.id);
+        }
+      },
+    };
+    ({ element: field, dispose } = createPlaceSearchField(slot, store, search));
     document.body.append(field);
   });
 
@@ -59,6 +73,7 @@ describe('createPlaceSearchField', () => {
     const label = field.querySelector('label')!;
     expect(label.textContent).toBe('Start');
     expect(label.htmlFor).toBe(input().id);
+    expect(input().id).toBe('place-search-start');
     expect(label.querySelector('.waypoint-dot--start')).not.toBeNull();
     expect(input().getAttribute('aria-controls')).toBe(listbox().id);
     expect(input().getAttribute('aria-expanded')).toBe('false');
@@ -292,5 +307,50 @@ describe('createPlaceSearchField', () => {
     await searchWith('Bern', [bern]);
     document.body.click();
     expect(listbox().hidden).toBe(true);
+  });
+
+  it('shows the chosen name even when the rider typed something else', async () => {
+    await searchWith('Grim', [pass]);
+    options()[0].click();
+    expect(input().value).toBe('Grimsel Pass');
+  });
+
+  it('empties the input on Remove even when the rider typed something else', () => {
+    store.setEnd('start', waypointFromPlace(basel));
+    input().focus();
+    input().value = 'Bas';
+    removeButton().click();
+    expect(input().value).toBe('');
+  });
+
+  it('keeps the typed text when the store changes while the rider types', () => {
+    input().focus();
+    input().value = 'Gri';
+    store.setEnd('start', waypointFromPlace(basel));
+    expect(input().value).toBe('Gri');
+    expect(removeButton().hidden).toBe(false);
+    input().blur();
+    expect(input().value).toBe('Basel');
+  });
+
+  it('redraws a focused input whose text is the shown name', () => {
+    store.setEnd('start', waypointFromPlace(basel));
+    input().focus();
+    store.setEnd('start', waypointFromPlace(bern));
+    expect(input().value).toBe('Bern');
+  });
+
+  it('no longer redraws after dispose', () => {
+    dispose();
+    store.setEnd('start', waypointFromPlace(bern));
+    expect(input().value).toBe('');
+    expect(removeButton().hidden).toBe(true);
+  });
+
+  it('no longer handles outside clicks after dispose', async () => {
+    await searchWith('Bern', [bern]);
+    dispose();
+    document.body.click();
+    expect(listbox().hidden).toBe(false);
   });
 });
