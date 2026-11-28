@@ -1,0 +1,5 @@
+[
+  {"place_id": 1, "osm_type": "relation", "lat": "46.9484742", "lon": "7.4521749", "category": "boundary", "type": "administrative",
+   "addresstype": "city", "name": "Bern", "display_name": "Bern, Bern-Mittelland, Bern, Switzerland",
+   "address": {"city": "Bern", "state": "Bern", "country": "Switzerland", "country_code": "ch"}}
+]

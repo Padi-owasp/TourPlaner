@@ -14,6 +14,7 @@ public class InfoResource {
 
     private static final String APP_NAME = "TourPlaner";
 
+    /** Build version of the application. */
     @ConfigProperty(name = "quarkus.application.version")
     String version;
 

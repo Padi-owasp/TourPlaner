@@ -1,0 +1,5 @@
+[
+  {"place_id": 1, "osm_type": "relation", "lat": "47.3744489", "lon": "8.5410422", "category": "boundary", "type": "administrative",
+   "addresstype": "city", "name": "Zürich", "display_name": "Zürich, Bezirk Zürich, Zürich, Switzerland",
+   "address": {"city": "Zürich", "state": "Zürich", "country": "Switzerland", "country_code": "ch"}}
+]

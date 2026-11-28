@@ -1,0 +1,5 @@
+[
+  {"place_id": 1, "osm_type": "relation", "lat": "47.1367", "lon": "7.2468", "category": "boundary", "type": "administrative",
+   "addresstype": "city", "name": "Biel/Bienne", "display_name": "Biel/Bienne, Bern, Switzerland",
+   "address": {"city": "Biel/Bienne", "state": "Bern", "country": "Switzerland", "country_code": "ch"}}
+]

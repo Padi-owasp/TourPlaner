@@ -163,8 +163,8 @@
   - `PlaceErrorMappers` — `@ServerExceptionMapper`: `InvalidPlaceQueryException` → 400, `GeocoderUnavailableException` → 503 (also `CacheException` whose cause is `GeocoderUnavailableException`, if the IT shows wrapping).
   - `FakeNominatim implements QuarkusTestResourceLifecycleManager` — starts WireMock on a dynamic port; in `start()` registers all stubs: `q=zürich|bern|sion|genève|lausanne|thun|biel` → matching file, `q=broken` → 500, `q=slow` → 2 s delay, any other → `empty.json`; returns config `quarkus.rest-client.nominatim.url=<wiremock url>`, `quarkus.rest-client.nominatim.read-timeout=1000`; `inject(TestInjector)` injects the `WireMockServer` into fields annotated `@InjectFakeNominatim`. Test classes use `@WithTestResource(FakeNominatim.class)`.
 
-- [ ] **Step 1: Failing unit tests** `NominatimGeocoderTest` (fake `NominatimClient`, throttle with fake clock): maps results to places; sends `format=jsonv2`, `limit=5`, `addressdetails=1`, `acceptLanguage=en`, `viewbox=-25,72,60,34`, `bounded=1`; `ProcessingException` → `GeocoderUnavailableException`; `WebApplicationException` (500) → `GeocoderUnavailableException`; the call happens inside the throttle (fake throttle records).
-- [ ] **Step 2: Failing ITs** `PlaceSearchIT` (`@QuarkusIntegrationTest @WithTestResource(FakeNominatim.class)`, REST-assured; `@BeforeEach` resets the WireMock request log; each query used by one test only):
+- [x] **Step 1: Failing unit tests** `NominatimGeocoderTest` (fake `NominatimClient`, throttle with fake clock): maps results to places; sends `format=jsonv2`, `limit=5`, `addressdetails=1`, `acceptLanguage=en`, `viewbox=-25,72,60,34`, `bounded=1`; `ProcessingException` → `GeocoderUnavailableException`; `WebApplicationException` (500) → `GeocoderUnavailableException`; the call happens inside the throttle (fake throttle records).
+- [x] **Step 2: Failing ITs** `PlaceSearchIT` (`@QuarkusIntegrationTest @WithTestResource(FakeNominatim.class)`, REST-assured; `@BeforeEach` resets the WireMock request log; each query used by one test only):
   - `findsPlaces`: `q=Bern` → 200, `[0].name == "Bern"`, `[0].area == "Switzerland"`, size ≤ 5.
   - `sendsPolicyConformRequest`: `q=Sion` → fake received `/search` with `format=jsonv2`, `limit=5`, `addressdetails=1`, `accept-language=en`, `viewbox=-25,72,60,34`, `bounded=1` and header `User-Agent` equal to `"TourPlaner/" + version + " (+https://github.com/Padi-owasp/TourPlaner)"`.
   - `unknownPlaceGivesEmptyList`: `q=Brnxq` → 200, `[]`.
@@ -173,10 +173,10 @@
   - `requestsAreAtLeastOneSecondApart`: `q=Thun` then `q=Biel` → logged request times ≥ 1 000 ms apart.
   - `encodesSpecialCharacters`: `q=Genève` → fake received `q=genève` (decoded), response `[0].name == "Genève"`.
   - `unavailableNominatimGives503`: `q=broken` → 503; `q=slow` → 503.
-- [ ] **Step 3: Run** `./gradlew test --tests '*NominatimGeocoderTest'` and `./gradlew quarkusIntTest --tests '*PlaceSearchIT'` → FAIL.
-- [ ] **Step 4: Implement** the production classes and properties (`quarkus.cache.caffeine."places".maximum-size=1000`, `quarkus.cache.caffeine."places".expire-after-write=P1D`, timeouts and URL from Global Constraints).
-- [ ] **Step 5: Run** → PASS; then `./gradlew build` → BUILD SUCCESSFUL.
-- [ ] **Step 6: Commit** "Add place search endpoint backed by Nominatim".
+- [x] **Step 3: Run** `./gradlew test --tests '*NominatimGeocoderTest'` and `./gradlew quarkusIntTest --tests '*PlaceSearchIT'` → FAIL.
+- [x] **Step 4: Implement** the production classes and properties (`quarkus.cache.caffeine."places".maximum-size=1000`, `quarkus.cache.caffeine."places".expire-after-write=P1D`, timeouts and URL from Global Constraints).
+- [x] **Step 5: Run** → PASS; then `./gradlew build` → BUILD SUCCESSFUL.
+- [x] **Step 6: Commit** "Add place search endpoint backed by Nominatim".
 
 ### Task 7: Plan store and API client
 
