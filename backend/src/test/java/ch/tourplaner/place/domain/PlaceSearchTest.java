@@ -117,4 +117,13 @@ class PlaceSearchTest {
 
         assertEquals(Optional.empty(), search.at("46.9", "7.1"));
     }
+
+    @Test
+    void atPassesUnavailabilityOn() {
+        PlaceSearch search = new PlaceSearch(FakeGeocoder.reversing(c -> {
+            throw new GeocoderUnavailableException("down", null);
+        }));
+
+        assertThrows(GeocoderUnavailableException.class, () -> search.at("46.9", "7.1"));
+    }
 }

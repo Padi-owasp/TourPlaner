@@ -32,4 +32,23 @@ class CoordinatesTest {
         assertThrows(InvalidPlaceQueryException.class, () -> Coordinates.parse("46", ""));
         assertThrows(InvalidPlaceQueryException.class, () -> Coordinates.parse("abc", "7"));
     }
+
+    @Test
+    void acceptsBoundaries() {
+        assertEquals(90, new Coordinates(90, 180).latitude());
+        assertEquals(-180, new Coordinates(-90, -180).longitude());
+    }
+
+    @Test
+    void rejectsJustOutsideBoundaries() {
+        assertThrows(InvalidPlaceQueryException.class, () -> new Coordinates(-91, 0));
+        assertThrows(InvalidPlaceQueryException.class, () -> new Coordinates(0, 181));
+    }
+
+    @Test
+    void parseRejectsJavaSpecificNumberForms() {
+        for (String text : new String[] {"NaN", "Infinity", "-Infinity", "46d", "1f", "0x1p3"}) {
+            assertThrows(InvalidPlaceQueryException.class, () -> Coordinates.parse(text, "7"), text);
+        }
+    }
 }

@@ -15,7 +15,7 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.logging.Logger;
 
 /**
- * {@link Geocoder} backed by the public Nominatim service. Answers are cached per normalized query;
+ * {@link Geocoder} backed by the public Nominatim service. Answers are cached per normalized query or rounded position;
  * calls to Nominatim are spaced by a {@link RequestThrottle}, as its usage policy demands.
  */
 @ApplicationScoped
@@ -23,6 +23,8 @@ public class NominatimGeocoder implements Geocoder {
 
     private static final String FORMAT = "jsonv2";
     private static final String LANGUAGE = "en";
+    /** Nominatim zoom level 13: towns and villages. */
+    private static final int REVERSE_ZOOM = 13;
     /** Europe: west, north, east, south. */
     private static final String VIEWBOX = "-25,72,60,34";
 
@@ -72,14 +74,22 @@ public class NominatimGeocoder implements Geocoder {
     }
 
     /**
-     * Not yet supported.
+     * Asks Nominatim for the place nearest to a position.
      *
-     * @param rounded position to look up
-     * @return never returns normally
-     * @throws GeocoderUnavailableException always
+     * @param rounded position to look up, rounded so nearby lookups share one cached answer
+     * @return the nearest place, empty if Nominatim knows none
+     * @throws GeocoderUnavailableException if Nominatim fails, times out or answers nonsense
      */
     @Override
+    @CacheResult(cacheName = "reverse-places")
     public Optional<Place> reverse(Coordinates rounded) {
-        throw new GeocoderUnavailableException("Reverse lookup not available");
+        try {
+            NominatimResult result = throttle.run(() -> client.reverse(
+                    rounded.latitude(), rounded.longitude(), FORMAT, REVERSE_ZOOM, 1, LANGUAGE));
+            return result.error() == null ? Optional.of(NominatimPlaceMapper.toPlace(result)) : Optional.empty();
+        } catch (ProcessingException | WebApplicationException | MalformedNominatimResultException e) {
+            LOG.warn("Nominatim cannot answer", e);
+            throw new GeocoderUnavailableException("Nominatim cannot answer", e);
+        }
     }
 }

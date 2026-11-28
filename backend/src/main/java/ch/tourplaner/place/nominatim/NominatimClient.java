@@ -6,7 +6,7 @@ import java.util.List;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.jboss.resteasy.reactive.RestQuery;
 
-/** REST client for the search endpoint of Nominatim. */
+/** REST client for the search and reverse endpoints of Nominatim. */
 @RegisterRestClient(configKey = "nominatim")
 interface NominatimClient {
 
@@ -32,4 +32,25 @@ interface NominatimClient {
             @RestQuery("accept-language") String acceptLanguage,
             @RestQuery String viewbox,
             @RestQuery int bounded);
+
+    /**
+     * Finds the place nearest to a position.
+     *
+     * @param lat            latitude in degrees
+     * @param lon            longitude in degrees
+     * @param format         answer format, {@code jsonv2}
+     * @param zoom           level of detail, 13 for towns and villages
+     * @param addressdetails 1 to include address parts
+     * @param acceptLanguage preferred language of the names
+     * @return the nearest place, or an answer with {@code error} set if there is none
+     */
+    @GET
+    @Path("/reverse")
+    NominatimResult reverse(
+            @RestQuery double lat,
+            @RestQuery double lon,
+            @RestQuery String format,
+            @RestQuery int zoom,
+            @RestQuery int addressdetails,
+            @RestQuery("accept-language") String acceptLanguage);
 }

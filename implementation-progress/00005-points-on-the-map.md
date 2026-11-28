@@ -78,12 +78,12 @@
   - `PlaceResource`: `@GET @Path("/reverse") RestResponse<Place> reverse(@QueryParam("lat") String lat, @QueryParam("lon") String lon)` → 200 / 404.
   - `FakeNominatim` `/reverse` stubs (match `lat`/`lon` query values exactly as the backend sends them — check the rendering, e.g. `46.7` not `46.700`): **catch-all (low priority) → `reverse-spiez.json`** (name `Spiez`); `46.758`/`7.628` → `reverse-thun.json` (name `Thun`); `46.9`/`7.1` → `reverse-none.json` (`{"error":"Unable to geocode"}`); `lat=1.234` → 500.
 
-- [ ] **Step 1: Failing unit tests** — geocoder: `reverseSendsPolicyParameters` (jsonv2, zoom 13, addressdetails 1, en, the given coordinates); `reverseMapsErrorAnswerToEmpty`; `reverseFailureIsUnavailable`; `reverseSharesTheThrottleWithSearch` (search then reverse on a fake clock → second call sleeps). Mapper: maps a reverse answer (name, type, area, lat, lon).
-- [ ] **Step 2: Failing ITs** `PlaceReverseIT` (`@WithTestResource(FakeNominatim.class)`, request log reset in `@BeforeEach`; each request-asserting test has its own coordinates): `findsNearestPlace` (`46.758,7.628` → 200, name `Thun`); `sendsPolicyConformRequest` (`46.111,7.222` → fake got `/reverse` with those values, `format=jsonv2`, `zoom=13`, `addressdetails=1`, `accept-language=en`, User-Agent as in `PlaceSearchIT`); `nothingNearGives404` (`46.9,7.1`); `invalidCoordinatesAreRejected` (`lat=abc&lon=7`, `lat=95&lon=7`, `lat=46` → 400; fake got nothing); `unavailableGives503` (`lat=1.234&lon=1`); `cachesByRoundedCoordinates` (`46.22201,7.33299` then `46.22199,7.33301` → fake got 1 request); `searchAndReverseShareTheThrottle` (search `q=throttle-check` then reverse at `46.333,7.444` → request times ≥ 1000 ms apart).
-- [ ] **Step 3: Run** `./gradlew test --tests '*Nominatim*'` and `./gradlew quarkusIntTest --tests '*PlaceReverseIT'` → FAIL.
-- [ ] **Step 4: Implement** (cache properties as in Global Constraints).
-- [ ] **Step 5: Run** → PASS; `./gradlew build` → BUILD SUCCESSFUL (incl. `PlaceSearchIT`, `WaypointsIT`).
-- [ ] **Step 6: Commit** "Add reverse place lookup endpoint".
+- [x] **Step 1: Failing unit tests** — geocoder: `reverseSendsPolicyParameters` (jsonv2, zoom 13, addressdetails 1, en, the given coordinates); `reverseMapsErrorAnswerToEmpty`; `reverseFailureIsUnavailable`; `reverseSharesTheThrottleWithSearch` (search then reverse on a fake clock → second call sleeps). Mapper: maps a reverse answer (name, type, area, lat, lon).
+- [x] **Step 2: Failing ITs** `PlaceReverseIT` (`@WithTestResource(FakeNominatim.class)`, request log reset in `@BeforeEach`; each request-asserting test has its own coordinates): `findsNearestPlace` (`46.758,7.628` → 200, name `Thun`); `sendsPolicyConformRequest` (`46.111,7.222` → fake got `/reverse` with those values, `format=jsonv2`, `zoom=13`, `addressdetails=1`, `accept-language=en`, User-Agent as in `PlaceSearchIT`); `nothingNearGives404` (`46.9,7.1`); `invalidCoordinatesAreRejected` (`lat=abc&lon=7`, `lat=95&lon=7`, `lat=46` → 400; fake got nothing); `unavailableGives503` (`lat=1.234&lon=1`); `cachesByRoundedCoordinates` (`46.22201,7.33299` then `46.22199,7.33301` → fake got 1 request); `searchAndReverseShareTheThrottle` (search `q=throttle-check` then reverse at `46.333,7.444` → request times ≥ 1000 ms apart).
+- [x] **Step 3: Run** `./gradlew test --tests '*Nominatim*'` and `./gradlew quarkusIntTest --tests '*PlaceReverseIT'` → FAIL.
+- [x] **Step 4: Implement** (cache properties as in Global Constraints).
+- [x] **Step 5: Run** → PASS; `./gradlew build` → BUILD SUCCESSFUL (incl. `PlaceSearchIT`, `WaypointsIT`).
+- [x] **Step 6: Commit** "Add reverse place lookup endpoint".
 
 ### Task 3: Plan with stops (model, pins, tour view)
 

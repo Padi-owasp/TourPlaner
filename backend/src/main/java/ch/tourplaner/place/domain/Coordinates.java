@@ -54,7 +54,7 @@ public record Coordinates(double latitude, double longitude) {
             throw new InvalidPlaceQueryException(name + " must not be blank");
         }
         try {
-            return Double.parseDouble(text.strip());
+            return new BigDecimal(text.strip()).doubleValue();
         } catch (NumberFormatException e) {
             throw new InvalidPlaceQueryException(name + " must be a number", e);
         }
