@@ -249,7 +249,7 @@
   - `createPlaceSearchField(options: { role: WaypointRole; label: string; store: PlanStore; search: (q: string) => Promise<Place[]> }): HTMLElement` — label with coloured dot, `input`, buttons `Search` and `Remove` (✕, shown only when a place is set), dropdown `role="listbox"` with options `"<name>"` + `"<type> · <area>"` (just `"<type>"` when area is empty), message element `role="status"`.
   - `renderWaypointPanel(store: PlanStore, search: (q: string) => Promise<Place[]>): HTMLElement` — section titled `Waypoints` with Start and Destination fields.
 
-- [ ] **Step 1: Failing tests** for the field (fake `search` returning controllable promises):
+- [x] **Step 1: Failing tests** for the field (fake `search` returning controllable promises):
   - Enter runs `search` with the input text; while pending, the field has `aria-busy="true"` and the Search button shows a spinner (CSS on `[aria-busy=true]`); the Search button does the same.
   - results appear as options; clicking one calls `store.setWaypoint(role, place)`, the input shows the place name, the dropdown closes.
   - mouse choice survives blur: dispatch `mousedown` → input `blur` → `click` on an option → place chosen (options call `preventDefault()` on `mousedown`).
@@ -263,10 +263,10 @@
   - redraws from the store: `store.setWaypoint` from outside updates the input text.
   - clicking outside closes the dropdown.
   - panel: title `Waypoints`, a `Start` and a `Destination` field.
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement**; wire into `main.ts`: `createPlanStore()`, panel into `sidebarContent`.
-- [ ] **Step 4: Run** → PASS; `npm run build` → OK; `WaypointsIT.unknownPlaceShowsMessage` → PASS.
-- [ ] **Step 5: Commit** "Add start and destination search fields".
+- [x] **Step 2: Run** → FAIL.
+- [x] **Step 3: Implement**; wire into `main.ts`: `createPlanStore()`, panel into `sidebarContent`.
+- [x] **Step 4: Run** → PASS; `npm run build` → OK; `WaypointsIT.unknownPlaceShowsMessage` → PASS.
+- [x] **Step 5: Commit** "Add start and destination search fields".
 
 ### Task 11: Pins, map navigator and tour view buttons
 

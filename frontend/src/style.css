@@ -129,3 +129,146 @@ button:focus-visible {
 .dialog h2 {
   margin-top: 0;
 }
+
+.waypoint-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.place-search {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.place-search label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.waypoint-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.waypoint-dot--start {
+  background: var(--lake-blue);
+}
+
+.waypoint-dot--destination {
+  background: var(--sunset-orange);
+}
+
+.place-search__row {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #c9c4b6;
+  border-radius: 4px;
+}
+
+.place-search__row:focus-within {
+  border-color: var(--forest-green);
+  box-shadow: 0 0 0 1px var(--forest-green);
+}
+
+.place-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.place-search .icon-button {
+  color: var(--night-blue);
+}
+
+.place-search__remove[hidden] {
+  display: none;
+}
+
+.place-search[aria-busy='true'] .place-search__search svg {
+  visibility: hidden;
+}
+
+.place-search[aria-busy='true'] .place-search__search {
+  position: relative;
+}
+
+.place-search[aria-busy='true'] .place-search__search::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--forest-green);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.place-listbox {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 2px 0 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #d8d4c8;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px #0003;
+}
+
+.place-listbox[hidden] {
+  display: none;
+}
+
+.place-option {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+}
+
+.place-option:hover,
+.place-option[aria-selected='true'] {
+  background: var(--paper);
+}
+
+.place-option__name {
+  font-weight: 600;
+}
+
+.place-option__detail {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.place-search__message {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+}
+
+.place-search__message:empty {
+  display: none;
+}

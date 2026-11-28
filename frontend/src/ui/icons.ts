@@ -27,3 +27,8 @@ export const BACK_TO_VIEW_SVG =
 export const MENU_SVG =
   '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f3b57" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
   '<path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+
+/** Magnifier icon of the place search button. */
+export const SEARCH_SVG =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+  '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>';
