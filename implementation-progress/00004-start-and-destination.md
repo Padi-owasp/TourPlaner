@@ -97,16 +97,16 @@
 **Interfaces:**
 - Produces: `class RequestThrottle { RequestThrottle(Duration interval, LongSupplier nanoClock, Sleeper sleeper); <T> T run(Supplier<T> call); interface Sleeper { void sleepNanos(long nanos) throws InterruptedException; } static RequestThrottle oncePerSecond(); }`
 
-- [ ] **Step 1: Failing tests** with a fake clock (`AtomicLong`, ms resolution); the `Sleeper` advances the clock and records each sleep; the call can advance the clock to simulate its duration:
+- [x] **Step 1: Failing tests** with a fake clock (`AtomicLong`, ms resolution); the `Sleeper` advances the clock and records each sleep; the call can advance the clock to simulate its duration:
   - `firstCallDoesNotWait`: one `run` → no sleep, returns the call's result.
   - `secondCallWaitsForIntervalAfterFirstEnded`: first call runs 0→200 ms; second `run` at 500 ms → one sleep of 700 ms.
   - `noWaitAfterIntervalPassed`: second `run` at 1 300 ms after a call that ended at 200 ms → no sleep.
   - `failedCallStillCounts`: first call throws at 200 ms → exception passes through; second `run` at 500 ms sleeps 700 ms.
   - `interruptedWaitRestoresFlagAndFails`: sleeper throws `InterruptedException` → `run` throws `GeocoderUnavailableException`, `Thread.interrupted()` is true, call not made.
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement** — `synchronized run`: wait = lastEnd + interval − now; sleep if > 0; run the call; in `finally` set lastEnd = now. `oncePerSecond()` uses `System::nanoTime` and `Thread.sleep(Duration.ofNanos(…))`.
-- [ ] **Step 4: Run** → PASS.
-- [ ] **Step 5: Commit** "Add request throttle for Nominatim".
+- [x] **Step 2: Run** → FAIL.
+- [x] **Step 3: Implement** — `synchronized run`: wait = lastEnd + interval − now; sleep if > 0; run the call; in `finally` set lastEnd = now. `oncePerSecond()` uses `System::nanoTime` and `Thread.sleep(Duration.ofNanos(…))`.
+- [x] **Step 4: Run** → PASS.
+- [x] **Step 5: Commit** "Add request throttle for Nominatim".
 
 ### Task 4: Nominatim answer mapping
 
