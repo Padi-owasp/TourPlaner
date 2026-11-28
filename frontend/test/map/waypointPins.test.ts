@@ -114,6 +114,16 @@ describe('syncWaypointPins', () => {
     expect(navigator.centerOn).not.toHaveBeenCalled();
   });
 
+  it('does not centre when a waypoint found by search is moved', () => {
+    store.setEnd('start', zurich);
+    navigator.centerOn.mockClear();
+
+    store.update(zurich.id, { position: { latitude: 47.4, longitude: 8.5 } });
+
+    expect(events).toEqual(['add start Zürich', 'remove start Zürich', 'add start Zürich']);
+    expect(navigator.centerOn).not.toHaveBeenCalled();
+  });
+
   it('redraws the pin without centring when a waypoint is moved or renamed', () => {
     store.setEnd('start', zurich);
     navigator.centerOn.mockClear();

@@ -108,6 +108,15 @@ describe('planStore', () => {
     expect(store.plan().stops[0]).toEqual({ ...thun, name: 'My café', nameSource: 'rider' });
   });
 
+  it('ignores fields given as undefined', () => {
+    store.setEnd('start', zurich);
+
+    store.update(zurich.id, { position: undefined, name: undefined });
+
+    expect(store.plan().start).toEqual(zurich);
+    expect(store.plan().start!.place).toBe(zurich.place);
+  });
+
   it('drops the search details when the position changes', () => {
     store.setEnd('start', zurich);
 
@@ -149,6 +158,7 @@ describe('planStore', () => {
     store.setEnd('destination', bern);
 
     store.update(thun.id, { name: 'Lake Thun' });
+    expect(store.plan().stops[1]).toBe(spiez);
     store.replace(spiez.id, pendingWaypoint({ latitude: 46.7, longitude: 7.7 }));
 
     const plan = store.plan();

@@ -23,7 +23,7 @@ export function syncWaypointPins(store: PlanStore, navigator: MapNavigator, addP
     const before = new Map([...shown].map(([id, { waypoint }]) => [id, waypoint]));
     for (const [id, { waypoint, kind, pin }] of shown) {
       const next = wanted.find((candidate) => candidate.waypoint.id === id);
-      if (next?.waypoint !== waypoint || !sameKind(next.kind, kind)) {
+      if (next?.waypoint !== waypoint || pinKey(next.kind) !== pinKey(kind)) {
         pin.remove();
         shown.delete(id);
       }
@@ -53,15 +53,18 @@ function kindOf(plan: Plan, waypoint: Waypoint): PinKind {
   return { kind: 'stop', number: plan.stops.indexOf(waypoint) + 1 };
 }
 
-function sameKind(a: PinKind, b: PinKind): boolean {
-  return a.kind === b.kind && (a.kind !== 'stop' || b.kind !== 'stop' || a.number === b.number);
+/** Identifies how a pin looks, e.g. `start` or `stop-2`. */
+function pinKey(kind: PinKind): string {
+  return kind.kind === 'stop' ? `stop-${kind.number}` : kind.kind;
 }
 
 /**
- * Tells whether the waypoint has just been chosen by search: it is new, or it replaced the earlier
- * waypoint with the same id. Updates in place keep the search details, so a replacement is
- * recognised by its different place.
+ * Tells whether the waypoint has just been chosen by search: it is new, or a replacement brought a
+ * different place under the same id. Updates in place keep the place or drop it, so they never count.
  */
 function isNewlySearched(waypoint: Waypoint, earlier: Waypoint | undefined): boolean {
-  return waypoint.nameSource === 'search' && (earlier === undefined || earlier.place !== waypoint.place);
+  if (waypoint.nameSource !== 'search') {
+    return false;
+  }
+  return earlier === undefined || (waypoint.place !== undefined && waypoint.place !== earlier.place);
 }

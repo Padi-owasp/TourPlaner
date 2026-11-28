@@ -74,9 +74,10 @@ export function createPlanStore(): PlanStore {
   };
 }
 
-/** Applies the change to the waypoint; a new position drops the search details. */
+/** Applies the given fields of the change to the waypoint; a new position drops the search details. */
 function changed(waypoint: Waypoint, change: WaypointChange): Waypoint {
-  const next = { ...waypoint, ...change };
+  const given = Object.entries(change).filter(([, value]) => value !== undefined);
+  const next = { ...waypoint, ...Object.fromEntries(given) };
   if (!change.position) {
     return next;
   }
