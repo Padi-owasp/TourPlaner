@@ -228,13 +228,13 @@
 **Files:**
 - Create: `backend/src/integration-test/java/ch/tourplaner/WaypointsIT.java` (`@QuarkusIntegrationTest @WithTestResource(FakeNominatim.class)`; fake tiles and browser setup as in `MapIT`; real mouse clicks)
 
-- [ ] **Step 1: Write tests** (no sleeps; wait with `page.waitForCondition`/`waitForFunction` polling pin positions):
+- [x] **Step 1: Write tests** (no sleeps; wait with `page.waitForCondition`/`waitForFunction` polling pin positions):
   - `choosingAPlaceSetsPinAndCentresMap`: type `Zürich` in Start, Enter → option `Zürich` visible → click → `.waypoint-pin--start` visible and, once settled, within ±40 px of the map's centre.
   - `unknownPlaceShowsMessage`: Destination `Brn`, Enter → text `No place found for 'Brn'.` visible.
   - `zoomToTourAndBack`: set Zürich, then Bern (wait until the Bern pin is centred) → buttons `Zoom to whole tour` / `Back to previous view` visible; record the Bern pin position; click Zoom → wait until both pins are inside the map's box; click Back → wait until the Bern pin is back at the recorded position (±5 px).
   - `aboutShowsVersion`: Menu → About TourPlaner → dialog contains `System.getProperty("tourplaner.version")`.
-- [ ] **Step 2: Run** `./gradlew quarkusIntTest --tests '*WaypointsIT'` → FAIL except `aboutShowsVersion` (no fields yet). Note in this step which tests fail.
-- [ ] **Step 3: Commit** "Add browser test for start and destination".
+- [x] **Step 2: Run** `./gradlew quarkusIntTest --tests '*WaypointsIT'` → FAIL except `aboutShowsVersion` (no fields yet). Note in this step which tests fail.
+- [x] **Step 3: Commit** "Add browser test for start and destination".
 
 ### Task 10: Place search field and waypoint panel
 
