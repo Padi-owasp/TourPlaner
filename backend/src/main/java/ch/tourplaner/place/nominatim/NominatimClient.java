@@ -39,7 +39,7 @@ interface NominatimClient {
      * @param lat            latitude in degrees
      * @param lon            longitude in degrees
      * @param format         answer format, {@code jsonv2}
-     * @param zoom           level of detail, 13 for towns and villages
+     * @param zoom           level of detail, 13 for villages and suburbs
      * @param addressdetails 1 to include address parts
      * @param acceptLanguage preferred language of the names
      * @return the nearest place, or an answer with {@code error} set if there is none

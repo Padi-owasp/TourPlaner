@@ -22,6 +22,9 @@ class NominatimGeocoderTest {
     private static final NominatimResult BERN = new NominatimResult(
             "Bern", "Bern, Switzerland", "city", "46.9", "7.4", Map.of("country", "Switzerland"), null);
 
+    private static final NominatimResult THUN = new NominatimResult(
+            "Thun", "Thun, Bern, Switzerland", "city", "46.7579", "7.628", Map.of("state", "Bern", "country", "Switzerland"), null);
+
     private final List<String> requests = new ArrayList<>();
     private final List<Long> sleeps = new ArrayList<>();
     private final List<Integer> sleepsAtCall = new ArrayList<>();
@@ -39,12 +42,14 @@ class NominatimGeocoderTest {
     /** Client fake whose search and reverse calls are the given functions. */
     private record FakeClient(SearchCall searcher, ReverseCall reverser) implements NominatimClient {
 
+        /** A stand-in for {@link NominatimClient#search}. */
         @FunctionalInterface
         interface SearchCall {
             List<NominatimResult> call(String q, String format, int limit, int details, String language,
                     String viewbox, int bounded);
         }
 
+        /** A stand-in for {@link NominatimClient#reverse}. */
         @FunctionalInterface
         interface ReverseCall {
             NominatimResult call(double lat, double lon, String format, int zoom, int details, String language);
@@ -131,9 +136,6 @@ class NominatimGeocoderTest {
         assertEquals(List.of(Duration.ofSeconds(1).toNanos()), sleeps);
     }
 
-    private static final NominatimResult THUN = new NominatimResult(
-            "Thun", "Thun, Bern, Switzerland", "city", "46.7579", "7.628", Map.of("state", "Bern", "country", "Switzerland"), null);
-
     @Test
     void reverseSendsPolicyParameters() {
         List<String> sent = new ArrayList<>();
@@ -175,5 +177,22 @@ class NominatimGeocoderTest {
         geocoder.reverse(new Coordinates(46.758, 7.628));
 
         assertEquals(List.of(Duration.ofSeconds(1).toNanos()), sleeps);
+    }
+
+    @Test
+    void reverseMalformedAnswerIsUnavailable() {
+        NominatimResult withoutLatitude = new NominatimResult("X", "X", "city", null, "7.4", null, null);
+        NominatimGeocoder geocoder = geocoderReversing((lat, lon, f, z, d, l) -> withoutLatitude);
+
+        assertThrows(GeocoderUnavailableException.class, () -> geocoder.reverse(new Coordinates(1, 1)));
+    }
+
+    @Test
+    void reverseProcessingExceptionIsUnavailable() {
+        NominatimGeocoder geocoder = geocoderReversing((lat, lon, f, z, d, l) -> {
+            throw new ProcessingException("timeout");
+        });
+
+        assertThrows(GeocoderUnavailableException.class, () -> geocoder.reverse(new Coordinates(1, 1)));
     }
 }

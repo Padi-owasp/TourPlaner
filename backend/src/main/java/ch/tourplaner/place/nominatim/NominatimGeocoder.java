@@ -11,6 +11,7 @@ import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.logging.Logger;
 
@@ -23,7 +24,7 @@ public class NominatimGeocoder implements Geocoder {
 
     private static final String FORMAT = "jsonv2";
     private static final String LANGUAGE = "en";
-    /** Nominatim zoom level 13: towns and villages. */
+    /** Nominatim zoom level 13: villages and suburbs. */
     private static final int REVERSE_ZOOM = 13;
     /** Europe: west, north, east, south. */
     private static final String VIEWBOX = "-25,72,60,34";
@@ -64,13 +65,8 @@ public class NominatimGeocoder implements Geocoder {
     @Override
     @CacheResult(cacheName = "places")
     public List<Place> search(String normalizedQuery) {
-        try {
-            return throttle.run(() -> client.search(normalizedQuery, FORMAT, 5, 1, LANGUAGE, VIEWBOX, 1))
-                    .stream().map(NominatimPlaceMapper::toPlace).toList();
-        } catch (ProcessingException | WebApplicationException | MalformedNominatimResultException e) {
-            LOG.warn("Nominatim cannot answer", e);
-            throw new GeocoderUnavailableException("Nominatim cannot answer", e);
-        }
+        return translatingFailures(() -> throttle.run(() -> client.search(normalizedQuery, FORMAT, 5, 1, LANGUAGE, VIEWBOX, 1))
+                .stream().map(NominatimPlaceMapper::toPlace).toList());
     }
 
     /**
@@ -83,10 +79,16 @@ public class NominatimGeocoder implements Geocoder {
     @Override
     @CacheResult(cacheName = "reverse-places")
     public Optional<Place> reverse(Coordinates rounded) {
-        try {
+        return translatingFailures(() -> {
             NominatimResult result = throttle.run(() -> client.reverse(
                     rounded.latitude(), rounded.longitude(), FORMAT, REVERSE_ZOOM, 1, LANGUAGE));
             return result.error() == null ? Optional.of(NominatimPlaceMapper.toPlace(result)) : Optional.empty();
+        });
+    }
+
+    private static <T> T translatingFailures(Supplier<T> call) {
+        try {
+            return call.get();
         } catch (ProcessingException | WebApplicationException | MalformedNominatimResultException e) {
             LOG.warn("Nominatim cannot answer", e);
             throw new GeocoderUnavailableException("Nominatim cannot answer", e);

@@ -16,11 +16,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
- * Fake Nominatim for tests: a WireMock server answering {@code /search} with canned answers.
- * Known places ({@code zürich, bern, sion, genève, lausanne, thun, biel}) answer with their file in
- * {@code fake-nominatim/}, {@code broken} answers 500, {@code slow} answers after two seconds, every
- * other query answers an empty list. {@code /reverse} answers Spiez for any position, except
- * {@code 46.758,7.628} (Thun), {@code 46.9,7.1} (nothing found) and latitude {@code 1.234} (500). Points the application's Nominatim client at itself.
+ * Fake Nominatim for tests: a WireMock server answering {@code /search} and {@code /reverse} with
+ * canned answers. Known search places ({@code zürich, bern, sion, genève, lausanne, thun, biel})
+ * answer with their file in {@code fake-nominatim/}, {@code broken} answers 500, {@code slow} answers
+ * after two seconds, every other query answers an empty list. {@code /reverse} answers Spiez for any
+ * position, except {@code 46.758,7.628} (Thun), {@code 46.9,7.1} (nothing found) and latitude
+ * {@code 1.234} (500). Points the application's Nominatim client at itself.
  */
 public class FakeNominatim implements QuarkusTestResourceLifecycleManager {
 
