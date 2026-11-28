@@ -62,7 +62,7 @@
 - [x] **Step 4: Plan 00003** — append ` (superseded by Step 6)` to Task 2 Step 1.
 - [x] **Step 5: Colour table** — Red row example: "EuroVelo routes such as EV6 along the Rhine, or Via Claudia Augusta (VCA)". Check the other rows against the picture.
 - [x] **Step 6: Verify** — `cd backend && ./gradlew handbookScreenshots` → BUILD SUCCESSFUL; picture visually unchanged.
-- [ ] **Step 7: Memory** (done by controller) — delete `deferred-small-fixes.md` and its line in `MEMORY.md` (all four items fixed).
+- [x] **Step 7: Memory** (done by controller) — delete `deferred-small-fixes.md` and its line in `MEMORY.md` (all four items fixed).
 - [x] **Step 8: Commit** "Fix S0.3 review findings".
 
 ### Task 2: Place search domain
