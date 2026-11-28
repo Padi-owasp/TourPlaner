@@ -6,6 +6,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Route;
+import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.AriaRole;
 import io.quarkus.test.common.WithTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
@@ -93,7 +94,7 @@ class WaypointsIT {
     /** A place the search does not know is reported next to the field. */
     @Test
     void unknownPlaceShowsMessage() {
-        Locator destination = page.getByLabel("Destination");
+        Locator destination = page.getByLabel("Destination", new Page.GetByLabelOptions().setExact(true));
         destination.fill("Brn");
         destination.press("Enter");
 
@@ -114,12 +115,15 @@ class WaypointsIT {
         Locator back = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Back to previous view"));
         assertThat(zoomToTour).isVisible();
         assertThat(back).isVisible();
+        awaitSettled(destination);
         double[] before = tip(destination);
 
         zoomToTour.click();
         awaitCondition(() -> insideMap(start) && insideMap(destination), "both pins to be inside the map");
+        awaitSettled(destination);
 
         back.click();
+        awaitSettled(destination);
         awaitCondition(() -> isNear(tip(destination), before, RESTORE_TOLERANCE),
                 "destination pin to return to " + before[0] + "," + before[1]);
     }
@@ -134,7 +138,7 @@ class WaypointsIT {
     }
 
     private void choosePlace(String field, String place) {
-        Locator input = page.getByLabel(field);
+        Locator input = page.getByLabel(field, new Page.GetByLabelOptions().setExact(true));
         input.fill(place);
         input.press("Enter");
         Locator option = page.getByRole(AriaRole.OPTION,
@@ -151,6 +155,23 @@ class WaypointsIT {
         }, what);
     }
 
+    /** Waits until the pin's tip has stopped moving: two reads at least 100 ms apart differ by under 0.5 px. */
+    private void awaitSettled(Locator pin) {
+        double[][] last = {null};
+        long[] lastAt = {0};
+        awaitCondition(() -> {
+            long now = System.nanoTime();
+            if (now - lastAt[0] < 100_000_000L) {
+                return false;
+            }
+            double[] current = tip(pin);
+            boolean settled = last[0] != null && isNear(current, last[0], 0.5);
+            last[0] = current;
+            lastAt[0] = now;
+            return settled;
+        }, "pin to stop moving");
+    }
+
     private void awaitCondition(Supplier<Boolean> condition, String what) {
         try {
             page.waitForCondition(condition::get, SETTLE);
@@ -161,8 +182,12 @@ class WaypointsIT {
 
     /** Tip of a pin, the bottom centre of its box, or null while the pin is not shown. */
     private static double[] tip(Locator pin) {
-        var box = pin.boundingBox();
-        return box == null ? null : new double[] {box.x + box.width / 2, box.y + box.height};
+        try {
+            var box = pin.boundingBox(new Locator.BoundingBoxOptions().setTimeout(1000));
+            return box == null ? null : new double[] {box.x + box.width / 2, box.y + box.height};
+        } catch (TimeoutError e) {
+            return null;
+        }
     }
 
     private double[] mapCentre() {
