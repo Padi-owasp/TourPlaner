@@ -36,6 +36,15 @@ describe('renderHeader', () => {
     expect(menu().hidden).toBe(true);
   });
 
+  it('moves the focus back to the Menu button before calling onAbout', () => {
+    let focusedOnAbout: Element | null = null;
+    onAbout.mockImplementation(() => (focusedOnAbout = document.activeElement));
+    menuButton().click();
+    aboutItem().focus();
+    aboutItem().click();
+    expect(focusedOnAbout).toBe(menuButton());
+  });
+
   it('closes the menu on Escape', () => {
     menuButton().click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));

@@ -2,7 +2,8 @@ import { LOGO_SVG, MENU_SVG } from './icons';
 
 /**
  * Builds the sidebar header: menu button, logo and name.
- * The menu holds the entry "About TourPlaner", which calls `onAbout`.
+ * The menu holds the entry "About TourPlaner", which hands the focus back to the menu button
+ * and calls `onAbout`.
  * Escape or a click outside closes the menu.
  */
 export function renderHeader(onAbout: () => void): HTMLElement {
@@ -41,6 +42,7 @@ export function renderHeader(onAbout: () => void): HTMLElement {
   });
   about.addEventListener('click', () => {
     setOpen(false);
+    button.focus();
     onAbout();
   });
   document.addEventListener('click', () => setOpen(false));
