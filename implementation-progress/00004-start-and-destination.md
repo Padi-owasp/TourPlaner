@@ -140,11 +140,11 @@
 **Interfaces:**
 - Produces: `GET /api/info` → `record AppInfo(String name, String version)`; version from `@ConfigProperty(name = "quarkus.application.version")`.
 
-- [ ] **Step 1: Failing IT** `InfoIT.reportsNameAndVersion`: `name == "TourPlaner"`, `version == System.getProperty("tourplaner.version")`.
-- [ ] **Step 2: Run** `./gradlew quarkusIntTest --tests '*InfoIT'` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → PASS.
-- [ ] **Step 5: Commit** "Add info endpoint".
+- [x] **Step 1: Failing IT** `InfoIT.reportsNameAndVersion`: `name == "TourPlaner"`, `version == System.getProperty("tourplaner.version")`.
+- [x] **Step 2: Run** `./gradlew quarkusIntTest --tests '*InfoIT'` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → PASS.
+- [x] **Step 5: Commit** "Add info endpoint".
 
 ### Task 6: Place search endpoint with Nominatim
 

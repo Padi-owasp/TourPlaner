@@ -45,6 +45,7 @@ sourceSets {
 
 val quarkusIntTest = tasks.named<Test>("quarkusIntTest") {
     environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
+    systemProperty("tourplaner.version", project.version.toString())
     useJUnitPlatform { excludeTags("handbook") }
 }
 
@@ -57,6 +58,7 @@ tasks.register<Test>("handbookScreenshots") {
     dependsOn("quarkusBuild")
     outputs.upToDateWhen { false }
     environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
+    systemProperty("tourplaner.version", project.version.toString())
     systemProperty("handbook.imagesDir", file("../docs/handbook/images").path)
 }
 
