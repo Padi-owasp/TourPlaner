@@ -1,10 +1,10 @@
-import type { LngLatBoundsLike, Map as MapLibreMap } from 'maplibre-gl';
+import type { LngLatBoundsLike, Map as MapLibreMap, PaddingOptions } from 'maplibre-gl';
 import type { Place } from '../plan/planStore';
 
 /** Zoom level used when centring the map on a chosen place. */
 const PLACE_ZOOM = 11;
-/** Margin in pixels kept around the tour when zooming to it. */
-const TOUR_PADDING = 60;
+/** Margin in pixels kept around the tour when zooming to it; wider at the top right, where the map controls are. */
+const TOUR_PADDING: PaddingOptions = { top: 90, right: 100, bottom: 60, left: 60 };
 
 /** A map view: centre as [longitude, latitude] and zoom level. */
 export type MapView = { center: [number, number]; zoom: number };

@@ -31,7 +31,7 @@
   - unavailable: `Place search is not available right now. Please try again in a moment.`
   - field labels `Start`, `Destination`; section title `Waypoints`; menu entry `About TourPlaner`; tooltips `Zoom to whole tour`, `Back to previous view`, `Remove`, `Search`, `Menu`.
 - Palette (CSS custom properties in `style.css`): `--night-blue #1f3b57`, `--forest-green #2f6b3f`, `--lake-blue #2b6ca3`, `--sunset-orange #e07a2f`, `--paper #f6f4ee`. Start = lake blue, destination = sunset orange.
-- Sidebar 300 px wide, always visible, left; map fills the rest. Centering after a choice uses zoom 11. Zoom to tour: `fitBounds` with padding 60 px, max zoom 11.
+- Sidebar 300 px wide, always visible, left; map fills the rest. Centering after a choice uses zoom 11. Zoom to tour: `fitBounds` with padding top 90, right 100, bottom 60, left 60 px (room for the map controls at the top right), max zoom 11.
 - One-way data flow: no component calls another component; they talk only through the plan store or the map navigator.
 - No `<dialog>.showModal()` (jsdom 31 lacks it): dialogs are plain elements with `role="dialog"`.
 - Unit tests `frontend/test/`, `backend/src/test/java`; integration tests `backend/src/integration-test/java`. Tests never call real Nominatim or tile servers (handbook: fake Nominatim, live tiles).

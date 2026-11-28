@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Verifies start and destination search, the waypoint pins and the tour view buttons in a real browser
@@ -102,7 +102,7 @@ class WaypointsIT {
                 .isVisible();
     }
 
-    /** Zooming to the whole tour shows both pins; going back restores the previous view. */
+    /** Zooming to the whole tour shows both pins clear of the map controls; going back restores the previous view. */
     @Test
     void zoomToTourAndBack() {
         choosePlace("Start", "Zürich");
@@ -121,6 +121,8 @@ class WaypointsIT {
         zoomToTour.click();
         awaitCondition(() -> insideMap(start) && insideMap(destination), "both pins to be inside the map");
         awaitSettled(destination);
+        assertClearOfMapControls(start, "Start pin");
+        assertClearOfMapControls(destination, "Destination pin");
 
         back.click();
         awaitSettled(destination);
@@ -201,6 +203,14 @@ class WaypointsIT {
         return tip != null
                 && tip[0] >= map.x && tip[0] <= map.x + map.width
                 && tip[1] >= map.y && tip[1] <= map.y + map.height;
+    }
+
+    private void assertClearOfMapControls(Locator pin, String name) {
+        var controls = page.locator(".maplibregl-ctrl-top-right").boundingBox();
+        var box = pin.boundingBox();
+        boolean overlaps = box.x < controls.x + controls.width && controls.x < box.x + box.width
+                && box.y < controls.y + controls.height && controls.y < box.y + box.height;
+        assertFalse(overlaps, name + " overlaps the map controls");
     }
 
     private static boolean isNear(double[] actual, double[] expected, double tolerance) {

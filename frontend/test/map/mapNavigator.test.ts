@@ -41,7 +41,10 @@ describe('createMapNavigator', () => {
   it('fits the map to the tour with padding and a zoom limit', () => {
     navigator.zoomToTour([zurich, bern]);
 
-    expect(map.fitBounds).toHaveBeenCalledWith([[7.45, 46.95], [8.54, 47.37]], { padding: 60, maxZoom: 11 });
+    expect(map.fitBounds).toHaveBeenCalledWith([[7.45, 46.95], [8.54, 47.37]], {
+      padding: { top: 90, right: 100, bottom: 60, left: 60 },
+      maxZoom: 11,
+    });
     expect(navigator.canGoBack()).toBe(true);
   });
 
