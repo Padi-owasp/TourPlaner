@@ -1,5 +1,6 @@
 package ch.tourplaner.handbook;
 
+import ch.tourplaner.FakeNominatim;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
@@ -8,7 +9,6 @@ import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
 import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.AriaRole;
-import ch.tourplaner.FakeNominatim;
 import io.quarkus.test.common.WithTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
@@ -19,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -29,8 +28,8 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 
-import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -49,6 +48,7 @@ class HandbookScreenshots {
     private static final long QUIET_MILLIS = 1_000;
     private static final double FIRST_TILE_TIMEOUT_MILLIS = 20_000;
     private static final double QUIET_TIMEOUT_MILLIS = 30_000;
+    private static final double SUGGESTION_TIMEOUT_MILLIS = 10_000;
 
     private static Playwright playwright;
     private static Browser browser;
@@ -82,9 +82,12 @@ class HandbookScreenshots {
         page = context.newPage();
         openRequests.clear();
         lastNetworkActivity = System.currentTimeMillis();
-        page.onRequest(request -> networkActivity(openRequests.add(request)));
-        page.onRequestFinished(request -> networkActivity(openRequests.remove(request)));
-        page.onRequestFailed(request -> networkActivity(openRequests.remove(request)));
+        page.onRequest(request -> {
+            openRequests.add(request);
+            touchNetwork();
+        });
+        page.onRequestFinished(this::requestDone);
+        page.onRequestFailed(this::requestDone);
     }
 
     /** Closes the page and its browser context. */
@@ -96,15 +99,7 @@ class HandbookScreenshots {
     /** Chapter "Getting started": the map as it appears when the tool opens. */
     @Test
     void gettingStartedMap() throws IOException {
-        try {
-            page.waitForResponse(
-                    response -> response.url().contains("tile.waymarkedtrails.org/cycling/") && response.status() == 200,
-                    new Page.WaitForResponseOptions().setTimeout(FIRST_TILE_TIMEOUT_MILLIS),
-                    () -> page.navigate(index.toString()));
-        } catch (TimeoutError e) {
-            throw new AssertionError("No cycle route tile from tile.waymarkedtrails.org within "
-                    + seconds(FIRST_TILE_TIMEOUT_MILLIS) + " s. Is the machine offline?", e);
-        }
+        openAndWaitForMap();
         waitUntilNetworkQuiet();
         capture("getting-started-map");
     }
@@ -117,7 +112,7 @@ class HandbookScreenshots {
         Locator destination = field("Destination");
         destination.fill("Bern");
         destination.press("Enter");
-        assertThat(option("Bern")).isVisible();
+        awaitSuggestion("Bern");
         waitUntilNetworkQuiet();
         capture("waypoints-search");
     }
@@ -158,28 +153,43 @@ class HandbookScreenshots {
         Locator input = field(label);
         input.fill(place);
         input.press("Enter");
-        assertThat(option(place)).isVisible();
+        awaitSuggestion(place);
         option(place).click();
         waitUntilNetworkQuiet();
     }
 
-    // Waits until both pins have stopped moving, i.e. the map animation has ended.
+    private void awaitSuggestion(String place) {
+        try {
+            option(place).waitFor(new Locator.WaitForOptions().setTimeout(SUGGESTION_TIMEOUT_MILLIS));
+        } catch (TimeoutError e) {
+            throw new AssertionError("No '" + place + "' suggestion appeared within "
+                    + seconds(SUGGESTION_TIMEOUT_MILLIS) + " s", e);
+        }
+    }
+
+    // Waits until the destination pin has stopped moving; all pins move with the map,
+    // so then the map animation has ended.
     private void awaitPinsStill() {
         Locator pin = page.locator(".waypoint-pin--destination");
         double[][] last = {null};
         long[] lastAt = {0};
-        page.waitForCondition(() -> {
-            long now = System.nanoTime();
-            if (now - lastAt[0] < 100_000_000L) {
-                return false;
-            }
-            double[] current = position(pin);
-            boolean still = current != null && last[0] != null
-                    && Math.abs(current[0] - last[0][0]) < 0.5 && Math.abs(current[1] - last[0][1]) < 0.5;
-            last[0] = current;
-            lastAt[0] = now;
-            return still;
-        }, new Page.WaitForConditionOptions().setTimeout(QUIET_TIMEOUT_MILLIS));
+        try {
+            page.waitForCondition(() -> {
+                long now = System.nanoTime();
+                if (now - lastAt[0] < 100_000_000L) {
+                    return false;
+                }
+                double[] current = position(pin);
+                boolean still = current != null && last[0] != null
+                        && Math.abs(current[0] - last[0][0]) < 0.5 && Math.abs(current[1] - last[0][1]) < 0.5;
+                last[0] = current;
+                lastAt[0] = now;
+                return still;
+            }, new Page.WaitForConditionOptions().setTimeout(QUIET_TIMEOUT_MILLIS));
+        } catch (TimeoutError e) {
+            throw new AssertionError("Destination pin did not stop moving within "
+                    + seconds(QUIET_TIMEOUT_MILLIS) + " s", e);
+        }
     }
 
     private static double[] position(Locator pin) {
@@ -191,7 +201,12 @@ class HandbookScreenshots {
         }
     }
 
-    private void networkActivity(boolean ignored) {
+    private void requestDone(Request request) {
+        openRequests.remove(request);
+        touchNetwork();
+    }
+
+    private void touchNetwork() {
         lastNetworkActivity = System.currentTimeMillis();
     }
 

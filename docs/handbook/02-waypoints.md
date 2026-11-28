@@ -27,7 +27,7 @@ A short message appears under the field:
 
 ## Changing or removing a place
 
-- To change a place, type a new name in the field and choose from the list.
+- To change a place, type a new name in the field and choose from the list. If you leave the field without choosing, it shows the place you had chosen before.
 - To remove a place, click the **✕** in its field. Its pin disappears from the map.
 
 ## Seeing the whole tour
@@ -35,7 +35,7 @@ A short message appears under the field:
 When both the start and the destination are set, two buttons appear below the zoom buttons in the top right corner of the map:
 
 - **Zoom to whole tour** fits the map so that both pins are visible.
-- **Back to previous view** returns the map to where it was before.
+- **Back to previous view** returns the map to where it was before. It is greyed out until there is a view to go back to.
 
 ![Start and destination set, map showing the whole tour](images/waypoints-start-and-destination.png)
 
