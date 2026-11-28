@@ -56,14 +56,14 @@
 - Modify: `docs/handbook/01-getting-started.md`
 - Modify: `~/.claude/projects/-workspaces-TourPlaner/memory/deferred-small-fixes.md` (and its line in `MEMORY.md`)
 
-- [ ] **Step 1: Commit this plan** — `git add implementation-progress/00004-start-and-destination.md && git commit -m "Add S1.1 iteration plan"`.
-- [ ] **Step 2: Named timeouts** — replace `double SETTLE_TIMEOUT_MILLIS` and the inline `20_000` by `FIRST_TILE_TIMEOUT_MILLIS = 20_000` and `QUIET_TIMEOUT_MILLIS = 30_000` (both `double`).
-- [ ] **Step 3: Clear timeout messages** — track open requests as `Set<Request>` (replacing the counter). Catch `com.microsoft.playwright.TimeoutError` in both waits and throw `AssertionError` with the cause. First tile: `"No cycle route tile from tile.waymarkedtrails.org within " + seconds(FIRST_TILE_TIMEOUT_MILLIS) + " s. Is the machine offline?"`. Quiet wait: `"Map did not finish loading within " + seconds(QUIET_TIMEOUT_MILLIS) + " s; still open: " + <urls of open requests>`.
-- [ ] **Step 4: Plan 00003** — append ` (superseded by Step 6)` to Task 2 Step 1.
-- [ ] **Step 5: Colour table** — Red row example: "EuroVelo routes such as EV6 along the Rhine, or Via Claudia Augusta (VCA)". Check the other rows against the picture.
-- [ ] **Step 6: Verify** — `cd backend && ./gradlew handbookScreenshots` → BUILD SUCCESSFUL; picture visually unchanged.
-- [ ] **Step 7: Memory** — delete `deferred-small-fixes.md` and its line in `MEMORY.md` (all four items fixed).
-- [ ] **Step 8: Commit** "Fix S0.3 review findings".
+- [x] **Step 1: Commit this plan** — `git add implementation-progress/00004-start-and-destination.md && git commit -m "Add S1.1 iteration plan"`.
+- [x] **Step 2: Named timeouts** — replace `double SETTLE_TIMEOUT_MILLIS` and the inline `20_000` by `FIRST_TILE_TIMEOUT_MILLIS = 20_000` and `QUIET_TIMEOUT_MILLIS = 30_000` (both `double`).
+- [x] **Step 3: Clear timeout messages** — track open requests as `Set<Request>` (replacing the counter). Catch `com.microsoft.playwright.TimeoutError` in both waits and throw `AssertionError` with the cause. First tile: `"No cycle route tile from tile.waymarkedtrails.org within " + seconds(FIRST_TILE_TIMEOUT_MILLIS) + " s. Is the machine offline?"`. Quiet wait: `"Map did not finish loading within " + seconds(QUIET_TIMEOUT_MILLIS) + " s; still open: " + <urls of open requests>`.
+- [x] **Step 4: Plan 00003** — append ` (superseded by Step 6)` to Task 2 Step 1.
+- [x] **Step 5: Colour table** — Red row example: "EuroVelo routes such as EV6 along the Rhine, or Via Claudia Augusta (VCA)". Check the other rows against the picture.
+- [x] **Step 6: Verify** — `cd backend && ./gradlew handbookScreenshots` → BUILD SUCCESSFUL; picture visually unchanged.
+- [ ] **Step 7: Memory** (done by controller) — delete `deferred-small-fixes.md` and its line in `MEMORY.md` (all four items fixed).
+- [x] **Step 8: Commit** "Fix S0.3 review findings".
 
 ### Task 2: Place search domain
 

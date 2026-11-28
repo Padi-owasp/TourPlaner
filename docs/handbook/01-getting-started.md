@@ -19,7 +19,7 @@ The map has two parts:
 
 | Colour | Route level | Example |
 |---|---|---|
-| Red | International | EuroVelo routes such as EV6 along the Rhine |
+| Red | International | EuroVelo routes such as EV6 along the Rhine, or Via Claudia Augusta (VCA) |
 | Blue | National | national routes, e.g. the Swiss national cycle routes |
 | Orange | Regional | regional routes |
 | Purple | Local | local routes |
