@@ -18,7 +18,11 @@ export async function searchPlaces(query: string, fetchFn: typeof fetch = fetch)
     if (!response.ok) {
       throw new Error(`Backend answered ${response.status}`);
     }
-    return (await response.json()) as Place[];
+    const body: unknown = await response.json();
+    if (!Array.isArray(body)) {
+      throw new Error('Backend answered something other than a list');
+    }
+    return body as Place[];
   } catch (error) {
     throw new PlaceSearchUnavailableError(error);
   }

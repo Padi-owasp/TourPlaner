@@ -13,6 +13,7 @@ describe('planStore', () => {
     const listener = vi.fn();
     store.subscribe(listener);
     store.setWaypoint('start', bern);
+    expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith({ start: bern });
   });
 

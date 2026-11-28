@@ -25,6 +25,10 @@ describe('searchPlaces', () => {
     await expect(searchPlaces('Bern', answering('<html>'))).rejects.toBeInstanceOf(PlaceSearchUnavailableError);
   });
 
+  it.each(['{}', 'null'])('rejects body %s that is not an array as unavailable', async (body) => {
+    await expect(searchPlaces('Bern', answering(body))).rejects.toBeInstanceOf(PlaceSearchUnavailableError);
+  });
+
   it('rejects a failed request as unavailable', async () => {
     const fetchFn = vi.fn(async () => {
       throw new TypeError('network down');
