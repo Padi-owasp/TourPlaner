@@ -1,4 +1,5 @@
 import type { Place } from '../plan/place';
+import type { Position } from '../plan/waypoint';
 
 /** Name and version of the running backend. */
 export type AppInfo = { name: string; version: string };
@@ -35,4 +36,27 @@ export async function fetchAppInfo(fetchFn: typeof fetch = fetch): Promise<AppIn
     throw new Error(`Backend answered ${response.status}`);
   }
   return (await response.json()) as AppInfo;
+}
+
+/**
+ * Finds the place nearest to the position; resolves to null when nothing is near and rejects with
+ * {@link PlaceSearchUnavailableError} on any failure.
+ */
+export async function reversePlace(position: Position, fetchFn: typeof fetch = fetch): Promise<Place | null> {
+  try {
+    const response = await fetchFn(`/api/places/reverse?lat=${position.latitude}&lon=${position.longitude}`);
+    if (response.status === 404) {
+      return null;
+    }
+    if (!response.ok) {
+      throw new Error(`Backend answered ${response.status}`);
+    }
+    const body: unknown = await response.json();
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      throw new Error('Backend answered something other than a place');
+    }
+    return body as Place;
+  } catch (error) {
+    throw new PlaceSearchUnavailableError(error);
+  }
 }

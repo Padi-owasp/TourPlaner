@@ -141,9 +141,9 @@ Refactor; S1.1 behaviour must stay green.
   - `nameFor(place: Place | null, position: Position): string`.
   - `createMapEditing(store, reverse: (p: Position) => Promise<Place | null>): MapEditing` with `placeAt(kind: 'start' | 'stop' | 'destination', position)` (new pending waypoint: `setEnd` replaces an end with a new id; stop via `addStop(stopInsertionIndex(...))`) and `move(id, position)` (`rider` → position only; otherwise position + pending). Each starts a lookup; result (name or coordinate fallback) applied per the rule in Global Constraints.
 
-- [ ] **Step 1: Failing tests** — insertion: between start and destination → 0; three legs, point near leg 2 → 1; tie → earlier; only start → stops.length; only destination → stops.length; neither, with 2 stops → 2. `nameFor` both forms. API: URL, 404 → null, 503 → error. mapEditing: `placeAt('stop')` inserts pending at the computed index; answer → `near Spiez`, source `lookup`; null → coordinates; rejection → coordinates; `placeAt('start')` replaces an existing start; `move` of a `search` waypoint → pending, then looked-up name; `move` of a `rider` waypoint → name kept, no lookup; "ignores the answer for an old position"; "keeps a rider name given while looking up"; "ignores the answer for a removed waypoint"; "ignores a failed lookup for a moved waypoint".
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS; `npm run build`.
-- [ ] **Step 5: Commit** "Add stop insertion and name lookup".
+- [x] **Step 1: Failing tests** — insertion: between start and destination → 0; three legs, point near leg 2 → 1; tie → earlier; only start → stops.length; only destination → stops.length; neither, with 2 stops → 2. `nameFor` both forms. API: URL, 404 → null, 503 → error. mapEditing: `placeAt('stop')` inserts pending at the computed index; answer → `near Spiez`, source `lookup`; null → coordinates; rejection → coordinates; `placeAt('start')` replaces an existing start; `move` of a `search` waypoint → pending, then looked-up name; `move` of a `rider` waypoint → name kept, no lookup; "ignores the answer for an old position"; "keeps a rider name given while looking up"; "ignores the answer for a removed waypoint"; "ignores a failed lookup for a moved waypoint".
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS; `npm run build`.
+- [x] **Step 5: Commit** "Add stop insertion and name lookup".
 
 ### Task 6: Browser test for points on the map (written first, fails)
 

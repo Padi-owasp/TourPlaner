@@ -23,7 +23,7 @@ export type Waypoint = Readonly<{
 export type PinKind = { kind: 'start' } | { kind: 'stop'; number: number } | { kind: 'destination' };
 
 /** Name shown while the name of a waypoint set on the map is being looked up. */
-const PENDING_NAME = 'Looking up name…';
+export const PENDING_NAME = 'Looking up name…';
 
 let lastId = 0;
 
