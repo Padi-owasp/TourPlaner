@@ -42,6 +42,14 @@ describe('syncWaypointPins', () => {
     expect(navigator.centerOn).toHaveBeenLastCalledWith(bern);
   });
 
+  it('leaves the pin alone when the same place is set again', () => {
+    store.setWaypoint('start', zurich);
+    store.setWaypoint('start', zurich);
+
+    expect(events).toEqual(['add start Zürich']);
+    expect(navigator.centerOn).toHaveBeenCalledTimes(1);
+  });
+
   it('removes the pin without centring when the place is cleared', () => {
     store.setWaypoint('start', zurich);
     navigator.centerOn.mockClear();

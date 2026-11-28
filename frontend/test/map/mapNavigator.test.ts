@@ -54,6 +54,22 @@ describe('createMapNavigator', () => {
     expect(navigator.canGoBack()).toBe(false);
   });
 
+  it('does nothing on a second Back', () => {
+    navigator.centerOn(zurich);
+    navigator.back();
+
+    navigator.back();
+
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a tour without places', () => {
+    navigator.zoomToTour([]);
+
+    expect(map.fitBounds).not.toHaveBeenCalled();
+    expect(navigator.canGoBack()).toBe(false);
+  });
+
   it('keeps only the view before the last move', () => {
     navigator.centerOn(zurich);
     map.view.center = [8.54, 47.37];

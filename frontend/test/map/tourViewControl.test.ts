@@ -58,6 +58,15 @@ describe('TourViewControl', () => {
     expect(container.hidden).toBe(false);
   });
 
+  it('hides again when the destination is cleared', () => {
+    store.setWaypoint('start', zurich);
+    store.setWaypoint('destination', bern);
+
+    store.clearWaypoint('destination');
+
+    expect(container.hidden).toBe(true);
+  });
+
   it('zooms to both places', () => {
     store.setWaypoint('start', zurich);
     store.setWaypoint('destination', bern);

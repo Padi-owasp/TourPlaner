@@ -281,6 +281,14 @@ button:focus-visible {
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 40%));
 }
 
+.waypoint-pin--start {
+  color: var(--lake-blue);
+}
+
+.waypoint-pin--destination {
+  color: var(--sunset-orange);
+}
+
 .tour-view-control[hidden] {
   display: none;
 }

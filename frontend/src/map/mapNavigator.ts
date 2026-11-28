@@ -19,7 +19,7 @@ export type NavigableMap = Pick<MapLibreMap, 'getCenter' | 'getZoom' | 'easeTo' 
 export interface MapNavigator {
   /** Centres the map on the place at city zoom. */
   centerOn(place: Place): void;
-  /** Fits the map to all given places with a margin. */
+  /** Fits the map to all given places with a margin; does nothing without places. */
   zoomToTour(places: Place[]): void;
   /** Returns to the view remembered before the last move, if any. */
   back(): void;
@@ -52,6 +52,9 @@ export function createMapNavigator(map: NavigableMap): MapNavigator {
       map.easeTo({ center: [place.longitude, place.latitude], zoom: PLACE_ZOOM });
     },
     zoomToTour: (places) => {
+      if (places.length === 0) {
+        return;
+      }
       rememberCurrentView();
       map.fitBounds(boundsOf(places), { padding: TOUR_PADDING, maxZoom: PLACE_ZOOM });
     },

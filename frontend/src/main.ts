@@ -23,10 +23,9 @@ const map = createMap(shell.map);
 const mapNavigator = createMapNavigator(map);
 map.addControl(new TourViewControl(store, mapNavigator), 'top-right');
 
-const PIN_COLORS: Record<WaypointRole, string> = { start: '#2b6ca3', destination: '#e07a2f' };
 syncWaypointPins(store, mapNavigator, (role: WaypointRole, place: Place) => {
   const element = document.createElement('div');
   element.className = `waypoint-pin waypoint-pin--${role}`;
-  element.innerHTML = pinSvg(PIN_COLORS[role]);
+  element.innerHTML = pinSvg();
   return new Marker({ element, anchor: 'bottom' }).setLngLat([place.longitude, place.latitude]).addTo(map);
 });

@@ -6,9 +6,9 @@ export const LOGO_SVG =
   '<circle cx="55" cy="48" r="36" fill="#eaf3ea"/>' +
   '<polygon points="22,62 42,34 52,48 62,30 88,62" fill="#2f6b3f"/></svg>';
 
-/** A solid map pin in the logo's shape, filled with the given colour and no picture inside. */
-export function pinSvg(color: string): string {
-  return `<svg width="28" height="33" viewBox="0 0 110 130" aria-hidden="true"><path d="${PIN_PATH}" fill="${color}"/></svg>`;
+/** A solid map pin in the logo's shape with no picture inside, filled with the current text colour. */
+export function pinSvg(): string {
+  return `<svg width="28" height="33" viewBox="0 0 110 130" aria-hidden="true"><path d="${PIN_PATH}" fill="currentColor"/></svg>`;
 }
 
 /** Map button icon: both pins with corner marks. */
