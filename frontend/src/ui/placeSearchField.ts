@@ -81,7 +81,7 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
       }
       if (places.length === 0) {
         message.textContent = notFound(query);
-      } else {
+      } else if (field.contains(document.activeElement)) {
         listbox.show(places);
       }
     } catch {
@@ -97,8 +97,6 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
 
   input.addEventListener('keydown', (event) => {
     const keyActions: Record<string, () => void> = {
-      ArrowDown: () => listbox.move(1),
-      ArrowUp: () => listbox.move(-1),
       Escape: () => listbox.close(),
       Enter: () => {
         const active = listbox.activePlace();
@@ -109,13 +107,21 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
         }
       },
     };
+    const arrowStep = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (arrowStep && listbox.isOpen()) {
+      event.preventDefault();
+      listbox.move(arrowStep);
+      return;
+    }
     const action = keyActions[event.key];
     if (action) {
       event.preventDefault();
       action();
     }
   });
-  input.addEventListener('blur', (event) => {
+  // Results shown no longer match edited text.
+  input.addEventListener('input', () => listbox.close());
+  field.addEventListener('focusout', (event) => {
     if (field.contains(event.relatedTarget as Node | null)) {
       return;
     }

@@ -31,6 +31,7 @@ describe('createPlaceSearchField', () => {
   const press = (key: string) => input().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
   const typeAndEnter = (text: string) => {
+    input().focus();
     input().value = text;
     press('Enter');
   };
@@ -71,6 +72,7 @@ describe('createPlaceSearchField', () => {
   });
 
   it('searches the input text with the Search button', () => {
+    input().focus();
     input().value = 'Bern';
     searchButton().click();
     expect(search).toHaveBeenCalledWith('Bern');
@@ -101,7 +103,7 @@ describe('createPlaceSearchField', () => {
 
     const mousedown = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     option.dispatchEvent(mousedown);
-    input().dispatchEvent(new FocusEvent('blur'));
+    input().blur();
     option.click();
 
     expect(mousedown.defaultPrevented).toBe(true);
@@ -167,6 +169,17 @@ describe('createPlaceSearchField', () => {
     expect(message().textContent).toBe('');
   });
 
+  it('ignores the failure of an outdated search', async () => {
+    typeAndEnter('Bas');
+    typeAndEnter('Bern');
+    pending[1].resolve([bern]);
+    await settle();
+    pending[0].reject(new Error('late'));
+    await settle();
+    expect(message().textContent).toBe('');
+    expect(options().map((option) => option.textContent)).toEqual(['BernCity · Switzerland']);
+  });
+
   it('ignores results of an outdated search', async () => {
     typeAndEnter('Bas');
     typeAndEnter('Bern');
@@ -182,10 +195,47 @@ describe('createPlaceSearchField', () => {
     store.setWaypoint('start', basel);
     const listener = vi.fn();
     store.subscribe(listener);
+    input().focus();
     input().value = 'Bas';
-    input().dispatchEvent(new FocusEvent('blur'));
+    input().blur();
     expect(input().value).toBe('Basel');
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('restores the chosen name when focus leaves via the buttons', async () => {
+    store.setWaypoint('start', basel);
+    await searchWith('Bas', [basel]);
+    searchButton().focus();
+    expect(input().value).toBe('Bas');
+    expect(listbox().hidden).toBe(false);
+    searchButton().blur();
+    expect(input().value).toBe('Basel');
+    expect(listbox().hidden).toBe(true);
+  });
+
+  it('does not open the dropdown when results arrive after focus left', async () => {
+    typeAndEnter('Bern');
+    input().blur();
+    pending[0].resolve([bern]);
+    await settle();
+    expect(listbox().hidden).toBe(true);
+    expect(field.getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('searches the new text after editing instead of choosing a stale option', async () => {
+    await searchWith('Bern', [bern]);
+    press('ArrowDown');
+    input().value = 'Basel';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    press('Enter');
+    expect(search).toHaveBeenLastCalledWith('Basel');
+    expect(store.plan()).toEqual({});
+  });
+
+  it('lets the arrow keys act normally while the dropdown is closed', () => {
+    const arrow = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    input().dispatchEvent(arrow);
+    expect(arrow.defaultPrevented).toBe(false);
   });
 
   it('shows the Remove button only while a place is set and removes it', () => {
