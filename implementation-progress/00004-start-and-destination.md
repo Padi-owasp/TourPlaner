@@ -307,4 +307,4 @@
 - [x] **Step 5: Glossary** — add "Pin: the marker showing a waypoint on the map (blue = start, orange = destination)". Check that the other terms still fit.
 - [x] **Step 6: Story status** — S1.1 `Status: done`.
 - [x] **Step 7: Final check** — `./gradlew build` → BUILD SUCCESSFUL; set this plan's **Status:** finished.
-- [ ] **Step 8: Commit** "Document start and destination".
+- [x] **Step 8: Commit** "Document start and destination".
