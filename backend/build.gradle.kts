@@ -14,6 +14,7 @@ val quarkusPlatformVersion = project.property("quarkusPlatformVersion") as Strin
 dependencies {
     implementation(enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}"))
     implementation("io.quarkus:quarkus-rest")
+    implementation("io.quarkus:quarkus-rest-jackson")
     implementation("io.quarkus:quarkus-arc")
     implementation("io.quarkus:quarkus-smallrye-health")
     implementation("io.quarkiverse.quinoa:quarkus-quinoa:4.0.0")

@@ -119,16 +119,16 @@
   - `record NominatimResult(String name, @JsonProperty("display_name") String displayName, String addresstype, String lat, String lon, Map<String,String> address)` with `@JsonIgnoreProperties(ignoreUnknown = true)`
   - `final class NominatimPlaceMapper { static Place toPlace(NominatimResult r); }`
 
-- [ ] **Step 1: Failing tests** (text block shaped like a real `jsonv2` + `addressdetails=1` answer for Bern):
+- [x] **Step 1: Failing tests** (text block shaped like a real `jsonv2` + `addressdetails=1` answer for Bern):
   - `mapsCityToPlace`: → `Place("Bern", "City", "Switzerland", 46.9484742, 7.4521749)` (state "Bern" equals the name).
   - `typeIsCapitalizedAddressType`: `addresstype` `"village"` → `"Village"`; missing → `"Place"`.
   - `areaSkipsMissingParts`: address only `{country: Switzerland}` → `"Switzerland"`; no address → `""`.
   - `areaJoinsStateAndCountry`: state `"Lower Saxony"`, country `"Germany"` → `"Lower Saxony, Germany"`.
   - `nameFallsBackToFirstPartOfDisplayName`: `name` blank, `display_name` `"Col du Pillon, Ormont-Dessus, Vaud, Switzerland"` → name `"Col du Pillon"`.
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement** — area = `state` (if present and ≠ name) + `country`, joined by `", "`.
-- [ ] **Step 4: Run** → PASS.
-- [ ] **Step 5: Commit** "Map Nominatim answers to places".
+- [x] **Step 2: Run** → FAIL.
+- [x] **Step 3: Implement** — area = `state` (if present and ≠ name) + `country`, joined by `", "`.
+- [x] **Step 4: Run** → PASS.
+- [x] **Step 5: Commit** "Map Nominatim answers to places".
 
 ### Task 5: Info endpoint
 
