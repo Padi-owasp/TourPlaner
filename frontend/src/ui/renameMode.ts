@@ -7,7 +7,7 @@ export type RenameMode = {
   isActive(): boolean;
   /** Puts the waypoint's name into the input, selected for editing; does nothing while already renaming. */
   start(): void;
-  /** Gives the waypoint the edited name; a blank name cancels instead. */
+  /** Gives the waypoint the edited name; a blank or unchanged name cancels instead. */
   save(): void;
   /** Leaves name editing without changing the waypoint. */
   cancel(): void;
@@ -49,7 +49,7 @@ export function createRenameMode(
       const waypoint = current();
       const name = input.value.trim();
       active = false;
-      if (waypoint && name) {
+      if (waypoint && name && name !== waypoint.name) {
         store.update(waypoint.id, { name, nameSource: 'rider' });
       }
       finish();

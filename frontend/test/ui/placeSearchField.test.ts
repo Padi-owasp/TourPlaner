@@ -434,6 +434,25 @@ describe('createPlaceSearchField', () => {
       expect(search).not.toHaveBeenCalled();
     });
 
+    it('keeps a pending waypoint pending when Enter confirms the unchanged name', () => {
+      store.setEnd('start', pendingWaypoint({ latitude: 46.95, longitude: 7.45 }));
+      const before = store.plan();
+      renameButton().click();
+      press('Enter');
+      expect(store.plan()).toBe(before);
+      expect(store.plan().start).toMatchObject({ nameSource: 'pending' });
+      expect(field.classList).not.toContain('place-search--renaming');
+    });
+
+    it('keeps a lookup name a lookup name when Enter confirms it unchanged', () => {
+      store.setEnd('start', { ...pendingWaypoint({ latitude: 46.95, longitude: 7.45 }), name: 'near Spiez', nameSource: 'lookup' });
+      const before = store.plan();
+      renameButton().click();
+      press('Enter');
+      expect(store.plan()).toBe(before);
+      expect(store.plan().start).toMatchObject({ name: 'near Spiez', nameSource: 'lookup' });
+    });
+
     it('closes the dropdown when renaming starts', async () => {
       store.setEnd('start', waypointFromPlace(basel));
       await searchWith('Bern', [bern]);

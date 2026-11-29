@@ -7,6 +7,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.AriaRole;
 import io.quarkus.test.common.WithTestResource;
@@ -145,12 +146,16 @@ class HandbookScreenshots {
     void waypointsWithStops() throws IOException {
         openAndWaitForMap();
         showWholeTour();
+        page.route("**/api/places/reverse**", route -> route.fulfill(new Route.FulfillOptions()
+                .setContentType("application/json")
+                .setBody("{\"name\":\"Willisau\",\"type\":\"Town\",\"area\":\"Switzerland\","
+                        + "\"latitude\":47.12,\"longitude\":7.99}")));
         clickBetweenPins();
         page.locator("#map").getByRole(AriaRole.MENU)
                 .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Add as stop")).click();
         field("Stop 1").waitFor();
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop")).first().click();
-        Locator second = field("Stop 1");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop")).last().click();
+        Locator second = field("Stop 2");
         second.fill("Thun");
         second.press("Enter");
         awaitSuggestion("Thun");

@@ -29,7 +29,7 @@ You can also pick a spot that has no name.
 
 *A click between the start and the destination offers the three choices.*
 
-The menu closes when you press **Escape**, click the map again or move the map. The map itself stays where it is. A point set this way is named after a place close by, for example *near Spiez*. If no place is found, it shows its coordinates.
+The menu closes when you press **Escape**, click the map again or move the map. The map itself stays where it is. A point set this way is named after a place close by, for example *near Willisau*. If no place is found, it shows its coordinates.
 
 ## Dragging pins
 
@@ -40,15 +40,15 @@ Drag any pin to move that point. It is renamed after a place close by, unless yo
 A stop is a place you want to pass between start and destination. Stops are green pins numbered in the order of the tour.
 
 - A stop added by a map click goes between the two points where it adds the least detour.
-- Click **+ Add stop** between two fields to add a stop right there. An empty field opens; search for a place as usual.
+- Click **+ Add stop** between two fields to add a stop right there. An empty field opens; search for a place as usual. If you leave an empty stop field without choosing a place, it disappears again.
 
 ![Tour with two stops](images/waypoints-with-stops.png)
 
-*Two stops between Zürich and Bern: one found by search, one set with a map click.*
+*Two stops between Zürich and Bern: Willisau set with a map click, Thun found by search.*
 
 ## Naming a point yourself
 
-Click the pencil (**Rename**) in a field and type your own name, for example *Hotel Bären*. Your name is kept when you move the pin.
+Click the pencil (**Rename**) in a field and type your own name, for example *Hotel Bären*. Press **Enter** to keep the name or **Escape** to cancel; clicking elsewhere also cancels. Your name is kept when you move the pin.
 
 ## When something goes wrong
 

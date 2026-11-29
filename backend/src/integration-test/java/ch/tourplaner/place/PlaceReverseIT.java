@@ -110,6 +110,7 @@ class PlaceReverseIT {
                 .toList();
         assertEquals(2, requests.size());
         long gap = requests.get(1).getLoggedDate().getTime() - requests.get(0).getLoggedDate().getTime();
-        assertTrue(gap >= 1000, "requests were only " + gap + " ms apart");
+        // The logged dates are truncated to milliseconds, so one second can show up as 999 ms.
+        assertTrue(gap >= 990, "requests were only " + gap + " ms apart");
     }
 }

@@ -211,4 +211,4 @@ Setup for map clicks: set Start `Zürich` and Destination `Bern` by search, clic
 - [x] **Step 5: Glossary** — check "Waypoint"/"Pin" cover stops and numbered stop pins; adjust briefly.
 - [x] **Step 6: Epic** — S1.2 `Status: done`; S1.3 acceptance criteria: the waypoint list and one-click removal now exist (S1.2); S1.3 keeps reorder by drag and round trip.
 - [x] **Step 7: Final check** `./gradlew build` → BUILD SUCCESSFUL; set **Status:** finished.
-- [ ] **Step 8: Commit** "Document points on the map".
+- [x] **Step 8: Commit** "Document points on the map".
