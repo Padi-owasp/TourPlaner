@@ -239,8 +239,8 @@ button:focus-visible {
 
 .place-search__handle {
   position: absolute;
-  /* Level with the input row, below the legend. */
-  top: 23px;
+  /* A fieldset places absolute children below its legend, so this is level with the input row. */
+  top: 0;
   left: -1rem;
   display: flex;
   align-items: center;

@@ -46,6 +46,24 @@ A stop is a place you want to pass between start and destination. Stops are gree
 
 *Two stops between Zürich and Bern: Willisau set with a map click, Thun found by search.*
 
+## Changing the order
+
+The order of the fields is the order of the tour. Drag a point by its handle **⠿** on the left of its field and drop it where it should go; a blue line shows where it will land.
+
+- The point at the top is the start, the one at the bottom the destination, all others are stops, numbered anew. The pins change colour and number accordingly.
+- A point keeps its name when it moves, also a name you gave it yourself.
+- An empty start or destination field stays where it is. A point dropped next to it becomes the first or last stop.
+
+Dragging the start to the bottom, for example, turns the tour around.
+
+## Round trips
+
+For a tour that ends where it starts, choose the same place as start and destination and add the stops you want to pass in between.
+
+![Round trip from Bern via Thun and Biel/Bienne back to Bern](images/waypoints-round-trip.png)
+
+*Bern is start and destination; Thun and Biel/Bienne are the stops. The orange destination pin covers the blue start pin.*
+
 ## Naming a point yourself
 
 Click the pencil (**Rename**) in a field and type your own name, for example *Hotel Bären*. Press **Enter** to keep the name or **Escape** to cancel; clicking elsewhere also cancels. Your name is kept when you move the pin.
@@ -61,6 +79,7 @@ A short message appears under the field:
 
 - To change a place, type a new name in the field and choose from the list. If you leave the field without choosing, it shows the place you had chosen before.
 - To remove a place, click the **✕** in its field. Its pin disappears from the map. A stop's field disappears with it.
+- If you remove the start, the first stop becomes the start. If you remove the destination, the last stop becomes the destination.
 
 ## Seeing the whole tour
 

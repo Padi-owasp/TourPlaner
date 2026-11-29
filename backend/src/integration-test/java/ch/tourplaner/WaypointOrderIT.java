@@ -19,6 +19,8 @@ import java.net.URISyntaxException;
 import java.net.URL;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies changing the order of the waypoints in a real browser against the packaged application:
@@ -94,6 +96,17 @@ class WaypointOrderIT {
         assertThat(field("Start")).hasValue("Thun");
         assertThat(field("Stop 1")).hasValue("Bern");
         assertThat(field("Destination")).hasValue("Zürich");
+    }
+
+    /** The handle sits left of its field's input, level with it. */
+    @Test
+    void handleIsLevelWithItsInput() {
+        map.choosePlace("Start", "Zürich");
+
+        var handle = handle("Start").boundingBox();
+        var row = group("Start").locator(".place-search__row").boundingBox();
+        assertEquals(row.y + row.height / 2, handle.y + handle.height / 2, 1.0);
+        assertTrue(handle.x + handle.width <= row.x, "handle left of the input");
     }
 
     /** An empty destination keeps its place and has no handle; a waypoint dropped below it becomes the last stop. */

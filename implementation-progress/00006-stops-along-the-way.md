@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** The rider reorders all set waypoints by dragging a handle in the sidebar (roles follow the order), and removing the start or destination promotes the first or last stop. Round trips are documented, not built.
 
@@ -111,11 +111,11 @@ Waypoints by search: Start `Zürich`, Destination `Bern`, stops via `+ Add stop`
 **Files:**
 - Modify: `backend/src/integration-test/java/ch/tourplaner/handbook/HandbookScreenshots.java`, `docs/handbook/02-waypoints.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/epics/E1-waypoints.md`, this plan
 
-- [ ] **Step 1: Screenshot scenario** (replaces the spec's "list after reordering" picture: the round trip shows the rider more; the reordered list looks like any list) `waypointsRoundTrip`: Start `Bern`, Destination `Bern`, stops `Thun` and `Fribourg` via `+ Add stop`, zoom to whole tour → `waypoints-round-trip`.
-- [ ] **Step 2: Run** `./gradlew handbookScreenshots` → BUILD SUCCESSFUL; inspect the pictures (existing ones now show handles).
-- [ ] **Step 3: Handbook** chapter 2 — "Changing the order" (drag the ⠿ handle; top = start, bottom = destination; empty start/destination fields stay); removal promotes the first/last stop; "Round trips": choose the same place as start and destination and set stops in between (with the new picture). Rider language only.
-- [ ] **Step 4: Architecture** — frontend data flow: reorder and removal rules live in the plan; the sidebar only reports a move.
-- [ ] **Step 5: Glossary** — "Waypoint": replace "In a round trip the destination is the start." by "A round trip uses the same place as start and destination." Add "Round trip" only if the sentence is not enough (keep it short).
-- [ ] **Step 6: Epic** — S1.3 `Status: done`; criteria: waypoint list (S1.2), reorder by drag (start and destination included), removing an end promotes the neighbouring stop, round trip by choosing the same place as start and destination (no own function).
-- [ ] **Step 7: Final check** `cd backend && ./gradlew build` → BUILD SUCCESSFUL; set **Status:** finished.
-- [ ] **Step 8: Commit** "Document reordering waypoints and round trips".
+- [x] **Step 1: Screenshot scenario** (replaces the spec's "list after reordering" picture: the round trip shows the rider more; the reordered list looks like any list) `waypointsRoundTrip`: Start `Bern`, Destination `Bern`, stops `Thun` and `Biel` (known to the fake Nominatim) via `+ Add stop`, zoom to whole tour → `waypoints-round-trip`.
+- [x] **Step 2: Run** `./gradlew handbookScreenshots` → BUILD SUCCESSFUL; inspect the pictures (existing ones now show handles). The pictures showed the handle below its input: a fieldset places absolute children below its legend; fixed (`top: 0`), guarded by `WaypointOrderIT.handleIsLevelWithItsInput`.
+- [x] **Step 3: Handbook** chapter 2 — "Changing the order" (drag the ⠿ handle; top = start, bottom = destination; empty start/destination fields stay); removal promotes the first/last stop; "Round trips": choose the same place as start and destination and set stops in between (with the new picture). Rider language only.
+- [x] **Step 4: Architecture** — frontend data flow: reorder and removal rules live in the plan; the sidebar only reports a move.
+- [x] **Step 5: Glossary** — "Waypoint": replace "In a round trip the destination is the start." by "A round trip uses the same place as start and destination." Add "Round trip" only if the sentence is not enough (keep it short).
+- [x] **Step 6: Epic** — S1.3 `Status: done`; criteria: waypoint list (S1.2), reorder by drag (start and destination included), removing an end promotes the neighbouring stop, round trip by choosing the same place as start and destination (no own function).
+- [x] **Step 7: Final check** `cd backend && ./gradlew build` → BUILD SUCCESSFUL; set **Status:** finished.
+- [x] **Step 8: Commit** "Document reordering waypoints and round trips".
