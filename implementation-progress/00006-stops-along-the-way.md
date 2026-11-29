@@ -73,15 +73,15 @@
 
 Waypoints by search: Start `Zürich`, Destination `Bern`, stops via `+ Add stop` → `Thun` (Stop 1). Handles are found as `group(label).locator(".place-search__handle")`; drops use `Locator.dragTo(target, new Locator.DragToOptions().setTargetPosition(x, 2))` onto the top edge of the target field (group) — or `setTargetPosition(x, height - 2)` for its bottom edge.
 
-- [ ] **Step 1: Write tests**:
+- [x] **Step 1: Write tests**:
   - `dragStopToTop`: drag Thun's handle to the top edge of the `Start` group → `Start` shows `Thun`, `Stop 1` shows `Zürich`, `Destination` shows `Bern`; `.waypoint-pin--stop` has text `1`; `.waypoint-pin--start`, `--stop`, `--destination` each count 1.
   - `dragStartToBottom`: drag Zürich's handle to the bottom edge of `Destination` → `Start` `Thun`, `Stop 1` `Bern`, `Destination` `Zürich`.
   - `emptyDestinationStaysEmpty`: only Start `Zürich` and Stop 1 `Thun` set; `Destination` group has no visible handle; drag Zürich to the bottom edge of `Destination` → `Start` `Thun`, `Stop 1` `Zürich`, `Destination` empty.
   - `removingStartPromotesFirstStop`: click `Remove` in the `Start` group → `Start` shows `Thun`, no field `Stop 1`, `.waypoint-pin--stop` count 0.
   - `dragWhileEmptyStopFieldIsOpen`: click the last `+ Add stop` (opens empty `Stop 2`), then drag Thun to the top edge of `Start` → `Start` `Thun`, `Stop 1` `Zürich`, no field `Stop 2`.
   - `dragWhileEmptyStopFieldIsOpenAbove`: click the first `+ Add stop` (opens an empty `Stop 1` above Thun, which moves down), then drag Thun to the top edge of `Start` → `Start` `Thun`, `Stop 1` `Zürich`, no field `Stop 2`.
-- [ ] **Step 2: Run** `cd backend && ./gradlew quarkusIntTest --tests '*WaypointOrderIT'` → drag tests FAIL on the missing handle; `removingStartPromotesFirstStop` passes already (Task 1). Record the failures. The build stays red until Task 3.
-- [ ] **Step 3: Commit** "Add browser test for reordering waypoints".
+- [x] **Step 2: Run** `cd backend && ./gradlew quarkusIntTest --tests '*WaypointOrderIT'` → drag tests FAIL on the missing handle; `removingStartPromotesFirstStop` passes already (Task 1). Record the failures. The build stays red until Task 3.
+- [x] **Step 3: Commit** "Add browser test for reordering waypoints".
 
 ### Task 3: Drag handle and reordering in the sidebar
 
