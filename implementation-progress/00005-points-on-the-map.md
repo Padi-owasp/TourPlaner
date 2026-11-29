@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** finished
 
 **Goal:** The rider sets start, stops and destination by clicking the map (with a looked-up "near …" name), drags pins to move them, adds stops by name via "+ Add stop", and renames waypoints. Stops show as numbered green pins and in the sidebar.
 
@@ -204,11 +204,11 @@ Setup for map clicks: set Start `Zürich` and Destination `Bern` by search, clic
 **Files:**
 - Modify: `backend/src/integration-test/java/ch/tourplaner/handbook/HandbookScreenshots.java`, `docs/handbook/02-waypoints.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/epics/E1-waypoints.md`, this plan
 
-- [ ] **Step 1: Screenshot scenarios** — `waypointsMapMenu` (Zürich and Bern set, zoomed to the tour, menu open between), `waypointsWithStops` (one stop by click, one by "+ Add stop"; sidebar and pins visible).
-- [ ] **Step 2: Run** `./gradlew handbookScreenshots` → BUILD SUCCESSFUL; inspect the pictures.
-- [ ] **Step 3: Handbook** — chapter 2 gains setting points on the map, dragging pins, stops and "+ Add stop", renaming. Rider language only.
-- [ ] **Step 4: Architecture** — reverse lookup in the place search flow; plan with stops and the map-editing module in the frontend data flow.
-- [ ] **Step 5: Glossary** — check "Waypoint"/"Pin" cover stops and numbered stop pins; adjust briefly.
-- [ ] **Step 6: Epic** — S1.2 `Status: done`; S1.3 acceptance criteria: the waypoint list and one-click removal now exist (S1.2); S1.3 keeps reorder by drag and round trip.
-- [ ] **Step 7: Final check** `./gradlew build` → BUILD SUCCESSFUL; set **Status:** finished.
+- [x] **Step 1: Screenshot scenarios** — `waypointsMapMenu` (Zürich and Bern set, zoomed to the tour, menu open between), `waypointsWithStops` (one stop by click, one by "+ Add stop"; sidebar and pins visible).
+- [x] **Step 2: Run** `./gradlew handbookScreenshots` → BUILD SUCCESSFUL; inspect the pictures.
+- [x] **Step 3: Handbook** — chapter 2 gains setting points on the map, dragging pins, stops and "+ Add stop", renaming. Rider language only.
+- [x] **Step 4: Architecture** — reverse lookup in the place search flow; plan with stops and the map-editing module in the frontend data flow.
+- [x] **Step 5: Glossary** — check "Waypoint"/"Pin" cover stops and numbered stop pins; adjust briefly.
+- [x] **Step 6: Epic** — S1.2 `Status: done`; S1.3 acceptance criteria: the waypoint list and one-click removal now exist (S1.2); S1.3 keeps reorder by drag and round trip.
+- [x] **Step 7: Final check** `./gradlew build` → BUILD SUCCESSFUL; set **Status:** finished.
 - [ ] **Step 8: Commit** "Document points on the map".

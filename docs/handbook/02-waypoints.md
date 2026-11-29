@@ -1,10 +1,10 @@
 # 2. Waypoints
 
-Waypoints are the places your tour passes. For now you set two of them: the **start** and the **destination**.
+Waypoints are the places your tour passes. You set the **start**, the **destination** and any number of **stops** in between.
 
 ## Choosing a start and a destination
 
-The panel on the left has a field for the **Start** (blue dot) and one for the **Destination** (orange dot).
+The panel on the left has a field for the **Start** (blue pin) and one for the **Destination** (orange pin).
 
 1. Click into a field and type the name of a place, for example *Bern*.
 2. Press **Enter** or click the magnifier. A list of matching places appears below the field, each with its kind and country.
@@ -14,9 +14,41 @@ The panel on the left has a field for the **Start** (blue dot) and one for the *
 
 *Zürich is the start and has a blue pin on the map. "Bern" was typed into the destination field and the matching place is offered in the list.*
 
-When you choose a place, a pin appears on the map and the map centres on it. The start pin is blue, the destination pin is orange.
+When you choose a place, a pin appears on the map and the map centres on it. The start pin is blue, the destination pin is orange and stops are green with their number.
 
 You can type any place across Europe. Adding the country helps when several places share a name.
+
+## Setting points on the map
+
+You can also pick a spot that has no name.
+
+1. Click the map. A small menu opens at that spot.
+2. Choose **Set as start**, **Add as stop** or **Set as destination**.
+
+![Map menu after a click between Zürich and Bern](images/waypoints-map-menu.png)
+
+*A click between the start and the destination offers the three choices.*
+
+The menu closes when you press **Escape**, click the map again or move the map. The map itself stays where it is. A point set this way is named after a place close by, for example *near Spiez*. If no place is found, it shows its coordinates.
+
+## Dragging pins
+
+Drag any pin to move that point. It is renamed after a place close by, unless you gave it your own name (see below).
+
+## Stops
+
+A stop is a place you want to pass between start and destination. Stops are green pins numbered in the order of the tour.
+
+- A stop added by a map click goes between the two points where it adds the least detour.
+- Click **+ Add stop** between two fields to add a stop right there. An empty field opens; search for a place as usual.
+
+![Tour with two stops](images/waypoints-with-stops.png)
+
+*Two stops between Zürich and Bern: one found by search, one set with a map click.*
+
+## Naming a point yourself
+
+Click the pencil (**Rename**) in a field and type your own name, for example *Hotel Bären*. Your name is kept when you move the pin.
 
 ## When something goes wrong
 
@@ -28,13 +60,13 @@ A short message appears under the field:
 ## Changing or removing a place
 
 - To change a place, type a new name in the field and choose from the list. If you leave the field without choosing, it shows the place you had chosen before.
-- To remove a place, click the **✕** in its field. Its pin disappears from the map.
+- To remove a place, click the **✕** in its field. Its pin disappears from the map. A stop's field disappears with it.
 
 ## Seeing the whole tour
 
-When both the start and the destination are set, two buttons appear below the zoom buttons in the top right corner of the map:
+When at least two points are set, two buttons appear below the zoom buttons in the top right corner of the map:
 
-- **Zoom to whole tour** fits the map so that both pins are visible.
+- **Zoom to whole tour** fits the map so that all pins are visible.
 - **Back to previous view** returns the map to where it was before. It is greyed out until there is a view to go back to.
 
 ![Start and destination set, map showing the whole tour](images/waypoints-start-and-destination.png)

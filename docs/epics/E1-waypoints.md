@@ -14,7 +14,7 @@ As a rider I want to type a place name for start and destination so that I don't
 
 ## S1.2 Points on the map
 
-Status: open
+Status: done
 
 As a rider I want to set and move points directly on the map so that I can pick spots that have no name.
 
@@ -29,5 +29,5 @@ Status: open
 As a rider I want to add, reorder and remove stops so that the tour passes the places I want to see.
 
 - Waypoint list: start, stops, destination
-- Reorder by drag, remove with one click
+- Reorder by drag
 - 'Round trip' sets the destination to the start
