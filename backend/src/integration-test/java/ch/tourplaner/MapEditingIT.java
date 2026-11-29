@@ -108,6 +108,23 @@ class MapEditingIT {
         assertThat(page.locator(".waypoint-pin--stop")).hasCount(0);
     }
 
+    /** A map click while the menu is open only closes the menu; it does not open it again at the new point. */
+    @Test
+    void clickWhileMenuOpenOnlyClosesIt() {
+        Locator start = page.locator(".waypoint-pin--start");
+        Locator destination = page.locator(".waypoint-pin--destination");
+        showWholeTour(start, destination);
+        double[] a = MapPage.tip(start);
+        double[] b = MapPage.tip(destination);
+
+        clickBetween(start, destination);
+        assertThat(mapMenu()).isVisible();
+        page.mouse().click(a[0] + (b[0] - a[0]) / 4, a[1] + (b[1] - a[1]) / 4);
+
+        assertThat(mapMenu()).hasCount(0);
+        assertThat(page.locator(".waypoint-pin--stop")).hasCount(0);
+    }
+
     /** Dragging a pin moves it and replaces its name by the looked-up one. */
     @Test
     void draggingAPinRenamesIt() {

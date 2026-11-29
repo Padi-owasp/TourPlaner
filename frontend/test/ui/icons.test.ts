@@ -12,7 +12,7 @@ describe('pinSvg', () => {
   });
 
   it('writes the label in white in the middle of the pin head', () => {
-    const svg = pinSvg('2');
+    const svg = pinSvg(2);
 
     expect(svg).toMatch(/<text[^>]*fill="white"[^>]*text-anchor="middle"[^>]*>2<\/text>/);
   });

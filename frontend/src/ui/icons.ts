@@ -8,9 +8,9 @@ export const LOGO_SVG =
 
 /**
  * A solid map pin in the logo's shape, filled with the current text colour, with no picture inside.
- * An optional short label, such as a stop number, is written in white in the middle of the pin head.
+ * An optional number, such as a stop number, is written in white in the middle of the pin head.
  */
-export function pinSvg(label?: string): string {
+export function pinSvg(label?: number): string {
   const text =
     label === undefined
       ? ''

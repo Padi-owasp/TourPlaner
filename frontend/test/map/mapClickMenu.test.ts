@@ -22,6 +22,7 @@ describe('createMapClickMenu', () => {
 
   afterEach(() => {
     container.remove();
+    vi.restoreAllMocks();
   });
 
   it('is closed until opened', () => {
@@ -113,6 +114,82 @@ describe('createMapClickMenu', () => {
 
     expect(menu.element.style.left).toBe('150px');
     expect(menu.element.style.top).toBe('100px');
-    vi.restoreAllMocks();
+  });
+
+  describe('map clicks', () => {
+    let map: HTMLElement;
+    const pressAndClickMap = (point: { x: number; y: number }): void => {
+      map.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      menu.handleMapClick(point, spiez);
+    };
+
+    beforeEach(() => {
+      map = document.createElement('canvas');
+      container.append(map);
+    });
+
+    it('a map click opens the menu at the clicked point', () => {
+      pressAndClickMap({ x: 120, y: 80 });
+
+      expect(menu.isOpen()).toBe(true);
+      expect(container.querySelector<HTMLElement>('.map-click-menu__cross')!.style.left).toBe('120px');
+    });
+
+    it('a map click while the menu is open only closes it', () => {
+      pressAndClickMap({ x: 120, y: 80 });
+
+      pressAndClickMap({ x: 30, y: 40 });
+
+      expect(menu.isOpen()).toBe(false);
+      expect(container.querySelector('.map-click-menu__cross')).toBeNull();
+    });
+
+    it('the map click after the closing one opens the menu again', () => {
+      pressAndClickMap({ x: 120, y: 80 });
+      pressAndClickMap({ x: 30, y: 40 });
+
+      pressAndClickMap({ x: 30, y: 40 });
+
+      expect(menu.isOpen()).toBe(true);
+    });
+
+    it('a press that closed the menu without a map click, e.g. a drag, does not swallow the next click', () => {
+      pressAndClickMap({ x: 120, y: 80 });
+      map.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+
+      pressAndClickMap({ x: 30, y: 40 });
+
+      expect(menu.isOpen()).toBe(true);
+    });
+  });
+
+  describe('focus', () => {
+    it('gives focus back to the element that had it when the menu closes', () => {
+      const field = document.createElement('input');
+      container.append(field);
+      field.focus();
+      menu.open({ x: 120, y: 80 }, spiez);
+      expect(document.activeElement).toBe(items()[0]);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(document.activeElement).toBe(field);
+    });
+
+    it.each([
+      ['ArrowDown', 0, 1],
+      ['ArrowDown', 2, 0],
+      ['ArrowUp', 0, 2],
+      ['ArrowUp', 2, 1],
+      ['Home', 2, 0],
+      ['End', 0, 2],
+    ])('%s moves from item %i to item %i', (key, from, to) => {
+      menu.open({ x: 120, y: 80 }, spiez);
+      items()[from].focus();
+
+      items()[from].dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+
+      expect(document.activeElement).toBe(items()[to]);
+    });
   });
 });

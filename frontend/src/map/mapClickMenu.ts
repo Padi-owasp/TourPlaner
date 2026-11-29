@@ -10,6 +10,11 @@ export interface MapClickMenu {
   element: HTMLElement;
   /** Opens the menu at the clicked point for the map position there; an open menu moves there. */
   open(point: ScreenPoint, position: Position): void;
+  /**
+   * Answers a click on the map: opens the menu there, unless the press of this click has just closed
+   * the menu, or the menu is open, in which case the click only closes it.
+   */
+  handleMapClick(point: ScreenPoint, position: Position): void;
   /** Closes the menu without choosing. */
   close(): void;
   /** Tells whether the menu is open. */
@@ -27,7 +32,8 @@ const OFFSET = 8;
 
 /**
  * Creates the map click menu in the container. A cross marks the clicked point. Escape, a choice or a
- * pointer press outside the menu closes it; `onChoose` gets the chosen kind and the clicked position.
+ * pointer press outside the menu closes it and gives the focus back; `onChoose` gets the chosen kind
+ * and the clicked position. The arrow keys, Home and End move between the entries.
  */
 export function createMapClickMenu(
   container: HTMLElement,
@@ -41,6 +47,9 @@ export function createMapClickMenu(
   cross.setAttribute('aria-hidden', 'true');
   cross.textContent = '+';
   let position: Position | undefined;
+  let focusBefore: HTMLElement | null = null;
+  /** Set while the latest pointer press has closed the menu, so the click it ends in only closes. */
+  let closedByPress = false;
 
   for (const { label, kind } of CHOICES) {
     const item = document.createElement('button');
@@ -55,6 +64,21 @@ export function createMapClickMenu(
     element.append(item);
   }
 
+  element.addEventListener('keydown', (event) => {
+    const entries = [...element.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    const current = entries.indexOf(document.activeElement as HTMLElement);
+    const target = {
+      ArrowDown: (current + 1) % entries.length,
+      ArrowUp: (current - 1 + entries.length) % entries.length,
+      Home: 0,
+      End: entries.length - 1,
+    }[event.key];
+    if (target !== undefined) {
+      event.preventDefault();
+      entries[target].focus();
+    }
+  });
+
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
       close();
@@ -63,6 +87,9 @@ export function createMapClickMenu(
   const onPointerDown = (event: Event): void => {
     if (!element.contains(event.target as Node)) {
       close();
+      closedByPress = true;
+      // Registered while this press is dispatched, so it runs only for the next press.
+      document.addEventListener('pointerdown', () => (closedByPress = false), { capture: true, once: true });
     }
   };
 
@@ -71,6 +98,10 @@ export function createMapClickMenu(
       return;
     }
     position = undefined;
+    if (element.contains(document.activeElement)) {
+      focusBefore?.focus({ preventScroll: true });
+    }
+    focusBefore = null;
     element.remove();
     cross.remove();
     document.removeEventListener('keydown', onKeyDown);
@@ -78,6 +109,9 @@ export function createMapClickMenu(
   };
 
   const open = (point: ScreenPoint, at: Position): void => {
+    if (position === undefined) {
+      focusBefore = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
     position = at;
     container.append(cross, element);
     cross.style.left = `${point.x}px`;
@@ -89,7 +123,17 @@ export function createMapClickMenu(
     document.addEventListener('pointerdown', onPointerDown, true);
   };
 
-  return { element, open, close, isOpen: () => position !== undefined };
+  const handleMapClick = (point: ScreenPoint, at: Position): void => {
+    if (closedByPress) {
+      closedByPress = false;
+    } else if (position !== undefined) {
+      close();
+    } else {
+      open(point, at);
+    }
+  };
+
+  return { element, open, handleMapClick, close, isOpen: () => position !== undefined };
 }
 
 /** Returns the start of a box of the size at the wanted start, moved back so it stays inside the room. */

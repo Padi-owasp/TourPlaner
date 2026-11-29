@@ -177,7 +177,7 @@ Setup for map clicks: set Start `Zürich` and Destination `Bern` by search, clic
   - `main.ts`: `map.on('click')` → if menu open: close; else open (unless the target is inside a pin); `map.on('movestart')` → close; `addPin` builds a `Marker` (`draggable: true`, `anchor: 'bottom'`, classes `waypoint-pin waypoint-pin--<kind>`, element `click` stops propagation); `dragend` → `mapEditing.move(id, lngLat)`. Menu appended to `map.getContainer()`.
 - [x] **Step 1: Failing tests** — menu: open shows three items; choosing calls `onChoose` with the position and closes; Escape closes; pointerdown outside closes; "a click that opens the menu does not close it" (dispatch the opening click bubbling to `document`); pins: stop pins numbered by order and renumbered after removal; moved waypoint → `setPosition` only; no centring for `pending`/`lookup`; icons: `pinSvg('2')` contains the number.
 - [x] **Step 2: Run** → FAIL. **Step 3: Implement**; CSS stop pin `color: var(--forest-green)`.
-- [x] **Step 4: Run** → PASS; `npm run build`; `MapEditingIT` `clickAddsStopWithLookedUpName`, `escapeClosesMenu`, `draggingAPinRenamesIt` → PASS.
+- [x] **Step 4: Run** → PASS; `npm run build`; `MapEditingIT` `clickAddsStopWithLookedUpName`, `escapeClosesMenu`, `draggingAPinRenamesIt` → PASS. Note: `clickAddsStopWithLookedUpName` still waits for Task 8 (it asserts the `Stop 1` sidebar field), so it stays red until then; the rest of the step passes.
 - [x] **Step 5: Commit** "Set and move waypoints on the map".
 
 ### Task 8: Stops in the sidebar, "+ Add stop", rename
