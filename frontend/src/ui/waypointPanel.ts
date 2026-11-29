@@ -2,6 +2,9 @@ import type { Place } from '../plan/place';
 import type { EndRole, Plan, PlanStore } from '../plan/planStore';
 import { waypointFromPlace } from '../plan/waypoint';
 import { createPlaceSearchField, type PlaceSearchField, type WaypointSlot } from './placeSearchField';
+import { enableWaypointReorder } from './waypointReorder';
+
+const HANDLE = '.place-search__handle';
 
 /** A field of the panel with the place among the stops where a stop added in front of it goes. */
 type Row = { slot: WaypointSlot; stopIndex: number };
@@ -10,6 +13,8 @@ type Row = { slot: WaypointSlot; stopIndex: number };
  * Builds the sidebar section "Waypoints": Start, the numbered stops and Destination, each a search
  * field, with a "+ Add stop" button between neighbours. The button opens an empty stop field that
  * exists only on the page until a place is chosen in it; it disappears when the focus leaves it.
+ * Set waypoints can be dragged by their handle to another place in the tour; starting a drag closes
+ * the empty stop field.
  */
 export function renderWaypointPanel(store: PlanStore, search: (query: string) => Promise<Place[]>): HTMLElement {
   const panel = document.createElement('section');
@@ -18,7 +23,11 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   title.textContent = 'Waypoints';
   const list = document.createElement('div');
   list.className = 'waypoint-panel__fields';
-  panel.append(title, list);
+  const dropLine = document.createElement('div');
+  dropLine.className = 'waypoint-panel__drop-line';
+  dropLine.hidden = true;
+  panel.append(title, list, dropLine);
+  enableWaypointReorder(list, dropLine, store.move);
 
   const fields = new Map<string, PlaceSearchField>();
   const addButtons = new Map<string, HTMLButtonElement>();
@@ -39,6 +48,15 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
       redraw();
     }
   };
+  // A press on a handle keeps the empty stop field until the drag starts or the press ends as a click:
+  // closing it earlier would shift the list under the pointer and drag another waypoint.
+  const closeOnHandle = (event: Event): void => {
+    if (emptyStop && (event.target as Element).closest?.(HANDLE)) {
+      closeEmptyStop(emptyStop.key);
+    }
+  };
+  list.addEventListener('dragstart', closeOnHandle);
+  list.addEventListener('click', closeOnHandle);
 
   const emptyStopSlot = (key: string, number: number): WaypointSlot => ({
     ...stopNumbered(number),
@@ -83,7 +101,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     if (slot.key === emptyStop?.key) {
       field.element.addEventListener('focusout', (event) => {
         const target = event.relatedTarget as HTMLElement | null;
-        if (field.element.contains(target)) {
+        if (field.element.contains(target) || target?.closest(HANDLE)) {
           return;
         }
         const buttonAfter = field.element.nextElementSibling as HTMLElement;

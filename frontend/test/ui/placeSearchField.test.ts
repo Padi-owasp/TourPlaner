@@ -86,6 +86,26 @@ describe('createPlaceSearchField', () => {
     expect(legend.querySelector('.waypoint-label-pin--start svg[aria-hidden="true"]')).not.toBeNull();
   });
 
+  it('shows the drag handle only while the field holds a waypoint', () => {
+    const handle = () => field.querySelector<HTMLElement>('.place-search__handle')!;
+    expect(handle().hidden).toBe(true);
+    expect(handle().getAttribute('draggable')).toBe('true');
+    expect(handle().title).toBe('Drag to reorder');
+    expect(handle().getAttribute('aria-label')).toBe('Drag to reorder');
+
+    const first = waypointFromPlace(bern);
+    store.setEnd('start', first);
+    expect(handle().hidden).toBe(false);
+    expect(handle().dataset.waypointId).toBe(first.id);
+
+    const second = waypointFromPlace(basel);
+    store.setEnd('start', second);
+    expect(handle().dataset.waypointId).toBe(second.id);
+
+    store.remove(second.id);
+    expect(handle().hidden).toBe(true);
+  });
+
   it('changes label and pin when relabelled', () => {
     relabel('Stop 2', { kind: 'stop', number: 2 });
     expect(field.querySelector('label')!.textContent).toBe('Stop 2');

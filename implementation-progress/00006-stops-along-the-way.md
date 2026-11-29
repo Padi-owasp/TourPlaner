@@ -96,15 +96,15 @@ Waypoints by search: Start `Zürich`, Destination `Bern`, stops via `+ Add stop`
   - `dropGap(rows: readonly { top: number; bottom: number }[], y: number): number` — the gap in front of the first row whose vertical middle lies below `y`; `rows.length` if none.
   - `enableWaypointReorder(list: HTMLElement, line: HTMLElement, onMove: (id: string, gap: number) => void): void` — rows are the `fieldset`s in `list` that contain a `.place-search__handle` without `hidden`, in DOM order; listens on `list` for `dragstart` (from a handle: remember its `data-waypoint-id`, set the data transfer), `dragover` (`preventDefault`, show `line` at the gap from `dropGap(rects, event.clientY)`), `drop` (`preventDefault`; recompute the gap from the drop's own `clientY`; hide the line and forget the id **before** calling `onMove(id, gap)`, because the redraw may detach the dragged field so its `dragend` never reaches `list`), `dragend` (hide the line, forget the id — covers cancelled drags). Events not started from a handle are ignored.
   - `line` is created by the panel as a sibling of `list` (absolutely positioned at the gap's y within the panel); colour from the palette.
-- [ ] **Step 1: Failing tests** —
+- [x] **Step 1: Failing tests** —
   - `dropGap`: rows `[0–40], [50–90], [100–140]`: y 10 → 0, y 30 → 1, y 95 → 2, y 200 → 3, no rows → 0.
   - `waypointReorder` (plain `Event`s with `clientY` defined on them; `getBoundingClientRect` stubbed per fieldset): drag from the third row's handle, `dragover` and `drop` at y 10 → `onMove('wp-c', 0)`; drop line visible during `dragover`; "drop hides the line without a later `dragend`"; `dragstart` + `dragover` + `dragend` (cancelled) → line hidden, no `onMove`; "only counts fields that hold a waypoint" (a fieldset with a hidden handle in the middle is skipped in the gap count); `dragover` without a prior handle `dragstart` does nothing.
   - `placeSearchField`: handle hidden while empty, visible with `data-waypoint-id` of the shown waypoint once set, updated when the slot's waypoint changes; `title` and `aria-label` are `Drag to reorder`.
   - `waypointPanel`: with start, two stops, destination → four visible handles in tour order; empty destination has a hidden handle; the empty stop field has a hidden handle.
-- [ ] **Step 2: Run** `cd frontend && npm test` → FAIL.
-- [ ] **Step 3: Implement**; panel creates the line, calls `enableWaypointReorder(list, line, store.move)`; CSS: handle `cursor: grab`, muted colour, its `[hidden]` rule, drop line, panel `position: relative`.
-- [ ] **Step 4: Run** `npm test` → PASS; `npm run build`; `cd backend && ./gradlew build` → BUILD SUCCESSFUL with `WaypointOrderIT` 6/6, `MapEditingIT`, `WaypointsIT` green; run `WaypointOrderIT` a second time.
-- [ ] **Step 5: Commit** "Reorder waypoints by dragging".
+- [x] **Step 2: Run** `cd frontend && npm test` → FAIL.
+- [x] **Step 3: Implement**; panel creates the line, calls `enableWaypointReorder(list, line, store.move)`; CSS: handle `cursor: grab`, muted colour, its `[hidden]` rule, drop line, panel `position: relative`.
+- [x] **Step 4: Run** `npm test` → PASS; `npm run build`; `cd backend && ./gradlew build` → BUILD SUCCESSFUL with `WaypointOrderIT` 6/6, `MapEditingIT`, `WaypointsIT` green; run `WaypointOrderIT` a second time.
+- [x] **Step 5: Commit** "Reorder waypoints by dragging".
 
 ### Task 4: Handbook and documentation
 
