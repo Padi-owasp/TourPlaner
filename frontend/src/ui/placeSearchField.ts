@@ -1,17 +1,36 @@
-import type { Place, PlanStore, WaypointRole } from '../plan/planStore';
-import { SEARCH_SVG } from './icons';
+import type { Place } from '../plan/place';
+import type { Plan, PlanStore } from '../plan/planStore';
+import type { PinKind, Waypoint } from '../plan/waypoint';
+import { createFieldLegend } from './fieldLegend';
+import { RENAME_SVG, SEARCH_SVG } from './icons';
+import { iconButton } from './iconButton';
 import { createPlaceListbox } from './placeListbox';
+import { createRenameMode } from './renameMode';
 
-/** What a place search field needs to work. */
-export type PlaceSearchFieldOptions = {
-  /** The waypoint the field edits. */
-  role: WaypointRole;
-  /** Visible label of the input. */
+/** One waypoint place of the plan that a search field edits: start, a stop or destination. */
+export type WaypointSlot = {
+  /** Identifies the slot among all fields; part of the input id. */
+  key: string;
+  /** Visible label of the input, also naming the field's group. */
   label: string;
-  /** Plan store the chosen place goes to and is redrawn from. */
-  store: PlanStore;
-  /** Finds places by name; rejects when the search is not available. */
-  search: (query: string) => Promise<Place[]>;
+  /** How the slot's pin in front of the label is drawn. */
+  pin: PinKind;
+  /** Returns the waypoint the slot holds in the plan, if any. */
+  current(plan: Plan): Waypoint | undefined;
+  /** Puts a waypoint on the chosen place into the slot. */
+  choose(place: Place): void;
+  /** Empties the slot. */
+  clear(): void;
+};
+
+/** A place search field and the means to release it once it is removed from the page. */
+export type PlaceSearchField = {
+  /** The field to put on the page. */
+  element: HTMLElement;
+  /** Shows a new label and pin, for example when stops are renumbered. */
+  relabel(label: string, pin: PinKind): void;
+  /** Stops listening to the document and the store and ignores the answer of a running search. */
+  dispose(): void;
 };
 
 const UNAVAILABLE = 'Place search is not available right now. Please try again in a moment.';
@@ -20,57 +39,79 @@ const notFound = (query: string): string =>
   `No place found for '${query}'. Check the spelling or try a nearby town.`;
 
 /**
- * Creates the search field for one waypoint. Enter or the Search button looks the text up and
- * lists the places found in a dropdown; choosing one sets it in the store. Enter on an empty input
- * or the Remove button clears the waypoint. The input text always follows the store.
+ * Creates the search field for one waypoint slot. Enter or the Search button looks the text up and
+ * lists the places found in a dropdown; choosing one puts it into the slot. Enter on an empty input
+ * or the Remove button clears the slot. The Rename button lets the rider name the waypoint instead.
+ * The input text follows the store, except that a change arriving while the rider types or renames
+ * keeps the typed text.
  */
-export function createPlaceSearchField({ role, label, store, search }: PlaceSearchFieldOptions): HTMLElement {
-  const field = document.createElement('div');
+export function createPlaceSearchField(
+  slot: WaypointSlot,
+  store: PlanStore,
+  search: (query: string) => Promise<Place[]>,
+): PlaceSearchField {
+  const field = document.createElement('fieldset');
   field.className = 'place-search';
   field.setAttribute('aria-busy', 'false');
 
   const input = document.createElement('input');
-  input.id = `place-search-${role}`;
+  input.id = `place-search-${slot.key}`;
   input.type = 'text';
   input.autocomplete = 'off';
   input.setAttribute('role', 'combobox');
 
-  const labelElement = document.createElement('label');
-  labelElement.htmlFor = input.id;
-  const dot = document.createElement('span');
-  dot.className = `waypoint-dot waypoint-dot--${role}`;
-  labelElement.append(dot, label);
+  const legend = createFieldLegend(input.id);
+  legend.relabel(slot.label, slot.pin);
 
-  const removeButton = iconButton('Remove', '<span aria-hidden="true">✕</span>');
-  removeButton.classList.add('place-search__remove');
-  const searchButton = iconButton('Search', SEARCH_SVG);
-  searchButton.classList.add('place-search__search');
+  const renameButton = iconButton('Rename', RENAME_SVG, 'place-search__rename');
+  const removeButton = iconButton('Remove', '<span aria-hidden="true">✕</span>', 'place-search__remove');
+  const searchButton = iconButton('Search', SEARCH_SVG, 'place-search__search');
 
   const row = document.createElement('div');
   row.className = 'place-search__row';
-  row.append(input, removeButton, searchButton);
+  row.append(input, renameButton, removeButton, searchButton);
 
   const message = document.createElement('p');
   message.className = 'place-search__message';
   message.setAttribute('role', 'status');
 
-  const chosenPlace = () => store.plan()[role];
+  let shown = slot.current(store.plan());
+  const showName = (): void => {
+    input.value = shown?.name ?? '';
+  };
   const choose = (place: Place): void => {
     listbox.close();
-    store.setWaypoint(role, place);
+    slot.choose(place);
+    showName();
+  };
+  const showButtons = (): void => {
+    removeButton.hidden = !shown;
+    renameButton.hidden = !shown || rename.isActive();
+  };
+  const rename = createRenameMode(field, input, store, () => shown, () => {
+    showName();
+    showButtons();
+  });
+  const clear = (): void => {
+    rename.cancel();
+    slot.clear();
+    showName();
   };
   const listbox = createPlaceListbox(input, choose);
 
   let latestSearch = 0;
 
   const runSearch = async (): Promise<void> => {
+    if (rename.isActive()) {
+      return;
+    }
     const query = input.value.trim();
     const current = ++latestSearch;
     listbox.close();
     message.textContent = '';
     if (!query) {
       field.setAttribute('aria-busy', 'false');
-      store.clearWaypoint(role);
+      clear();
       return;
     }
     field.setAttribute('aria-busy', 'true');
@@ -96,6 +137,7 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
   };
 
   input.addEventListener('keydown', (event) => {
+    const renameActions: Record<string, () => void> = { Escape: rename.cancel, Enter: rename.save };
     const keyActions: Record<string, () => void> = {
       Escape: () => listbox.close(),
       Enter: () => {
@@ -113,7 +155,7 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
       listbox.move(arrowStep);
       return;
     }
-    const action = keyActions[event.key];
+    const action = (rename.isActive() ? renameActions : keyActions)[event.key];
     if (action) {
       event.preventDefault();
       action();
@@ -130,47 +172,56 @@ export function createPlaceSearchField({ role, label, store, search }: PlaceSear
       return;
     }
     listbox.close();
-    const place = chosenPlace();
-    if (place) {
-      input.value = place.name;
+    if (rename.isActive()) {
+      rename.cancel();
+    } else if (shown) {
+      showName();
     }
   });
   searchButton.addEventListener('click', () => {
     input.focus();
     void runSearch();
   });
-  removeButton.addEventListener('click', () => store.clearWaypoint(role));
-  document.addEventListener('click', (event) => {
+  removeButton.addEventListener('click', clear);
+  renameButton.addEventListener('click', () => {
+    listbox.close();
+    rename.start();
+    showButtons();
+  });
+  const closeOnOutsideClick = (event: MouseEvent): void => {
     if (!field.contains(event.target as Node)) {
       listbox.close();
     }
-  });
-
-  const redraw = (place: Place | undefined): void => {
-    input.value = place?.name ?? '';
-    removeButton.hidden = !place;
   };
-  let shown = chosenPlace();
+  document.addEventListener('click', closeOnOutsideClick);
+
+  const redraw = (waypoint: Waypoint | undefined): void => {
+    const typing = document.activeElement === input && input.value !== (shown?.name ?? '');
+    shown = waypoint;
+    if (!waypoint) {
+      rename.cancel();
+    }
+    if (!typing && !rename.isActive()) {
+      showName();
+    }
+    showButtons();
+  };
   redraw(shown);
-  store.subscribe((plan) => {
-    if (plan[role] !== shown) {
-      shown = plan[role];
-      redraw(shown);
+  const unsubscribe = store.subscribe((plan) => {
+    const waypoint = slot.current(plan);
+    if (waypoint !== shown) {
+      redraw(waypoint);
     }
   });
 
-  field.append(labelElement, row, listbox.element, message);
-  return field;
-}
-
-/** A button showing only an icon, named by its tooltip; it keeps the focus in the input when clicked. */
-function iconButton(name: string, icon: string): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'icon-button';
-  button.setAttribute('aria-label', name);
-  button.title = name;
-  button.innerHTML = icon;
-  button.addEventListener('mousedown', (event) => event.preventDefault());
-  return button;
+  field.append(legend.element, row, listbox.element, message);
+  return {
+    element: field,
+    relabel: legend.relabel,
+    dispose: () => {
+      latestSearch++;
+      document.removeEventListener('click', closeOnOutsideClick);
+      unsubscribe();
+    },
+  };
 }

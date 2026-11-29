@@ -1,11 +1,11 @@
 import type { IControl } from 'maplibre-gl';
-import type { Plan, PlanStore } from '../plan/planStore';
+import { waypointsInOrder, type Plan, type PlanStore } from '../plan/planStore';
 import { BACK_TO_VIEW_SVG, ZOOM_TO_TOUR_SVG } from '../ui/icons';
 import type { MapNavigator } from './mapNavigator';
 
 /**
  * Map control with the "Zoom to whole tour" and "Back to previous view" buttons.
- * It is shown only while start and destination are both set.
+ * It is shown only while the plan holds at least two waypoints.
  */
 export class TourViewControl implements IControl {
   private readonly container = document.createElement('div');
@@ -27,7 +27,7 @@ export class TourViewControl implements IControl {
     this.container.replaceChildren(zoom, back);
 
     const showFor = (plan: Plan): void => {
-      this.container.hidden = !(plan.start && plan.destination);
+      this.container.hidden = waypointsInOrder(plan).length < 2;
     };
     const updateBack = (): void => {
       back.disabled = !this.navigator.canGoBack();
@@ -45,10 +45,7 @@ export class TourViewControl implements IControl {
   }
 
   private zoomToTour(): void {
-    const { start, destination } = this.store.plan();
-    if (start && destination) {
-      this.navigator.zoomToTour([start, destination]);
-    }
+    this.navigator.zoomToTour(waypointsInOrder(this.store.plan()).map((waypoint) => waypoint.position));
   }
 }
 

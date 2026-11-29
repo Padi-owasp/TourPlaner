@@ -7,6 +7,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.AriaRole;
 import io.quarkus.test.common.WithTestResource;
@@ -127,6 +128,57 @@ class HandbookScreenshots {
         awaitPinsStill();
         waitUntilNetworkQuiet();
         capture("waypoints-start-and-destination");
+    }
+
+    /** Chapter "Waypoints": a click on the map between start and destination, the menu open. */
+    @Test
+    void waypointsMapMenu() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        clickBetweenPins();
+        page.locator("#map").getByRole(AriaRole.MENU).waitFor();
+        waitUntilNetworkQuiet();
+        capture("waypoints-map-menu");
+    }
+
+    /** Chapter "Waypoints": one stop set by a map click, one added with "+ Add stop". */
+    @Test
+    void waypointsWithStops() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        page.route("**/api/places/reverse**", route -> route.fulfill(new Route.FulfillOptions()
+                .setContentType("application/json")
+                .setBody("{\"name\":\"Willisau\",\"type\":\"Town\",\"area\":\"Switzerland\","
+                        + "\"latitude\":47.12,\"longitude\":7.99}")));
+        clickBetweenPins();
+        page.locator("#map").getByRole(AriaRole.MENU)
+                .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Add as stop")).click();
+        field("Stop 1").waitFor();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop")).last().click();
+        Locator second = field("Stop 2");
+        second.fill("Thun");
+        second.press("Enter");
+        awaitSuggestion("Thun");
+        option("Thun").click();
+        waitUntilNetworkQuiet();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Zoom to whole tour")).click();
+        awaitPinsStill();
+        waitUntilNetworkQuiet();
+        capture("waypoints-with-stops");
+    }
+
+    private void showWholeTour() {
+        choosePlace("Start", "Zürich");
+        choosePlace("Destination", "Bern");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Zoom to whole tour")).click();
+        awaitPinsStill();
+        waitUntilNetworkQuiet();
+    }
+
+    private void clickBetweenPins() {
+        var a = page.locator(".waypoint-pin--start").boundingBox();
+        var b = page.locator(".waypoint-pin--destination").boundingBox();
+        page.mouse().click((a.x + b.x + a.width / 2 + b.width / 2) / 2, (a.y + b.y + a.height + b.height) / 2);
     }
 
     private void openAndWaitForMap() {

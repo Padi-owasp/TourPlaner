@@ -1,15 +1,16 @@
 import './style.css';
 import { renderAppShell } from './appShell';
-import { fetchAppInfo, searchPlaces } from './api/backendApi';
-import { Marker } from 'maplibre-gl';
+import { fetchAppInfo, reversePlace, searchPlaces } from './api/backendApi';
 import { createMap } from './map/createMap';
+import { createMapClickMenu } from './map/mapClickMenu';
 import { createMapNavigator } from './map/mapNavigator';
 import { TourViewControl } from './map/tourViewControl';
+import { markerPins } from './map/markerPin';
 import { syncWaypointPins } from './map/waypointPins';
-import { createPlanStore, type Place, type WaypointRole } from './plan/planStore';
+import { createMapEditing } from './plan/mapEditing';
+import { createPlanStore } from './plan/planStore';
 import { createAboutDialog } from './ui/aboutDialog';
 import { renderHeader } from './ui/header';
-import { pinSvg } from './ui/icons';
 import { renderWaypointPanel } from './ui/waypointPanel';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -22,10 +23,21 @@ shell.sidebarContent.append(renderWaypointPanel(store, (query) => searchPlaces(q
 const map = createMap(shell.map);
 const mapNavigator = createMapNavigator(map);
 map.addControl(new TourViewControl(store, mapNavigator), 'top-right');
+const mapEditing = createMapEditing(store, (position) => reversePlace(position));
 
-syncWaypointPins(store, mapNavigator, (role: WaypointRole, place: Place) => {
-  const element = document.createElement('div');
-  element.className = `waypoint-pin waypoint-pin--${role}`;
-  element.innerHTML = pinSvg();
-  return new Marker({ element, anchor: 'bottom' }).setLngLat([place.longitude, place.latitude]).addTo(map);
+const menu = createMapClickMenu(map.getContainer(), (kind, position) => mapEditing.placeAt(kind, position));
+map.on('click', (event) => {
+  if (!(event.originalEvent.target as Element).closest('.waypoint-pin')) {
+    menu.handleMapClick(event.point, { latitude: event.lngLat.lat, longitude: event.lngLat.lng });
+  }
 });
+map.on('movestart', () => menu.close());
+
+syncWaypointPins(
+  store,
+  mapNavigator,
+  markerPins(
+    (marker) => marker.addTo(map),
+    (id, position) => mapEditing.move(id, position),
+  ),
+);

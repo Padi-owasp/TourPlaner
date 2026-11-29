@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchAppInfo, PlaceSearchUnavailableError, searchPlaces } from '../../src/api/backendApi';
+import { fetchAppInfo, PlaceSearchUnavailableError, reversePlace, searchPlaces } from '../../src/api/backendApi';
 
 const bern = { name: 'Bern', type: 'city', area: 'Bern, Switzerland', latitude: 46.95, longitude: 7.45 };
 
@@ -42,5 +42,38 @@ describe('fetchAppInfo', () => {
     const fetchFn = answering(JSON.stringify({ name: 'TourPlaner', version: '1.2.3' }));
     expect(await fetchAppInfo(fetchFn)).toEqual({ name: 'TourPlaner', version: '1.2.3' });
     expect(fetchFn).toHaveBeenCalledWith('/api/info');
+  });
+});
+
+describe('reversePlace', () => {
+  it('requests the position', async () => {
+    const fetchFn = answering(JSON.stringify(bern));
+    expect(await reversePlace({ latitude: 46.95, longitude: 7.45 }, fetchFn)).toEqual(bern);
+    expect(fetchFn).toHaveBeenCalledWith('/api/places/reverse?lat=46.95&lon=7.45');
+  });
+
+  it('returns null when nothing is near', async () => {
+    expect(await reversePlace({ latitude: 0, longitude: 0 }, answering('', 404))).toBeNull();
+  });
+
+  it.each([503, 500, 400])('rejects with status %i as unavailable', async (status) => {
+    await expect(reversePlace({ latitude: 0, longitude: 0 }, answering('', status))).rejects.toBeInstanceOf(
+      PlaceSearchUnavailableError,
+    );
+  });
+
+  it.each(['null', '[]', '{}', '<html>'])('rejects body %s that is not a place as unavailable', async (body) => {
+    await expect(reversePlace({ latitude: 0, longitude: 0 }, answering(body))).rejects.toBeInstanceOf(
+      PlaceSearchUnavailableError,
+    );
+  });
+
+  it('rejects a failed request as unavailable', async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError('network down');
+    });
+    await expect(reversePlace({ latitude: 0, longitude: 0 }, fetchFn)).rejects.toBeInstanceOf(
+      PlaceSearchUnavailableError,
+    );
   });
 });

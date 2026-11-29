@@ -83,4 +83,15 @@ class NominatimPlaceMapperTest {
                 {"lat": "1", "lon": "2"}
                 """));
     }
+
+    @Test
+    void mapsReverseAnswer() throws Exception {
+        Place place = map("""
+                {"place_id": 1, "lat": "46.7579", "lon": "7.6280", "category": "boundary", "type": "administrative",
+                 "addresstype": "city", "name": "Thun", "display_name": "Thun, Bern, Switzerland",
+                 "address": {"city": "Thun", "state": "Bern", "country": "Switzerland"}}
+                """);
+
+        assertEquals(new Place("Thun", "City", "Bern, Switzerland", 46.7579, 7.628), place);
+    }
 }

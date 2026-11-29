@@ -142,30 +142,62 @@ button:focus-visible {
 
 .place-search {
   position: relative;
-  margin-bottom: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.place-search label {
+.place-search legend {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  padding: 0;
   margin-bottom: 0.25rem;
   font-weight: 600;
   font-size: 0.875rem;
 }
 
-.waypoint-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
+.waypoint-label-pin {
+  display: flex;
 }
 
-.waypoint-dot--start {
-  background: var(--lake-blue);
+.waypoint-label-pin svg {
+  width: 16px;
+  height: 19px;
 }
 
-.waypoint-dot--destination {
-  background: var(--sunset-orange);
+.waypoint-label-pin text {
+  font-family: system-ui, sans-serif;
+}
+
+.waypoint-label-pin--start {
+  color: var(--lake-blue);
+}
+
+.waypoint-label-pin--stop {
+  color: var(--forest-green);
+}
+
+.waypoint-label-pin--destination {
+  color: var(--sunset-orange);
+}
+
+.add-stop {
+  display: block;
+  margin: 0.25rem 0;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--forest-green);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-stop:hover {
+  text-decoration: underline;
 }
 
 .place-search__row {
@@ -196,8 +228,14 @@ button:focus-visible {
   color: var(--night-blue);
 }
 
-.place-search__remove[hidden] {
+.place-search .icon-button[hidden],
+.place-search--renaming .place-search__search {
   display: none;
+}
+
+.place-search--renaming .place-search__row {
+  border-color: var(--lake-blue);
+  box-shadow: 0 0 0 1px var(--lake-blue);
 }
 
 .place-search[aria-busy='true'] .place-search__search svg {
@@ -288,8 +326,55 @@ button:focus-visible {
   color: var(--lake-blue);
 }
 
+.waypoint-pin--stop {
+  color: var(--forest-green);
+}
+
 .waypoint-pin--destination {
   color: var(--sunset-orange);
+}
+
+.waypoint-pin text {
+  font-family: system-ui, sans-serif;
+}
+
+.map-click-menu {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+}
+
+.map-click-menu button {
+  padding: 7px 14px;
+  border: 0;
+  background: none;
+  color: var(--night-blue);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.map-click-menu button:hover,
+.map-click-menu button:focus-visible {
+  background: var(--meadow);
+  outline: none;
+}
+
+.map-click-menu__cross {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  color: var(--night-blue);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .tour-view-control[hidden] {

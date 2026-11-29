@@ -1,47 +1,213 @@
-import { describe, expect, it, vi } from 'vitest';
-import { createPlanStore, type Place } from '../../src/plan/planStore';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Place } from '../../src/plan/place';
+import { createPlanStore, findWaypoint, waypointsInOrder, type PlanStore } from '../../src/plan/planStore';
+import { pendingWaypoint, waypointFromPlace, type Waypoint } from '../../src/plan/waypoint';
 
-const bern: Place = { name: 'Bern', type: 'city', area: 'Bern, Switzerland', latitude: 46.95, longitude: 7.45 };
+const place = (name: string, latitude: number, longitude: number): Place => ({
+  name,
+  type: 'City',
+  area: 'Switzerland',
+  latitude,
+  longitude,
+});
 
 describe('planStore', () => {
-  it('starts empty', () => {
-    expect(createPlanStore().plan()).toEqual({});
+  let store: PlanStore;
+  let zurich: Waypoint;
+  let bern: Waypoint;
+  let thun: Waypoint;
+  let spiez: Waypoint;
+
+  beforeEach(() => {
+    store = createPlanStore();
+    zurich = waypointFromPlace(place('Zürich', 47.37, 8.54));
+    bern = waypointFromPlace(place('Bern', 46.95, 7.45));
+    thun = waypointFromPlace(place('Thun', 46.76, 7.63));
+    spiez = waypointFromPlace(place('Spiez', 46.69, 7.68));
   });
 
-  it('notifies subscribers when a waypoint is set', () => {
-    const store = createPlanStore();
-    const listener = vi.fn();
-    store.subscribe(listener);
-    store.setWaypoint('start', bern);
-    expect(listener).toHaveBeenCalledTimes(1);
-    expect(listener).toHaveBeenCalledWith({ start: bern });
+  const ids = () => waypointsInOrder(store.plan()).map((waypoint) => waypoint.id);
+
+  it('starts with no ends and no stops', () => {
+    expect(createPlanStore().plan()).toEqual({ stops: [] });
   });
 
-  it('notifies subscribers when a waypoint is cleared', () => {
-    const store = createPlanStore();
-    store.setWaypoint('start', bern);
+  it('sets the start and the destination', () => {
+    store.setEnd('start', zurich);
+    store.setEnd('destination', bern);
+
+    expect(store.plan()).toEqual({ start: zurich, stops: [], destination: bern });
+  });
+
+  it('replaces an end with a newly set waypoint', () => {
+    store.setEnd('start', zurich);
+    store.setEnd('start', bern);
+
+    expect(store.plan().start).toBe(bern);
+  });
+
+  it('adds stops at the front, in between and at the end', () => {
+    store.addStop(0, thun);
+    store.addStop(1, spiez);
+    store.addStop(1, bern);
+    store.addStop(0, zurich);
+
+    expect(store.plan().stops).toEqual([zurich, thun, bern, spiez]);
+  });
+
+  it('lists the waypoints in tour order', () => {
+    store.setEnd('destination', bern);
+    store.addStop(0, thun);
+    store.addStop(1, spiez);
+    store.setEnd('start', zurich);
+
+    expect(ids()).toEqual([zurich.id, thun.id, spiez.id, bern.id]);
+  });
+
+  it('lists only the waypoints that are set', () => {
+    store.addStop(0, thun);
+
+    expect(waypointsInOrder(store.plan())).toEqual([thun]);
+  });
+
+  it('finds a waypoint by id in any slot', () => {
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.setEnd('destination', bern);
+
+    expect(findWaypoint(store.plan(), zurich.id)).toBe(zurich);
+    expect(findWaypoint(store.plan(), thun.id)).toBe(thun);
+    expect(findWaypoint(store.plan(), bern.id)).toBe(bern);
+    expect(findWaypoint(store.plan(), 'wp-unknown')).toBeUndefined();
+  });
+
+  it('replaces a stop in its slot and keeps the old id', () => {
+    store.addStop(0, thun);
+    store.addStop(1, spiez);
+
+    store.replace(thun.id, bern);
+
+    expect(store.plan().stops).toEqual([{ ...bern, id: thun.id }, spiez]);
+    expect(store.plan().stops[1]).toBe(spiez);
+  });
+
+  it('replaces an end in its slot and keeps the old id', () => {
+    store.setEnd('destination', zurich);
+
+    store.replace(zurich.id, bern);
+
+    expect(store.plan().destination).toEqual({ ...bern, id: zurich.id });
+    expect(store.plan().start).toBeUndefined();
+  });
+
+  it('updates only the given fields', () => {
+    store.addStop(0, thun);
+
+    store.update(thun.id, { name: 'My café', nameSource: 'rider' });
+
+    expect(store.plan().stops[0]).toEqual({ ...thun, name: 'My café', nameSource: 'rider' });
+  });
+
+  it('ignores fields given as undefined', () => {
+    store.setEnd('start', zurich);
+
+    store.update(zurich.id, { position: undefined, name: undefined });
+
+    expect(store.plan().start).toEqual(zurich);
+    expect(store.plan().start!.place).toBe(zurich.place);
+  });
+
+  it('drops the search details when the position changes', () => {
+    store.setEnd('start', zurich);
+
+    store.update(zurich.id, { position: { latitude: 47.4, longitude: 8.5 } });
+
+    const moved = store.plan().start!;
+    expect(moved).toEqual({
+      id: zurich.id,
+      position: { latitude: 47.4, longitude: 8.5 },
+      name: 'Zürich',
+      nameSource: 'search',
+    });
+    expect('place' in moved).toBe(false);
+  });
+
+  it('keeps the search details when only the name changes', () => {
+    store.setEnd('start', zurich);
+
+    store.update(zurich.id, { name: 'Home' });
+
+    expect(store.plan().start!.place).toBe(zurich.place);
+  });
+
+  it.each(['start', 'stop', 'destination'])('removes the %s', (slot) => {
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.setEnd('destination', bern);
+    const removed = { start: zurich, stop: thun, destination: bern }[slot]!;
+
+    store.remove(removed.id);
+
+    expect(ids()).toEqual([zurich.id, thun.id, bern.id].filter((id) => id !== removed.id));
+  });
+
+  it('keeps the identity of untouched waypoints', () => {
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.addStop(1, spiez);
+    store.setEnd('destination', bern);
+
+    store.update(thun.id, { name: 'Lake Thun' });
+    expect(store.plan().stops[1]).toBe(spiez);
+    store.replace(spiez.id, pendingWaypoint({ latitude: 46.7, longitude: 7.7 }));
+
+    const plan = store.plan();
+    expect(plan.start).toBe(zurich);
+    expect(plan.destination).toBe(bern);
+    expect(plan.stops[0]).not.toBe(thun);
+  });
+
+  it('notifies subscribers once per change with the new plan', () => {
     const listener = vi.fn();
     store.subscribe(listener);
-    store.clearWaypoint('start');
-    expect(listener).toHaveBeenCalledWith({});
-    expect('start' in listener.mock.calls[0][0]).toBe(false);
+
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.replace(thun.id, spiez);
+    store.update(zurich.id, { name: 'Home' });
+    store.remove(zurich.id);
+
+    expect(listener).toHaveBeenCalledTimes(5);
+    expect(listener).toHaveBeenLastCalledWith(store.plan());
+  });
+
+  it('ignores changes of unknown waypoints without notifying', () => {
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.replace('wp-unknown', zurich);
+    store.update('wp-unknown', { name: 'Home' });
+    store.remove('wp-unknown');
+
+    expect(listener).not.toHaveBeenCalled();
+    expect(store.plan()).toEqual({ stops: [] });
   });
 
   it('stops notifying after unsubscribe', () => {
-    const store = createPlanStore();
     const listener = vi.fn();
-    const unsubscribe = store.subscribe(listener);
-    unsubscribe();
-    store.setWaypoint('start', bern);
+    store.subscribe(listener)();
+
+    store.setEnd('start', zurich);
+
     expect(listener).not.toHaveBeenCalled();
   });
 
   it('returns a new plan object per change', () => {
-    const store = createPlanStore();
     const before = store.plan();
-    store.setWaypoint('destination', bern);
-    expect(before).toEqual({});
-    expect(store.plan()).toEqual({ destination: bern });
+
+    store.setEnd('destination', bern);
+
+    expect(before).toEqual({ stops: [] });
     expect(store.plan()).not.toBe(before);
   });
 });

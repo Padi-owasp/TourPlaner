@@ -1,15 +1,205 @@
-import { describe, expect, it, vi } from 'vitest';
-import { createPlanStore } from '../../src/plan/planStore';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Place } from '../../src/plan/place';
+import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
+import { waypointFromPlace } from '../../src/plan/waypoint';
 import { renderWaypointPanel } from '../../src/ui/waypointPanel';
 
-describe('renderWaypointPanel', () => {
-  it('holds a Start and a Destination field under the title Waypoints', () => {
-    const panel = renderWaypointPanel(createPlanStore(), vi.fn());
-    document.body.replaceChildren(panel);
+const place = (name: string, latitude: number, longitude: number): Place => ({
+  name,
+  type: 'City',
+  area: 'Switzerland',
+  latitude,
+  longitude,
+});
+const zurich = place('Zürich', 47.37, 8.54);
+const bern = place('Bern', 46.95, 7.45);
+const thun = place('Thun', 46.75, 7.63);
+const spiez = place('Spiez', 46.69, 7.68);
+const olten = place('Olten', 47.35, 7.9);
 
+/** Lets pending promise callbacks run. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** The accessible name of an element named by its content: its text without the parts hidden from assistive technology. */
+function accessibleName(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+  return copy.textContent ?? '';
+}
+
+describe('renderWaypointPanel', () => {
+  let store: PlanStore;
+  let search: ReturnType<typeof vi.fn<(query: string) => Promise<Place[]>>>;
+  let panel: HTMLElement;
+
+  const groups = () => [...panel.querySelectorAll('[role="group"], fieldset')];
+  const groupNames = () => groups().map((group) => accessibleName(group.querySelector('legend')!));
+  const group = (name: string) => groups().find((candidate) => accessibleName(candidate.querySelector('legend')!) === name)!;
+  const input = (name: string) => group(name).querySelector('input')!;
+  const addStopButtons = () =>
+    [...panel.querySelectorAll<HTMLButtonElement>('button')].filter((button) => button.textContent === '+ Add stop');
+  const outside = () => document.getElementById('outside')!;
+
+  const chooseIn = async (name: string, text: string) => {
+    const field = input(name);
+    field.focus();
+    field.value = text;
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    group(name).querySelector<HTMLElement>('[role="option"]')!.click();
+  };
+
+  beforeEach(() => {
+    store = createPlanStore();
+    search = vi.fn(async (query: string) => [zurich, bern, thun, spiez, olten].filter((p) => p.name === query));
+    panel = renderWaypointPanel(store, search);
+    const elsewhere = document.createElement('button');
+    elsewhere.id = 'outside';
+    document.body.replaceChildren(panel, elsewhere);
+  });
+
+  it('holds a Start and a Destination field under the title Waypoints, linked by one + Add stop', () => {
     expect(panel.querySelector('h2')!.textContent).toBe('Waypoints');
-    expect([...panel.querySelectorAll('label')].map((label) => label.textContent)).toEqual(['Start', 'Destination']);
-    const ids = [...panel.querySelectorAll('input')].map((input) => input.id);
-    expect(new Set(ids).size).toBe(2);
+    expect(groupNames()).toEqual(['Start', 'Destination']);
+    expect([...panel.querySelectorAll('input')].map((field) => field.id)).toEqual([
+      'place-search-start',
+      'place-search-destination',
+    ]);
+    expect(addStopButtons()).toHaveLength(1);
+  });
+
+  it('sets and removes the ends of the plan', async () => {
+    await chooseIn('Destination', 'Bern');
+
+    expect(store.plan().destination?.place).toEqual(bern);
+    expect(store.plan().start).toBeUndefined();
+    group('Destination').querySelector<HTMLButtonElement>('button[aria-label="Remove"]')!.click();
+    expect(store.plan().destination).toBeUndefined();
+  });
+
+  it('shows the stops numbered between Start and Destination with + Add stop between neighbours', () => {
+    store.setEnd('start', waypointFromPlace(zurich));
+    store.addStop(0, waypointFromPlace(thun));
+    store.addStop(1, waypointFromPlace(spiez));
+    store.setEnd('destination', waypointFromPlace(bern));
+
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Stop 2', 'Destination']);
+    expect(input('Stop 1').value).toBe('Thun');
+    expect(input('Stop 2').value).toBe('Spiez');
+    expect(addStopButtons()).toHaveLength(3);
+    expect(group('Stop 2').querySelector('svg text')!.textContent).toBe('2');
+  });
+
+  it('opens a focused empty stop field at the position of + Add stop and renumbers later stops', () => {
+    store.addStop(0, waypointFromPlace(thun));
+
+    addStopButtons()[0].click();
+
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Stop 2', 'Destination']);
+    expect(input('Stop 2').value).toBe('Thun');
+    expect(input('Stop 1').value).toBe('');
+    expect(document.activeElement).toBe(input('Stop 1'));
+    expect(store.plan().stops).toHaveLength(1);
+  });
+
+  it('adds the chosen place as a stop at the position of the empty field', async () => {
+    store.addStop(0, waypointFromPlace(thun));
+    addStopButtons()[1].click();
+
+    await chooseIn('Stop 2', 'Spiez');
+
+    expect(store.plan().stops.map((stop) => stop.name)).toEqual(['Thun', 'Spiez']);
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Stop 2', 'Destination']);
+    expect(input('Stop 2').value).toBe('Spiez');
+  });
+
+  it.each(['', 'Spi'])('removes the empty stop field when the focus leaves it (text "%s")', (text) => {
+    addStopButtons()[0].click();
+    input('Stop 1').value = text;
+
+    outside().focus();
+
+    expect(groupNames()).toEqual(['Start', 'Destination']);
+    expect(store.plan().stops).toHaveLength(0);
+  });
+
+  it('moves the focus back onto + Add stop between the same neighbours when it leaves the empty field backwards', () => {
+    store.addStop(0, waypointFromPlace(thun));
+    addStopButtons()[0].click();
+
+    addStopButtons()[0].focus();
+
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Destination']);
+    expect(document.activeElement).toBe(addStopButtons()[0]);
+  });
+
+  it('focuses the new stop after choosing a place in the empty stop field', async () => {
+    addStopButtons()[0].click();
+
+    await chooseIn('Stop 1', 'Spiez');
+
+    expect(document.activeElement).toBe(input('Stop 1'));
+    expect(input('Stop 1').value).toBe('Spiez');
+  });
+
+  it('adds the chosen place where the empty stop field is shown after the stops changed', async () => {
+    const thunStop = waypointFromPlace(thun);
+    store.addStop(0, thunStop);
+    addStopButtons()[1].click();
+    store.remove(thunStop.id);
+    store.addStop(0, waypointFromPlace(olten));
+    const emptyName = groupNames().find((name) => name.startsWith('Stop') && input(name).value === '')!;
+
+    await chooseIn(emptyName, 'Spiez');
+
+    expect(input(emptyName).value).toBe('Spiez');
+  });
+
+  it('replaces the empty stop field on a second + Add stop', () => {
+    store.addStop(0, waypointFromPlace(thun));
+    addStopButtons()[0].click();
+
+    addStopButtons().at(-1)!.click();
+
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Stop 2', 'Destination']);
+    expect(input('Stop 1').value).toBe('Thun');
+    expect(input('Stop 2').value).toBe('');
+    expect(document.activeElement).toBe(input('Stop 2'));
+  });
+
+  it('keeps the focus in a stop field after choosing a new place', async () => {
+    store.addStop(0, waypointFromPlace(thun));
+    const field = input('Stop 1');
+
+    await chooseIn('Stop 1', 'Olten');
+
+    expect(store.plan().stops.map((stop) => stop.name)).toEqual(['Olten']);
+    expect(input('Stop 1')).toBe(field);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('removes a stop with its Remove button', () => {
+    store.addStop(0, waypointFromPlace(thun));
+    store.addStop(1, waypointFromPlace(spiez));
+
+    group('Stop 1').querySelector<HTMLButtonElement>('button[aria-label="Remove"]')!.click();
+
+    expect(store.plan().stops.map((stop) => stop.name)).toEqual(['Spiez']);
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Destination']);
+  });
+
+  it('releases the field of a removed stop', async () => {
+    const thunStop = waypointFromPlace(thun);
+    store.addStop(0, thunStop);
+    const removedField = input('Stop 1');
+    removedField.focus();
+    removedField.value = 'Olten';
+    removedField.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    store.remove(thunStop.id);
+    await settle();
+
+    expect(removedField.value).toBe('Olten');
+    expect(removedField.closest('fieldset')!.querySelectorAll('[role="option"]')).toHaveLength(0);
   });
 });

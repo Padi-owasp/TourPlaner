@@ -38,16 +38,18 @@ sequenceDiagram
 
 `PlaceSearch` normalises the query (trimmed, lower case, inner spaces collapsed) before asking the geocoder, so equal queries share one cache entry. A blank query is rejected, and a failing external service is reported as "unavailable".
 
+Besides searching by name, the frontend asks for the place near a position (`GET /api/places/reverse`) to name points set or moved on the map. The same domain, cache and throttle serve both; a position with no place nearby is reported as not found.
+
 ## Respecting the geocoding service's usage policy
 
 - At most one request per second.
 - Requests carry an identifying label (application name and version).
-- Answers are cached per normalised query.
+- Answers are cached per normalised query, and per position rounded to about 100 m for reverse lookups.
 - Searches are limited to Europe.
 
 ## Frontend data flow
 
-Data flows one way. A small plan store holds the waypoints. Components, the pins and the map never change each other directly: they send changes to the store and redraw from its state when notified. Automatic map movements go through one map navigator: the pins ask it to centre on a newly chosen place, and the tour view control (the map buttons "Zoom to whole tour" and "Back to previous view") asks it to fit the tour or go back. The navigator tells the control whether there is a view to go back to.
+Data flows one way. A small plan store holds the waypoints: start, stops and destination, each with a name and where the name came from (search, lookup or rider). A map-editing module turns map clicks, pin drags and lookups into plan changes; a lookup result never overwrites a name the rider typed. Components, the pins and the map never change each other directly: they send changes to the store and redraw from its state when notified. Automatic map movements go through one map navigator: the pins ask it to centre on a newly chosen place, and the tour view control (the map buttons "Zoom to whole tour" and "Back to previous view") asks it to fit the tour or go back. The navigator tells the control whether there is a view to go back to.
 
 ```mermaid
 flowchart LR
@@ -55,6 +57,9 @@ flowchart LR
     Store -->|notifies| UI
     Store -->|notifies| Pins[Map pins]
     Store -->|notifies| TV[Tour view control]
+    Map -->|clicks, drags| Edit[Map editing]
+    Edit -->|changes| Store
+    Edit -->|looks up names| API[Backend API]
     Pins -->|centre on place| Nav[Map navigator]
     TV -->|zoom to tour, back| Nav
     Nav -->|can go back| TV

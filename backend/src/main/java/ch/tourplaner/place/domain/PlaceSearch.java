@@ -2,8 +2,9 @@ package ch.tourplaner.place.domain;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
-/** Finds places by name: validates and normalizes the query and limits the result size. */
+/** Finds places by name or position: validates the input, normalizes queries and limits the result size. */
 public class PlaceSearch {
 
     /** Maximum number of places returned by {@link #find(String)}. */
@@ -35,6 +36,19 @@ public class PlaceSearch {
         }
         List<Place> places = geocoder.search(normalized);
         return places.size() <= MAX_RESULTS ? places : List.copyOf(places.subList(0, MAX_RESULTS));
+    }
+
+    /**
+     * Finds the place nearest to a position.
+     *
+     * @param latitude  latitude in degrees as text
+     * @param longitude longitude in degrees as text
+     * @return the nearest place; empty if nothing is near
+     * @throws InvalidPlaceQueryException   if a coordinate is missing, not numeric or out of range
+     * @throws GeocoderUnavailableException if the geocoder cannot answer
+     */
+    public Optional<Place> at(String latitude, String longitude) {
+        return geocoder.reverse(Coordinates.parse(latitude, longitude).rounded());
     }
 
     /**

@@ -8,7 +8,13 @@ describe('pinSvg', () => {
 
     expect(svg).toContain('fill="currentColor"');
     expect(svg).toContain(`d="${logoPinPath}"`);
-    expect(svg).not.toMatch(/<circle|<polygon/);
+    expect(svg).not.toMatch(/<circle|<polygon|<text/);
+  });
+
+  it('writes the label in white in the middle of the pin head', () => {
+    const svg = pinSvg(2);
+
+    expect(svg).toMatch(/<text[^>]*fill="white"[^>]*text-anchor="middle"[^>]*>2<\/text>/);
   });
 });
 

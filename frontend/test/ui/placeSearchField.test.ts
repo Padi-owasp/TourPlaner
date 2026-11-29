@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaceSearchUnavailableError } from '../../src/api/backendApi';
-import { createPlanStore, type Place, type PlanStore } from '../../src/plan/planStore';
-import { createPlaceSearchField } from '../../src/ui/placeSearchField';
+import type { Place } from '../../src/plan/place';
+import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
+import { type PinKind, pendingWaypoint, waypointFromPlace } from '../../src/plan/waypoint';
+import { createPlaceSearchField, type WaypointSlot } from '../../src/ui/placeSearchField';
 
 const bern: Place = { name: 'Bern', type: 'City', area: 'Switzerland', latitude: 46.95, longitude: 7.45 };
 const bernBE: Place = { name: 'Bern', type: 'Administrative', area: 'Bern, Switzerland', latitude: 46.9, longitude: 7.5 };
@@ -21,6 +23,8 @@ describe('createPlaceSearchField', () => {
   let pending: PendingSearch[];
   let search: ReturnType<typeof vi.fn<(query: string) => Promise<Place[]>>>;
   let field: HTMLElement;
+  let dispose: () => void;
+  let relabel: (label: string, pin: PinKind) => void;
 
   const input = () => field.querySelector<HTMLInputElement>('input')!;
   const searchButton = () => field.querySelector<HTMLButtonElement>('button[aria-label="Search"]')!;
@@ -49,7 +53,20 @@ describe('createPlaceSearchField', () => {
     search = vi.fn(
       (query: string) => new Promise<Place[]>((resolve, reject) => pending.push({ query, resolve, reject })),
     );
-    field = createPlaceSearchField({ role: 'start', label: 'Start', store, search });
+    const slot: WaypointSlot = {
+      key: 'start',
+      label: 'Start',
+      pin: { kind: 'start' },
+      current: (plan) => plan.start,
+      choose: (place) => store.setEnd('start', waypointFromPlace(place)),
+      clear: () => {
+        const start = store.plan().start;
+        if (start) {
+          store.remove(start.id);
+        }
+      },
+    };
+    ({ element: field, dispose, relabel } = createPlaceSearchField(slot, store, search));
     document.body.append(field);
   });
 
@@ -57,9 +74,42 @@ describe('createPlaceSearchField', () => {
     const label = field.querySelector('label')!;
     expect(label.textContent).toBe('Start');
     expect(label.htmlFor).toBe(input().id);
-    expect(label.querySelector('.waypoint-dot--start')).not.toBeNull();
+    expect(input().id).toBe('place-search-start');
     expect(input().getAttribute('aria-controls')).toBe(listbox().id);
     expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('is a group named by its label with the small start pin in front', () => {
+    const legend = field.querySelector('legend')!;
+    expect(field.tagName).toBe('FIELDSET');
+    expect(legend.querySelector('label')).toBe(field.querySelector('label'));
+    expect(legend.querySelector('.waypoint-label-pin--start svg[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('changes label and pin when relabelled', () => {
+    relabel('Stop 2', { kind: 'stop', number: 2 });
+    expect(field.querySelector('label')!.textContent).toBe('Stop 2');
+    expect(field.querySelector('.waypoint-label-pin--stop svg text')!.textContent).toBe('2');
+    expect(field.querySelector('.waypoint-label-pin--start')).toBeNull();
+  });
+
+  it('keeps the pin when relabelled with the same label and pin', () => {
+    const pin = field.querySelector('.waypoint-label-pin');
+    relabel('Start', { kind: 'start' });
+    expect(field.querySelector('.waypoint-label-pin')).toBe(pin);
+  });
+
+  it('shows the pending name while the name is looked up', () => {
+    store.setEnd('start', pendingWaypoint({ latitude: 46.7, longitude: 7.7 }));
+    expect(input().value).toBe('Looking up name…');
+  });
+
+  it('ignores the answer of a search running when disposed', async () => {
+    typeAndEnter('Bern');
+    dispose();
+    pending[0].resolve([bern]);
+    await settle();
+    expect(listbox().hidden).toBe(true);
   });
 
   it('searches the input text on Enter and is busy while waiting', async () => {
@@ -110,14 +160,14 @@ describe('createPlaceSearchField', () => {
 
     options()[1].click();
 
-    expect(store.plan().start).toEqual(bernBE);
+    expect(store.plan().start?.place).toEqual(bernBE);
     expect(input().value).toBe('Bern');
     expect(listbox().hidden).toBe(true);
     expect(input().getAttribute('aria-expanded')).toBe('false');
   });
 
   it('mouse choice survives blur', async () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     await searchWith('Bern', [bern]);
     const option = options()[0];
 
@@ -127,7 +177,7 @@ describe('createPlaceSearchField', () => {
     option.click();
 
     expect(mousedown.defaultPrevented).toBe(true);
-    expect(store.plan().start).toEqual(bern);
+    expect(store.plan().start?.place).toEqual(bern);
     expect(input().value).toBe('Bern');
   });
 
@@ -151,7 +201,7 @@ describe('createPlaceSearchField', () => {
 
     press('Enter');
 
-    expect(store.plan().start).toEqual(bern);
+    expect(store.plan().start?.place).toEqual(bern);
     expect(listbox().hidden).toBe(true);
     expect(input().hasAttribute('aria-activedescendant')).toBe(false);
     expect(search).toHaveBeenCalledOnce();
@@ -162,25 +212,25 @@ describe('createPlaceSearchField', () => {
     press('ArrowDown');
     press('Escape');
     expect(listbox().hidden).toBe(true);
-    expect(store.plan()).toEqual({});
+    expect(store.plan()).toEqual({ stops: [] });
   });
 
   it('reports an unknown place', async () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     await searchWith('Brn', []);
     expect(message().textContent).toBe(NOT_FOUND);
     expect(listbox().hidden).toBe(true);
-    expect(store.plan().start).toEqual(basel);
+    expect(store.plan().start?.place).toEqual(basel);
   });
 
   it.each([new PlaceSearchUnavailableError(), new Error('boom')])('reports an unavailable search (%s)', async (error) => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     typeAndEnter('Bern');
     pending[0].reject(error);
     await settle();
     expect(message().textContent).toBe(UNAVAILABLE);
     expect(field.getAttribute('aria-busy')).toBe('false');
-    expect(store.plan().start).toEqual(basel);
+    expect(store.plan().start?.place).toEqual(basel);
   });
 
   it('clears the message when a new search starts', async () => {
@@ -212,7 +262,7 @@ describe('createPlaceSearchField', () => {
   });
 
   it('restores the chosen name on blur', () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     const listener = vi.fn();
     store.subscribe(listener);
     input().focus();
@@ -223,7 +273,7 @@ describe('createPlaceSearchField', () => {
   });
 
   it('restores the chosen name when focus leaves via the buttons', async () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     await searchWith('Bas', [basel]);
     searchButton().focus();
     expect(input().value).toBe('Bas');
@@ -249,7 +299,7 @@ describe('createPlaceSearchField', () => {
     input().dispatchEvent(new Event('input', { bubbles: true }));
     press('Enter');
     expect(search).toHaveBeenLastCalledWith('Basel');
-    expect(store.plan()).toEqual({});
+    expect(store.plan()).toEqual({ stops: [] });
   });
 
   it('lets the arrow keys act normally while the dropdown is closed', () => {
@@ -260,7 +310,7 @@ describe('createPlaceSearchField', () => {
 
   it('shows the Remove button only while a place is set and removes it', () => {
     expect(removeButton().hidden).toBe(true);
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     expect(removeButton().hidden).toBe(false);
     removeButton().click();
     expect(store.plan().start).toBeUndefined();
@@ -269,20 +319,20 @@ describe('createPlaceSearchField', () => {
   });
 
   it('removes the place on Enter in an empty input without searching', () => {
-    store.setWaypoint('start', basel);
+    store.setEnd('start', waypointFromPlace(basel));
     typeAndEnter('  ');
     expect(store.plan().start).toBeUndefined();
     expect(search).not.toHaveBeenCalled();
   });
 
   it('redraws the input from the store', () => {
-    store.setWaypoint('start', bern);
+    store.setEnd('start', waypointFromPlace(bern));
     expect(input().value).toBe('Bern');
   });
 
   it('ignores changes of the other role', () => {
     input().value = 'Bas';
-    store.setWaypoint('destination', bern);
+    store.setEnd('destination', waypointFromPlace(bern));
     expect(input().value).toBe('Bas');
   });
 
@@ -290,5 +340,151 @@ describe('createPlaceSearchField', () => {
     await searchWith('Bern', [bern]);
     document.body.click();
     expect(listbox().hidden).toBe(true);
+  });
+
+  it('shows the chosen name even when the rider typed something else', async () => {
+    await searchWith('Grim', [pass]);
+    options()[0].click();
+    expect(input().value).toBe('Grimsel Pass');
+  });
+
+  it('empties the input on Remove even when the rider typed something else', () => {
+    store.setEnd('start', waypointFromPlace(basel));
+    input().focus();
+    input().value = 'Bas';
+    removeButton().click();
+    expect(input().value).toBe('');
+  });
+
+  it('keeps the typed text when the store changes while the rider types', () => {
+    input().focus();
+    input().value = 'Gri';
+    store.setEnd('start', waypointFromPlace(basel));
+    expect(input().value).toBe('Gri');
+    expect(removeButton().hidden).toBe(false);
+    input().blur();
+    expect(input().value).toBe('Basel');
+  });
+
+  it('redraws a focused input whose text is the shown name', () => {
+    store.setEnd('start', waypointFromPlace(basel));
+    input().focus();
+    store.setEnd('start', waypointFromPlace(bern));
+    expect(input().value).toBe('Bern');
+  });
+
+  it('no longer redraws after dispose', () => {
+    dispose();
+    store.setEnd('start', waypointFromPlace(bern));
+    expect(input().value).toBe('');
+    expect(removeButton().hidden).toBe(true);
+  });
+
+  it('no longer handles outside clicks after dispose', async () => {
+    await searchWith('Bern', [bern]);
+    dispose();
+    document.body.click();
+    expect(listbox().hidden).toBe(false);
+  });
+  describe('rename', () => {
+    const renameButton = () => field.querySelector<HTMLButtonElement>('button[aria-label="Rename"]')!;
+    const startRenaming = () => {
+      store.setEnd('start', waypointFromPlace(basel));
+      renameButton().click();
+    };
+
+    it('shows the Rename button only while a place is set', () => {
+      expect(renameButton().hidden).toBe(true);
+      store.setEnd('start', waypointFromPlace(basel));
+      expect(renameButton().hidden).toBe(false);
+      expect(renameButton().title).toBe('Rename');
+    });
+
+    it('switches the input to editing the name with the text selected', () => {
+      startRenaming();
+      expect(field.classList).toContain('place-search--renaming');
+      expect(document.activeElement).toBe(input());
+      expect(input().value).toBe('Basel');
+      expect(input().selectionStart).toBe(0);
+      expect(input().selectionEnd).toBe('Basel'.length);
+    });
+
+    it('saves the name given by the rider on Enter without searching', () => {
+      startRenaming();
+      input().value = ' Hotel Bären ';
+      press('Enter');
+      expect(store.plan().start).toMatchObject({ name: 'Hotel Bären', nameSource: 'rider', place: basel });
+      expect(input().value).toBe('Hotel Bären');
+      expect(field.classList).not.toContain('place-search--renaming');
+      expect(search).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['Escape', 'Home', () => press('Escape')],
+      ['blur', 'Home', () => input().blur()],
+      ['Enter with a blank name', '   ', () => press('Enter')],
+    ])('cancels on %s', (_case, text, finish) => {
+      startRenaming();
+      const before = store.plan();
+      input().value = text;
+      finish();
+      expect(store.plan()).toBe(before);
+      expect(input().value).toBe('Basel');
+      expect(field.classList).not.toContain('place-search--renaming');
+      expect(search).not.toHaveBeenCalled();
+    });
+
+    it('keeps a pending waypoint pending when Enter confirms the unchanged name', () => {
+      store.setEnd('start', pendingWaypoint({ latitude: 46.95, longitude: 7.45 }));
+      const before = store.plan();
+      renameButton().click();
+      press('Enter');
+      expect(store.plan()).toBe(before);
+      expect(store.plan().start).toMatchObject({ nameSource: 'pending' });
+      expect(field.classList).not.toContain('place-search--renaming');
+    });
+
+    it('keeps a lookup name a lookup name when Enter confirms it unchanged', () => {
+      store.setEnd('start', { ...pendingWaypoint({ latitude: 46.95, longitude: 7.45 }), name: 'near Spiez', nameSource: 'lookup' });
+      const before = store.plan();
+      renameButton().click();
+      press('Enter');
+      expect(store.plan()).toBe(before);
+      expect(store.plan().start).toMatchObject({ name: 'near Spiez', nameSource: 'lookup' });
+    });
+
+    it('closes the dropdown when renaming starts', async () => {
+      store.setEnd('start', waypointFromPlace(basel));
+      await searchWith('Bern', [bern]);
+      renameButton().click();
+      expect(listbox().hidden).toBe(true);
+    });
+
+    it('keeps the edited text when Rename is clicked again', () => {
+      startRenaming();
+      input().value = 'Home';
+      renameButton().click();
+      expect(input().value).toBe('Home');
+      expect(field.classList).toContain('place-search--renaming');
+      expect(renameButton().hidden).toBe(true);
+    });
+
+    it('does not search with the Search button while renaming', () => {
+      startRenaming();
+      searchButton().click();
+      expect(search).not.toHaveBeenCalled();
+    });
+
+    it('answer during rename keeps the edited text', () => {
+      startRenaming();
+      const id = store.plan().start!.id;
+      store.update(id, { name: 'near Basel', nameSource: 'lookup' });
+      expect(input().value).toBe('Basel');
+      input().value = 'Home';
+      store.update(id, { name: 'near Riehen', nameSource: 'lookup' });
+      expect(input().value).toBe('Home');
+      press('Enter');
+      expect(store.plan().start).toMatchObject({ name: 'Home', nameSource: 'rider' });
+    });
   });
 });

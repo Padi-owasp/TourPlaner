@@ -1,5 +1,5 @@
 import type { LngLatBoundsLike, Map as MapLibreMap, PaddingOptions } from 'maplibre-gl';
-import type { Place } from '../plan/planStore';
+import type { Position } from '../plan/waypoint';
 
 /** Zoom level used when centring the map on a chosen place. */
 const PLACE_ZOOM = 11;
@@ -17,10 +17,10 @@ export type NavigableMap = Pick<MapLibreMap, 'getCenter' | 'getZoom' | 'easeTo' 
  * so the user can go back to it; it keeps one view, not a history.
  */
 export interface MapNavigator {
-  /** Centres the map on the place at city zoom. */
-  centerOn(place: Place): void;
-  /** Fits the map to all given places with a margin; does nothing without places. */
-  zoomToTour(places: Place[]): void;
+  /** Centres the map on the position at city zoom. */
+  centerOn(position: Position): void;
+  /** Fits the map to all given positions with a margin; does nothing without positions. */
+  zoomToTour(positions: Position[]): void;
   /** Returns to the view remembered before the last move, if any. */
   back(): void;
   /** Tells whether there is a remembered view to go back to. */
@@ -47,16 +47,16 @@ export function createMapNavigator(map: NavigableMap): MapNavigator {
   };
 
   return {
-    centerOn: (place) => {
+    centerOn: (position) => {
       rememberCurrentView();
-      map.easeTo({ center: [place.longitude, place.latitude], zoom: PLACE_ZOOM });
+      map.easeTo({ center: [position.longitude, position.latitude], zoom: PLACE_ZOOM });
     },
-    zoomToTour: (places) => {
-      if (places.length === 0) {
+    zoomToTour: (positions) => {
+      if (positions.length === 0) {
         return;
       }
       rememberCurrentView();
-      map.fitBounds(boundsOf(places), { padding: TOUR_PADDING, maxZoom: PLACE_ZOOM });
+      map.fitBounds(boundsOf(positions), { padding: TOUR_PADDING, maxZoom: PLACE_ZOOM });
     },
     back: () => {
       if (previous) {
@@ -73,9 +73,9 @@ export function createMapNavigator(map: NavigableMap): MapNavigator {
   };
 }
 
-function boundsOf(places: Place[]): LngLatBoundsLike {
-  const longitudes = places.map((place) => place.longitude);
-  const latitudes = places.map((place) => place.latitude);
+function boundsOf(positions: Position[]): LngLatBoundsLike {
+  const longitudes = positions.map((position) => position.longitude);
+  const latitudes = positions.map((position) => position.latitude);
   return [
     [Math.min(...longitudes), Math.min(...latitudes)],
     [Math.max(...longitudes), Math.max(...latitudes)],

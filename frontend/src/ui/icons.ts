@@ -6,9 +6,16 @@ export const LOGO_SVG =
   '<circle cx="55" cy="48" r="36" style="fill: var(--meadow)"/>' +
   '<polygon points="22,62 42,34 52,48 62,30 88,62" style="fill: var(--forest-green)"/></svg>';
 
-/** A solid map pin in the logo's shape with no picture inside, filled with the current text colour. */
-export function pinSvg(): string {
-  return `<svg width="28" height="33" viewBox="0 0 110 130" aria-hidden="true"><path d="${PIN_PATH}" fill="currentColor"/></svg>`;
+/**
+ * A solid map pin in the logo's shape, filled with the current text colour, with no picture inside.
+ * An optional number, such as a stop number, is written in white in the middle of the pin head.
+ */
+export function pinSvg(label?: number): string {
+  const text =
+    label === undefined
+      ? ''
+      : `<text x="55" y="66" font-size="52" font-weight="700" fill="white" text-anchor="middle">${label}</text>`;
+  return `<svg width="28" height="33" viewBox="0 0 110 130" aria-hidden="true"><path d="${PIN_PATH}" fill="currentColor"/>${text}</svg>`;
 }
 
 /** Map button icon: both pins with corner marks. */
@@ -32,3 +39,8 @@ export const MENU_SVG =
 export const SEARCH_SVG =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
   '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>';
+
+/** Pencil icon of the button that renames a waypoint. */
+export const RENAME_SVG =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>';
