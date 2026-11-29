@@ -39,3 +39,8 @@ export const MENU_SVG =
 export const SEARCH_SVG =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
   '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>';
+
+/** Pencil icon of the button that renames a waypoint. */
+export const RENAME_SVG =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>';

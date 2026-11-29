@@ -1,16 +1,17 @@
 import type { Place } from '../plan/place';
 import type { Plan, PlanStore } from '../plan/planStore';
 import type { PinKind, Waypoint } from '../plan/waypoint';
-import { SEARCH_SVG } from './icons';
+import { pinSvg, RENAME_SVG, SEARCH_SVG } from './icons';
 import { createPlaceListbox } from './placeListbox';
+import { createRenameMode } from './renameMode';
 
 /** One waypoint place of the plan that a search field edits: start, a stop or destination. */
 export type WaypointSlot = {
   /** Identifies the slot among all fields; part of the input id. */
   key: string;
-  /** Visible label of the input. */
+  /** Visible label of the input, also naming the field's group. */
   label: string;
-  /** How the slot's pin is drawn. */
+  /** How the slot's pin in front of the label is drawn. */
   pin: PinKind;
   /** Returns the waypoint the slot holds in the plan, if any. */
   current(plan: Plan): Waypoint | undefined;
@@ -24,7 +25,9 @@ export type WaypointSlot = {
 export type PlaceSearchField = {
   /** The field to put on the page. */
   element: HTMLElement;
-  /** Stops listening to the document and the store. */
+  /** Shows a new label and pin, for example when stops are renumbered. */
+  relabel(label: string, pin: PinKind): void;
+  /** Stops listening to the document and the store and ignores the answer of a running search. */
   dispose(): void;
 };
 
@@ -36,15 +39,16 @@ const notFound = (query: string): string =>
 /**
  * Creates the search field for one waypoint slot. Enter or the Search button looks the text up and
  * lists the places found in a dropdown; choosing one puts it into the slot. Enter on an empty input
- * or the Remove button clears the slot. The input text follows the store, except that a change
- * arriving while the rider types keeps the typed text.
+ * or the Remove button clears the slot. The Rename button lets the rider name the waypoint instead.
+ * The input text follows the store, except that a change arriving while the rider types or renames
+ * keeps the typed text.
  */
 export function createPlaceSearchField(
   slot: WaypointSlot,
   store: PlanStore,
   search: (query: string) => Promise<Place[]>,
 ): PlaceSearchField {
-  const field = document.createElement('div');
+  const field = document.createElement('fieldset');
   field.className = 'place-search';
   field.setAttribute('aria-busy', 'false');
 
@@ -56,10 +60,17 @@ export function createPlaceSearchField(
 
   const labelElement = document.createElement('label');
   labelElement.htmlFor = input.id;
-  const dot = document.createElement('span');
-  dot.className = `waypoint-dot waypoint-dot--${slot.pin.kind}`;
-  labelElement.append(dot, slot.label);
+  const legend = document.createElement('legend');
+  const relabel = (label: string, pin: PinKind): void => {
+    const pinElement = document.createElement('span');
+    pinElement.className = `waypoint-label-pin waypoint-label-pin--${pin.kind}`;
+    pinElement.innerHTML = pinSvg(pin.kind === 'stop' ? pin.number : undefined);
+    labelElement.textContent = label;
+    legend.replaceChildren(pinElement, labelElement);
+  };
+  relabel(slot.label, slot.pin);
 
+  const renameButton = iconButton('Rename', RENAME_SVG);
   const removeButton = iconButton('Remove', '<span aria-hidden="true">✕</span>');
   removeButton.classList.add('place-search__remove');
   const searchButton = iconButton('Search', SEARCH_SVG);
@@ -67,7 +78,7 @@ export function createPlaceSearchField(
 
   const row = document.createElement('div');
   row.className = 'place-search__row';
-  row.append(input, removeButton, searchButton);
+  row.append(input, renameButton, removeButton, searchButton);
 
   const message = document.createElement('p');
   message.className = 'place-search__message';
@@ -82,7 +93,9 @@ export function createPlaceSearchField(
     slot.choose(place);
     showName();
   };
+  const rename = createRenameMode(field, input, store, () => shown, showName);
   const clear = (): void => {
+    rename.cancel();
     slot.clear();
     showName();
   };
@@ -91,6 +104,9 @@ export function createPlaceSearchField(
   let latestSearch = 0;
 
   const runSearch = async (): Promise<void> => {
+    if (rename.isActive()) {
+      return;
+    }
     const query = input.value.trim();
     const current = ++latestSearch;
     listbox.close();
@@ -123,6 +139,7 @@ export function createPlaceSearchField(
   };
 
   input.addEventListener('keydown', (event) => {
+    const renameActions: Record<string, () => void> = { Escape: rename.cancel, Enter: rename.save };
     const keyActions: Record<string, () => void> = {
       Escape: () => listbox.close(),
       Enter: () => {
@@ -140,7 +157,7 @@ export function createPlaceSearchField(
       listbox.move(arrowStep);
       return;
     }
-    const action = keyActions[event.key];
+    const action = (rename.isActive() ? renameActions : keyActions)[event.key];
     if (action) {
       event.preventDefault();
       action();
@@ -157,7 +174,9 @@ export function createPlaceSearchField(
       return;
     }
     listbox.close();
-    if (shown) {
+    if (rename.isActive()) {
+      rename.cancel();
+    } else if (shown) {
       showName();
     }
   });
@@ -166,6 +185,7 @@ export function createPlaceSearchField(
     void runSearch();
   });
   removeButton.addEventListener('click', clear);
+  renameButton.addEventListener('click', rename.start);
   const closeOnOutsideClick = (event: MouseEvent): void => {
     if (!field.contains(event.target as Node)) {
       listbox.close();
@@ -176,13 +196,16 @@ export function createPlaceSearchField(
   const redraw = (waypoint: Waypoint | undefined): void => {
     const typing = document.activeElement === input && input.value !== (shown?.name ?? '');
     shown = waypoint;
-    if (!typing) {
+    if (!waypoint) {
+      rename.cancel();
+    }
+    if (!typing && !rename.isActive()) {
       showName();
     }
     removeButton.hidden = !waypoint;
+    renameButton.hidden = !waypoint;
   };
-  showName();
-  removeButton.hidden = !shown;
+  redraw(shown);
   const unsubscribe = store.subscribe((plan) => {
     const waypoint = slot.current(plan);
     if (waypoint !== shown) {
@@ -190,10 +213,12 @@ export function createPlaceSearchField(
     }
   });
 
-  field.append(labelElement, row, listbox.element, message);
+  field.append(legend, row, listbox.element, message);
   return {
     element: field,
+    relabel,
     dispose: () => {
+      latestSearch++;
       document.removeEventListener('click', closeOnOutsideClick);
       unsubscribe();
     },

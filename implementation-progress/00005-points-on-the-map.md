@@ -194,10 +194,10 @@ Setup for map clicks: set Start `Zürich` and Destination `Bern` by search, clic
   - Label shows the small pin (`pinSvg(number?)`) instead of the dot.
   - Field shows `Looking up name…` while pending.
   - Rename: `Rename` button (pencil) shown when a waypoint is set; switches the input to name editing (class `place-search--renaming`, text selected); Enter → `store.update(id, { name, nameSource: 'rider' })` (blank → cancel); Escape or leaving → cancel; no search while renaming; the input is not redrawn during rename.
-- [ ] **Step 1: Failing tests** — panel: with two stops shows Start, Stop 1, Stop 2, Destination (by accessible name) and three `+ Add stop` buttons; empty Start/Destination still get one link; `+ Add stop` opens a focused empty field at the position and renumbers later stops; choosing adds the stop at that index; leaving it (empty or with text) removes it; a second `+ Add stop` replaces the first; stop field keeps focus after choosing; removed stop fields are disposed. Field: pending shows `Looking up name…`; rename saves on Enter (source `rider`), cancels on Escape/blur/blank; Enter during rename does not search; "answer during rename keeps the edited text"; Remove on a stop removes that stop.
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.**
-- [ ] **Step 4: Run** → PASS; `npm run build`; `cd backend && ./gradlew build` → BUILD SUCCESSFUL, `MapEditingIT` 5/5, `WaypointsIT` 4/4; run `MapEditingIT` a second time.
-- [ ] **Step 5: Commit** "Show and edit stops in the sidebar".
+- [x] **Step 1: Failing tests** — panel: with two stops shows Start, Stop 1, Stop 2, Destination (by accessible name) and three `+ Add stop` buttons; empty Start/Destination still get one link; `+ Add stop` opens a focused empty field at the position and renumbers later stops; choosing adds the stop at that index; leaving it (empty or with text) removes it; a second `+ Add stop` replaces the first; stop field keeps focus after choosing; removed stop fields are disposed. Field: pending shows `Looking up name…`; rename saves on Enter (source `rider`), cancels on Escape/blur/blank; Enter during rename does not search; "answer during rename keeps the edited text"; Remove on a stop removes that stop.
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.**
+- [x] **Step 4: Run** → PASS; `npm run build`; `cd backend && ./gradlew build` → BUILD SUCCESSFUL, `MapEditingIT` 5/5, `WaypointsIT` 4/4; run `MapEditingIT` a second time.
+- [x] **Step 5: Commit** "Show and edit stops in the sidebar".
 
 ### Task 9: Handbook and documentation
 
