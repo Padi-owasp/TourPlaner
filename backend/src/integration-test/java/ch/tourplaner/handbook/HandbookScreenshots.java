@@ -167,6 +167,25 @@ class HandbookScreenshots {
         capture("waypoints-with-stops");
     }
 
+    /** Chapter "Waypoints": a round trip from Bern back to Bern with two stops in between. */
+    @Test
+    void waypointsRoundTrip() throws IOException {
+        openAndWaitForMap();
+        choosePlace("Start", "Bern");
+        choosePlace("Destination", "Bern");
+        addStop("Stop 1", "Thun");
+        addStop("Stop 2", "Biel");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Zoom to whole tour")).click();
+        awaitPinsStill();
+        waitUntilNetworkQuiet();
+        capture("waypoints-round-trip");
+    }
+
+    private void addStop(String label, String place) {
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop")).last().click();
+        choosePlace(label, place);
+    }
+
     private void showWholeTour() {
         choosePlace("Start", "Zürich");
         choosePlace("Destination", "Bern");

@@ -1,10 +1,8 @@
+import { findWaypoint, withEnds, type EndRole, type Plan } from './plan';
 import type { Waypoint } from './waypoint';
+import { moveWaypoint, withoutWaypoint } from './waypointOrder';
 
-/** The role of a waypoint at one end of the tour. */
-export type EndRole = 'start' | 'destination';
-
-/** Immutable snapshot of the tour plan: the ends, absent while not set, and the stops in tour order. */
-export type Plan = Readonly<{ start?: Waypoint; stops: readonly Waypoint[]; destination?: Waypoint }>;
+export { findWaypoint, waypointsInOrder, type EndRole, type Plan } from './plan';
 
 /** The fields of a waypoint that can be changed in place. */
 export type WaypointChange = Partial<Pick<Waypoint, 'position' | 'name' | 'nameSource'>>;
@@ -24,20 +22,15 @@ export interface PlanStore {
   replace(id: string, waypoint: Waypoint): void;
   /** Changes the given fields of the waypoint; a new position drops the search details. */
   update(id: string, change: WaypointChange): void;
-  /** Removes the waypoint from the plan. */
+  /**
+   * Moves the waypoint in front of the waypoint at `gap` in tour order; roles follow the new order
+   * (see `moveWaypoint`). Notifies nobody if nothing changes.
+   */
+  move(id: string, gap: number): void;
+  /** Removes the waypoint; a removed start or destination is replaced by the first or last stop. */
   remove(id: string): void;
   /** Registers a listener for plan changes; returns a function that unregisters it. */
   subscribe(listener: (plan: Plan) => void): () => void;
-}
-
-/** Returns all set waypoints in tour order: start, stops, destination. */
-export function waypointsInOrder(plan: Plan): Waypoint[] {
-  return [plan.start, ...plan.stops, plan.destination].filter((waypoint) => waypoint !== undefined);
-}
-
-/** Returns the waypoint with the id, if the plan holds it. */
-export function findWaypoint(plan: Plan, id: string): Waypoint | undefined {
-  return waypointsInOrder(plan).find((waypoint) => waypoint.id === id);
 }
 
 /** Creates a store with an empty plan. */
@@ -46,17 +39,20 @@ export function createPlanStore(): PlanStore {
   const listeners = new Set<(plan: Plan) => void>();
 
   const publish = (next: Plan): void => {
+    if (next === plan) {
+      return;
+    }
     plan = next;
     listeners.forEach((listener) => listener(plan));
   };
-  /** Publishes the plan with the waypoint of the id mapped to a new one, or to nothing to remove it. */
-  const mapWaypoint = (id: string, map: (waypoint: Waypoint) => Waypoint | undefined): void => {
+  /** Publishes the plan with the waypoint of the id mapped to a new one. */
+  const mapWaypoint = (id: string, map: (waypoint: Waypoint) => Waypoint): void => {
     if (!findWaypoint(plan, id)) {
       return;
     }
     const mapEnd = (waypoint: Waypoint | undefined) => (waypoint?.id === id ? map(waypoint) : waypoint);
     const { start, destination, ...rest } = plan;
-    const stops = plan.stops.flatMap((stop) => mapEnd(stop) ?? []);
+    const stops = plan.stops.map((stop) => mapEnd(stop)!);
     publish(withEnds({ ...rest, stops }, mapEnd(start), mapEnd(destination)));
   };
 
@@ -66,7 +62,8 @@ export function createPlanStore(): PlanStore {
     addStop: (index, waypoint) => publish({ ...plan, stops: plan.stops.toSpliced(index, 0, waypoint) }),
     replace: (id, waypoint) => mapWaypoint(id, () => ({ ...waypoint, id })),
     update: (id, change) => mapWaypoint(id, (waypoint) => changed(waypoint, change)),
-    remove: (id) => mapWaypoint(id, () => undefined),
+    move: (id, gap) => publish(moveWaypoint(plan, id, gap)),
+    remove: (id) => publish(withoutWaypoint(plan, id)),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -83,9 +80,4 @@ function changed(waypoint: Waypoint, change: WaypointChange): Waypoint {
   }
   const { place: _dropped, ...moved } = next;
   return moved;
-}
-
-/** Adds the ends to the plan, leaving out those that are not set. */
-function withEnds(plan: Plan, start: Waypoint | undefined, destination: Waypoint | undefined): Plan {
-  return { ...(start && { start }), ...plan, ...(destination && { destination }) };
 }

@@ -202,4 +202,65 @@ describe('renderWaypointPanel', () => {
     expect(removedField.value).toBe('Olten');
     expect(removedField.closest('fieldset')!.querySelectorAll('[role="option"]')).toHaveLength(0);
   });
+
+  it('shows a drag handle for every set waypoint in tour order, none for empty fields', async () => {
+    const handles = () => [...panel.querySelectorAll<HTMLElement>('.place-search__handle')];
+    const shownIds = () => handles().filter((handle) => !handle.hidden).map((handle) => handle.dataset.waypointId);
+    await chooseIn('Start', 'Zürich');
+    addStopButtons()[0]!.click();
+    await chooseIn('Stop 1', 'Thun');
+    addStopButtons()[1]!.click();
+    await chooseIn('Stop 2', 'Spiez');
+
+    const plan = store.plan();
+    expect(shownIds()).toEqual([plan.start!.id, plan.stops[0]!.id, plan.stops[1]!.id]);
+    expect(group('Destination').querySelector<HTMLElement>('.place-search__handle')!.hidden).toBe(true);
+
+    addStopButtons()[0]!.click();
+    expect(group('Stop 1').querySelector<HTMLElement>('.place-search__handle')!.hidden).toBe(true);
+  });
+
+  it('moves a waypoint dropped on the list', async () => {
+    await chooseIn('Start', 'Zürich');
+    await chooseIn('Destination', 'Bern');
+    const fields = [...panel.querySelectorAll('fieldset')];
+    vi.spyOn(fields[0]!, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: 40 } as DOMRect);
+    vi.spyOn(fields[1]!, 'getBoundingClientRect').mockReturnValue({ top: 50, bottom: 90 } as DOMRect);
+    const fire = (target: EventTarget, type: string, clientY = 0) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clientY', { value: clientY });
+      target.dispatchEvent(event);
+    };
+
+    fire(group('Destination').querySelector('.place-search__handle')!, 'dragstart');
+    fire(panel.querySelector('.waypoint-panel__fields')!, 'drop', 5);
+
+    expect(store.plan().start?.place).toEqual(bern);
+    expect(store.plan().destination?.place).toEqual(zurich);
+  });
+
+  it('keeps an open empty stop field when the focus moves to a handle and closes it once the drag starts', async () => {
+    await chooseIn('Start', 'Zürich');
+    await chooseIn('Destination', 'Bern');
+    addStopButtons()[0]!.click();
+    const handle = group('Destination').querySelector<HTMLElement>('.place-search__handle')!;
+
+    handle.focus();
+    expect(document.activeElement).toBe(handle);
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Destination']);
+
+    handle.dispatchEvent(new Event('dragstart', { bubbles: true }));
+    expect(groupNames()).toEqual(['Start', 'Destination']);
+  });
+
+  it('closes an open empty stop field when a handle is clicked without dragging', async () => {
+    await chooseIn('Start', 'Zürich');
+    addStopButtons()[0]!.click();
+    const handle = group('Start').querySelector<HTMLElement>('.place-search__handle')!;
+
+    handle.focus();
+    handle.click();
+
+    expect(groupNames()).toEqual(['Start', 'Destination']);
+  });
 });

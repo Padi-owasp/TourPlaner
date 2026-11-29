@@ -67,6 +67,8 @@ export function createPlaceSearchField(
   const removeButton = iconButton('Remove', '<span aria-hidden="true">✕</span>', 'place-search__remove');
   const searchButton = iconButton('Search', SEARCH_SVG, 'place-search__search');
 
+  const handle = dragHandle();
+
   const row = document.createElement('div');
   row.className = 'place-search__row';
   row.append(input, renameButton, removeButton, searchButton);
@@ -85,6 +87,8 @@ export function createPlaceSearchField(
     showName();
   };
   const showButtons = (): void => {
+    handle.hidden = !shown;
+    handle.dataset.waypointId = shown?.id ?? '';
     removeButton.hidden = !shown;
     renameButton.hidden = !shown || rename.isActive();
   };
@@ -214,7 +218,7 @@ export function createPlaceSearchField(
     }
   });
 
-  field.append(legend.element, row, listbox.element, message);
+  field.append(legend.element, handle, row, listbox.element, message);
   return {
     element: field,
     relabel: legend.relabel,
@@ -224,4 +228,19 @@ export function createPlaceSearchField(
       unsubscribe();
     },
   };
+}
+
+/**
+ * The handle the rider drags to move the field's waypoint to another place in the tour. It takes the
+ * focus when pressed (outside the tab order), so the panel can tell a press on it from leaving a field.
+ */
+function dragHandle(): HTMLElement {
+  const handle = document.createElement('span');
+  handle.className = 'place-search__handle';
+  handle.draggable = true;
+  handle.title = 'Drag to reorder';
+  handle.setAttribute('aria-label', 'Drag to reorder');
+  handle.innerHTML = '<span aria-hidden="true">⠿</span>';
+  handle.tabIndex = -1;
+  return handle;
 }

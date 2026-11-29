@@ -78,6 +78,19 @@ describe('syncWaypointPins', () => {
     expect(navigator.centerOn).not.toHaveBeenCalled();
   });
 
+  it('redraws pins as their new kinds after a reorder', () => {
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.setEnd('destination', bern);
+    events.length = 0;
+    navigator.centerOn.mockClear();
+
+    store.move(thun.id, 0);
+
+    expect(events).toEqual(['start becomes stop 1', 'stop 1 becomes start']);
+    expect(navigator.centerOn).not.toHaveBeenCalled();
+  });
+
   it('leaves the start pin alone when the destination is set', () => {
     store.setEnd('start', zurich);
 

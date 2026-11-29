@@ -228,6 +228,50 @@ button:focus-visible {
   color: var(--night-blue);
 }
 
+.waypoint-panel {
+  position: relative;
+}
+
+.waypoint-panel .place-search,
+.waypoint-panel .add-stop {
+  margin-left: 1rem;
+}
+
+.place-search__handle {
+  position: absolute;
+  /* A fieldset places absolute children below its legend, so this is level with the input row. */
+  top: 0;
+  left: -1rem;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  color: var(--line-strong);
+  cursor: grab;
+  user-select: none;
+}
+
+.place-search__handle:hover {
+  color: var(--night-blue);
+}
+
+.place-search__handle[hidden] {
+  display: none;
+}
+
+.waypoint-panel__drop-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--lake-blue);
+  pointer-events: none;
+}
+
+.waypoint-panel__drop-line[hidden] {
+  display: none;
+}
+
 .place-search .icon-button[hidden],
 .place-search--renaming .place-search__search {
   display: none;

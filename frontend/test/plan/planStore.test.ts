@@ -193,6 +193,42 @@ describe('planStore', () => {
     expect(store.plan()).toEqual({ stops: [] });
   });
 
+  it('moves a waypoint and notifies once', () => {
+    const listener = vi.fn();
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.setEnd('destination', bern);
+    store.subscribe(listener);
+
+    store.move(thun.id, 0);
+
+    expect(ids()).toEqual([thun.id, zurich.id, bern.id]);
+    expect(store.plan().start).toBe(thun);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('notifies nobody for a move to its own place', () => {
+    const listener = vi.fn();
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.subscribe(listener);
+
+    store.move(thun.id, 1);
+    store.move(thun.id, 2);
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('makes the first stop the start when the start is removed', () => {
+    store.setEnd('start', zurich);
+    store.addStop(0, thun);
+    store.addStop(1, spiez);
+
+    store.remove(zurich.id);
+
+    expect(store.plan()).toEqual({ start: thun, stops: [spiez] });
+  });
+
   it('stops notifying after unsubscribe', () => {
     const listener = vi.fn();
     store.subscribe(listener)();
