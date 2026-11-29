@@ -5,7 +5,7 @@ import type { Waypoint } from '../plan/waypoint';
 export type RenameMode = {
   /** Tells whether the input currently edits the name. */
   isActive(): boolean;
-  /** Puts the waypoint's name into the input, selected for editing. */
+  /** Puts the waypoint's name into the input, selected for editing; does nothing while already renaming. */
   start(): void;
   /** Gives the waypoint the edited name; a blank name cancels instead. */
   save(): void;
@@ -15,28 +15,28 @@ export type RenameMode = {
 
 /**
  * Creates the rename mode of a search field. While active, the field carries the class
- * `place-search--renaming`; when it ends, `showName` redraws the input from the waypoint.
+ * `place-search--renaming`; when it ends, `onEnd` redraws the input from the waypoint.
  */
 export function createRenameMode(
   field: HTMLElement,
   input: HTMLInputElement,
   store: PlanStore,
   current: () => Waypoint | undefined,
-  showName: () => void,
+  onEnd: () => void,
 ): RenameMode {
   let active = false;
 
   const finish = (): void => {
     active = false;
     field.classList.remove('place-search--renaming');
-    showName();
+    onEnd();
   };
 
   return {
     isActive: () => active,
     start: () => {
       const waypoint = current();
-      if (!waypoint) {
+      if (!waypoint || active) {
         return;
       }
       active = true;

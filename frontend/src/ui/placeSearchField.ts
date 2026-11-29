@@ -1,7 +1,9 @@
 import type { Place } from '../plan/place';
 import type { Plan, PlanStore } from '../plan/planStore';
 import type { PinKind, Waypoint } from '../plan/waypoint';
-import { pinSvg, RENAME_SVG, SEARCH_SVG } from './icons';
+import { createFieldLegend } from './fieldLegend';
+import { RENAME_SVG, SEARCH_SVG } from './icons';
+import { iconButton } from './iconButton';
 import { createPlaceListbox } from './placeListbox';
 import { createRenameMode } from './renameMode';
 
@@ -58,23 +60,12 @@ export function createPlaceSearchField(
   input.autocomplete = 'off';
   input.setAttribute('role', 'combobox');
 
-  const labelElement = document.createElement('label');
-  labelElement.htmlFor = input.id;
-  const legend = document.createElement('legend');
-  const relabel = (label: string, pin: PinKind): void => {
-    const pinElement = document.createElement('span');
-    pinElement.className = `waypoint-label-pin waypoint-label-pin--${pin.kind}`;
-    pinElement.innerHTML = pinSvg(pin.kind === 'stop' ? pin.number : undefined);
-    labelElement.textContent = label;
-    legend.replaceChildren(pinElement, labelElement);
-  };
-  relabel(slot.label, slot.pin);
+  const legend = createFieldLegend(input.id);
+  legend.relabel(slot.label, slot.pin);
 
-  const renameButton = iconButton('Rename', RENAME_SVG);
-  const removeButton = iconButton('Remove', '<span aria-hidden="true">✕</span>');
-  removeButton.classList.add('place-search__remove');
-  const searchButton = iconButton('Search', SEARCH_SVG);
-  searchButton.classList.add('place-search__search');
+  const renameButton = iconButton('Rename', RENAME_SVG, 'place-search__rename');
+  const removeButton = iconButton('Remove', '<span aria-hidden="true">✕</span>', 'place-search__remove');
+  const searchButton = iconButton('Search', SEARCH_SVG, 'place-search__search');
 
   const row = document.createElement('div');
   row.className = 'place-search__row';
@@ -93,7 +84,14 @@ export function createPlaceSearchField(
     slot.choose(place);
     showName();
   };
-  const rename = createRenameMode(field, input, store, () => shown, showName);
+  const showButtons = (): void => {
+    removeButton.hidden = !shown;
+    renameButton.hidden = !shown || rename.isActive();
+  };
+  const rename = createRenameMode(field, input, store, () => shown, () => {
+    showName();
+    showButtons();
+  });
   const clear = (): void => {
     rename.cancel();
     slot.clear();
@@ -185,7 +183,11 @@ export function createPlaceSearchField(
     void runSearch();
   });
   removeButton.addEventListener('click', clear);
-  renameButton.addEventListener('click', rename.start);
+  renameButton.addEventListener('click', () => {
+    listbox.close();
+    rename.start();
+    showButtons();
+  });
   const closeOnOutsideClick = (event: MouseEvent): void => {
     if (!field.contains(event.target as Node)) {
       listbox.close();
@@ -202,8 +204,7 @@ export function createPlaceSearchField(
     if (!typing && !rename.isActive()) {
       showName();
     }
-    removeButton.hidden = !waypoint;
-    renameButton.hidden = !waypoint;
+    showButtons();
   };
   redraw(shown);
   const unsubscribe = store.subscribe((plan) => {
@@ -213,26 +214,14 @@ export function createPlaceSearchField(
     }
   });
 
-  field.append(legend, row, listbox.element, message);
+  field.append(legend.element, row, listbox.element, message);
   return {
     element: field,
-    relabel,
+    relabel: legend.relabel,
     dispose: () => {
       latestSearch++;
       document.removeEventListener('click', closeOnOutsideClick);
       unsubscribe();
     },
   };
-}
-
-/** A button showing only an icon, named by its tooltip; it keeps the focus in the input when clicked. */
-function iconButton(name: string, icon: string): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'icon-button';
-  button.setAttribute('aria-label', name);
-  button.title = name;
-  button.innerHTML = icon;
-  button.addEventListener('mousedown', (event) => event.preventDefault());
-  return button;
 }

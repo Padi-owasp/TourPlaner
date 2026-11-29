@@ -93,6 +93,12 @@ describe('createPlaceSearchField', () => {
     expect(field.querySelector('.waypoint-label-pin--start')).toBeNull();
   });
 
+  it('keeps the pin when relabelled with the same label and pin', () => {
+    const pin = field.querySelector('.waypoint-label-pin');
+    relabel('Start', { kind: 'start' });
+    expect(field.querySelector('.waypoint-label-pin')).toBe(pin);
+  });
+
   it('shows the pending name while the name is looked up', () => {
     store.setEnd('start', pendingWaypoint({ latitude: 46.7, longitude: 7.7 }));
     expect(input().value).toBe('Looking up name…');
@@ -426,6 +432,22 @@ describe('createPlaceSearchField', () => {
       expect(input().value).toBe('Basel');
       expect(field.classList).not.toContain('place-search--renaming');
       expect(search).not.toHaveBeenCalled();
+    });
+
+    it('closes the dropdown when renaming starts', async () => {
+      store.setEnd('start', waypointFromPlace(basel));
+      await searchWith('Bern', [bern]);
+      renameButton().click();
+      expect(listbox().hidden).toBe(true);
+    });
+
+    it('keeps the edited text when Rename is clicked again', () => {
+      startRenaming();
+      input().value = 'Home';
+      renameButton().click();
+      expect(input().value).toBe('Home');
+      expect(field.classList).toContain('place-search--renaming');
+      expect(renameButton().hidden).toBe(true);
     });
 
     it('does not search with the Search button while renaming', () => {

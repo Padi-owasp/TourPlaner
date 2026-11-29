@@ -25,11 +25,14 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   let emptyStop: { key: string; index: number } | undefined;
   let lastEmptyStop = 0;
 
+  const focusField = (key: string): void => fields.get(key)?.element.querySelector('input')!.focus();
   const openEmptyStop = (index: number): void => {
     emptyStop = { key: `new-stop-${++lastEmptyStop}`, index };
     redraw();
-    fields.get(emptyStop.key)!.element.querySelector('input')!.focus();
+    focusField(emptyStop.key);
   };
+  /** Where the empty stop field stands among the current stops. */
+  const emptyStopIndex = (plan: Plan): number => Math.min(emptyStop?.index ?? 0, plan.stops.length);
   const closeEmptyStop = (key: string): void => {
     if (emptyStop?.key === key) {
       emptyStop = undefined;
@@ -37,13 +40,16 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     }
   };
 
-  const emptyStopSlot = (key: string, index: number, number: number): WaypointSlot => ({
+  const emptyStopSlot = (key: string, number: number): WaypointSlot => ({
     ...stopNumbered(number),
     key,
     current: () => undefined,
     choose: (place) => {
+      const index = emptyStopIndex(store.plan());
+      const waypoint = waypointFromPlace(place);
       emptyStop = undefined;
-      store.addStop(index, waypointFromPlace(place));
+      store.addStop(index, waypoint);
+      focusField(waypoint.id);
     },
     clear: () => closeEmptyStop(key),
   });
@@ -51,12 +57,12 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   const rows = (plan: Plan): Row[] => {
     const stops = plan.stops.map((stop, index) => ({ key: stop.id, index }));
     if (emptyStop) {
-      emptyStop.index = Math.min(emptyStop.index, plan.stops.length);
-      stops.splice(emptyStop.index, 0, emptyStop);
+      const index = emptyStopIndex(plan);
+      stops.splice(index, 0, { key: emptyStop.key, index });
     }
     const stopRows = stops.map(({ key, index }, position): Row => {
       const number = position + 1;
-      const slot = key === emptyStop?.key ? emptyStopSlot(key, index, number) : stopSlot(store, key, number);
+      const slot = key === emptyStop?.key ? emptyStopSlot(key, number) : stopSlot(store, key, number);
       return { slot, stopIndex: index };
     });
     return [
@@ -76,8 +82,15 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     fields.set(slot.key, field);
     if (slot.key === emptyStop?.key) {
       field.element.addEventListener('focusout', (event) => {
-        if (!field.element.contains(event.relatedTarget as Node | null)) {
-          closeEmptyStop(slot.key);
+        const target = event.relatedTarget as HTMLElement | null;
+        if (field.element.contains(target)) {
+          return;
+        }
+        const buttonAfter = field.element.nextElementSibling as HTMLElement;
+        closeEmptyStop(slot.key);
+        // The "+ Add stop" in front of the empty field goes with it; the one after it takes its place.
+        if (target && !target.isConnected) {
+          buttonAfter.focus();
         }
       });
     }

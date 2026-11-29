@@ -123,6 +123,38 @@ describe('renderWaypointPanel', () => {
     expect(store.plan().stops).toHaveLength(0);
   });
 
+  it('moves the focus back onto + Add stop between the same neighbours when it leaves the empty field backwards', () => {
+    store.addStop(0, waypointFromPlace(thun));
+    addStopButtons()[0].click();
+
+    addStopButtons()[0].focus();
+
+    expect(groupNames()).toEqual(['Start', 'Stop 1', 'Destination']);
+    expect(document.activeElement).toBe(addStopButtons()[0]);
+  });
+
+  it('focuses the new stop after choosing a place in the empty stop field', async () => {
+    addStopButtons()[0].click();
+
+    await chooseIn('Stop 1', 'Spiez');
+
+    expect(document.activeElement).toBe(input('Stop 1'));
+    expect(input('Stop 1').value).toBe('Spiez');
+  });
+
+  it('adds the chosen place where the empty stop field is shown after the stops changed', async () => {
+    const thunStop = waypointFromPlace(thun);
+    store.addStop(0, thunStop);
+    addStopButtons()[1].click();
+    store.remove(thunStop.id);
+    store.addStop(0, waypointFromPlace(olten));
+    const emptyName = groupNames().find((name) => name.startsWith('Stop') && input(name).value === '')!;
+
+    await chooseIn(emptyName, 'Spiez');
+
+    expect(input(emptyName).value).toBe('Spiez');
+  });
+
   it('replaces the empty stop field on a second + Add stop', () => {
     store.addStop(0, waypointFromPlace(thun));
     addStopButtons()[0].click();
@@ -166,8 +198,6 @@ describe('renderWaypointPanel', () => {
 
     store.remove(thunStop.id);
     await settle();
-    store.addStop(0, waypointFromPlace(spiez));
-    store.update(store.plan().stops[0].id, { name: 'Spiez station' });
 
     expect(removedField.value).toBe('Olten');
     expect(removedField.closest('fieldset')!.querySelectorAll('[role="option"]')).toHaveLength(0);
