@@ -126,4 +126,17 @@ describe('mapEditing', () => {
     await settle();
     expect(onlyStop()).toMatchObject({ name: 'Looking up name…', nameSource: 'pending' });
   });
+
+  it('applies the looked-up name after a reorder', async () => {
+    store.setEnd('start', waypointFromPlace({ ...spiez, latitude: 0, longitude: 0 }));
+    store.setEnd('destination', waypointFromPlace({ ...spiez, latitude: 0, longitude: 3 }));
+    editing.placeAt('stop', here);
+    const id = onlyStop().id;
+
+    store.move(id, 0);
+    lookups[0]!.resolve(spiez);
+    await settle();
+
+    expect(store.plan().start).toMatchObject({ id, name: 'near Spiez', nameSource: 'lookup' });
+  });
 });

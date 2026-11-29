@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** in progress
 
 **Goal:** The rider reorders all set waypoints by dragging a handle in the sidebar (roles follow the order), and removing the start or destination promotes the first or last stop. Round trips are documented, not built.
 
@@ -49,7 +49,7 @@
   - `PlanStore.move(id: string, gap: number): void` — publishes only if the result is a different object.
   - `PlanStore.remove(id)` — now uses `withoutWaypoint` (doc comment updated to the promotion rule).
 
-- [ ] **Step 1: Failing tests** — `waypointOrder`, with Zürich (start), Thun, Spiez (stops), Bern (destination):
+- [x] **Step 1: Failing tests** — `waypointOrder`, with Zürich (start), Thun, Spiez (stops), Bern (destination):
   - `moveWaypoint(plan, spiez.id, 0)` → start Spiez, stops [Zürich, Thun], destination Bern.
   - `moveWaypoint(plan, zurich.id, 4)` → start Thun, stops [Spiez, Bern], destination Zürich.
   - only start + destination, `moveWaypoint(plan, bern.id, 0)` → start Bern, destination Zürich (tour reversed).
@@ -61,10 +61,10 @@
   - `planStore`: `move` publishes the reordered plan once; "notifies nobody for a move to its own place"; `remove` of the start promotes the first stop.
   - `mapEditing` (regression guard, passes once `move` exists): "applies the looked-up name after a reorder" — `placeAt('stop', p)` with start + destination set, `store.move(stopId, 0)` before the lookup resolves → the waypoint (now start) gets `near Spiez`.
   - `waypointPins`: "redraws pins as their new kinds after a reorder" — plan start Zürich, stop Thun, destination Bern; move the stop to the top → its pin `setKind({ kind: 'start' })`, old start `setKind({ kind: 'stop', number: 1 })`, no `setPosition`, no `centerOn`.
-- [ ] **Step 2: Run** `cd frontend && npm test` → new tests FAIL.
-- [ ] **Step 3: Implement** `waypointOrder.ts` and the store changes.
-- [ ] **Step 4: Run** `npm test` → PASS; `npm run build` → OK.
-- [ ] **Step 5: Commit** "Add waypoint order rules".
+- [x] **Step 2: Run** `cd frontend && npm test` → new tests FAIL.
+- [x] **Step 3: Implement** `waypointOrder.ts` and the store changes.
+- [x] **Step 4: Run** `npm test` → PASS; `npm run build` → OK.
+- [x] **Step 5: Commit** "Add waypoint order rules".
 
 ### Task 2: Browser test for reordering (written first, fails)
 
