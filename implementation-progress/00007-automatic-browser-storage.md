@@ -60,7 +60,7 @@
   - `serializePlan(plan: Plan): string` — JSON of `{ version: 1, plan }`.
   - `parsePlan(text: string): Plan | undefined` — the plan, or `undefined` for unreadable or too-new text.
 
-- [ ] **Step 1: Write the failing tests** (`describe('planFormat')`):
+- [x] **Step 1: Write the failing tests** (`describe('planFormat')`):
   - "reads back a serialized plan": a plan with start (from search, with `place`), two stops (one `nameSource: 'rider'`) and destination → `parsePlan(serializePlan(plan))` `toEqual` the plan.
   - "reads back an empty plan": `{ stops: [] }` round-trips; no `start`/`destination` keys in the result.
   - "writes the format version": `JSON.parse(serializePlan({ stops: [] })).version` is `1`.
@@ -71,11 +71,11 @@
   - "rejects a plan whose stops are not a list": `stops: {}` → `undefined`.
   - "rejects a waypoint without position": → `undefined`.
   - "rejects an unknown name source": `nameSource: 'guess'` → `undefined`.
-- [ ] **Step 2: Run** `npm test -- planFormat` → fails (module missing).
+- [x] **Step 2: Run** `npm test -- planFormat` → fails (module missing).
   - "rejects a waypoint with an empty id or a position that is not a finite number": → `undefined`.
-- [ ] **Step 3: Implement** `planFormat.ts`. Validation rules: `version` is an integer from 1 to `PLAN_FORMAT_VERSION`; `id` and `name` are non-empty strings; `latitude`/`longitude` are finite numbers; `nameSource` is one of the four values; `stops` is an array. Validate by hand with small type guards (`isWaypoint`, `isPosition`; `place` optional, checked loosely as an object); no schema library. Pending waypoints are mapped with `nameFor(null, position)`. Build the result with `withEnds` so missing ends stay absent.
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: versioned plan format`.
+- [x] **Step 3: Implement** `planFormat.ts`. Validation rules: `version` is an integer from 1 to `PLAN_FORMAT_VERSION`; `id` and `name` are non-empty strings; `latitude`/`longitude` are finite numbers; `nameSource` is one of the four values; `stops` is an array. Validate by hand with small type guards (`isWaypoint`, `isPosition`; `place` optional, checked loosely as an object); no schema library. Pending waypoints are mapped with `nameFor(null, position)`. Build the result with `withEnds` so missing ends stay absent.
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: versioned plan format`.
 
 ### Task 3: Plan storage and store with an initial plan
 
