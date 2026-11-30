@@ -81,4 +81,15 @@ describe('planFormat', () => {
     expect(parsePlan(stored({ stops: [{ ...thun, position: { latitude: '46', longitude: 7 } }] }))).toBeUndefined();
     expect(parsePlan(stored({ destination: { ...bern, position: { latitude: 46, longitude: null } }, stops: [] }))).toBeUndefined();
   });
+
+  it('rejects a latitude beyond the poles, which the map cannot show', () => {
+    expect(parsePlan(stored({ stops: [{ ...thun, position: { latitude: 95, longitude: 7 } }] }))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [{ ...thun, position: { latitude: -90.5, longitude: 7 } }] }))).toBeUndefined();
+  });
+
+  it('accepts a longitude beyond ±180, as the map reports on its world copies', () => {
+    const east = { ...thun, position: { latitude: 46.76, longitude: 367.63 } };
+
+    expect(parsePlan(stored({ stops: [east] }))?.stops).toEqual([east]);
+  });
 });

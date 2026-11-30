@@ -57,8 +57,14 @@ function isWaypoint(value: unknown): value is Waypoint {
   );
 }
 
+/** Whether the value is a position the map can show: any finite longitude, a latitude between the poles. */
 function isPosition(value: unknown): value is Position {
-  return isRecord(value) && Number.isFinite(value.latitude) && Number.isFinite(value.longitude);
+  return (
+    isRecord(value) &&
+    Number.isFinite(value.longitude) &&
+    Number.isFinite(value.latitude) &&
+    Math.abs(value.latitude as number) <= 90
+  );
 }
 
 function isFilledString(value: unknown): boolean {
