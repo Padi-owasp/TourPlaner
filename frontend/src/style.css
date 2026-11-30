@@ -25,6 +25,8 @@ body {
 
 .sidebar {
   flex: 0 0 300px;
+  /* Keeps the width fixed when field buttons appear, so the map does not shift under the pointer. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -433,4 +435,9 @@ button:focus-visible {
 
 .tour-view-control button:disabled svg {
   opacity: 0.3;
+}
+
+/* A precise pointer for picking points. One class more than the MapLibre rule, so the grabbing hand of its :active rule still wins. */
+.maplibregl-map .maplibregl-canvas-container.maplibregl-interactive {
+  cursor: crosshair;
 }
