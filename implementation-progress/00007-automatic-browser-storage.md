@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** Every plan change is written to `localStorage`; reopening the tool restores the plan, draws its pins and fields, and shows the whole tour on the map.
 
@@ -147,5 +147,10 @@
   - Handbook chapter 1: a short paragraph "Your tour is saved automatically in this browser; reopening the tool shows it again." No screenshot.
   - `docs/architecture.md`: extend the `frontend/` line under "Modules" (which already says it owns saving and loading): the plan is kept in browser storage in the versioned plan format.
   - Epic S2.1: `Status: done`.
-- [ ] **Step 4: Mark this plan `Status: finished`.**
-- [ ] **Step 5: Commit** `feat: S2.1 browser test and documentation`.
+- [x] **Step 4: Mark this plan `Status: finished`.**
+- [x] **Step 5: Commit** `feat: S2.1 browser test and documentation`.
+
+## Outcome
+
+- Final review: one important finding fixed (a stored latitude beyond ±90 would have stopped the map from opening; such documents are now rejected). Longitudes are not range-checked, as the map reports values beyond ±180 on its world copies.
+- Deferred minors: duplicate ids in a stored document are accepted; unknown extra waypoint properties are kept; a malformed `place` object is accepted; rename/move after a reload are covered by unit tests only. All need tampered data today; revisit with the import in S2.3.
