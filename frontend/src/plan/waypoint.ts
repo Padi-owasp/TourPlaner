@@ -31,12 +31,14 @@ export function nameFor(place: Place | null, position: Position): string {
   return place ? `near ${place.name}` : `${degrees(position.latitude)}, ${degrees(position.longitude)}`;
 }
 
+/** Time of this page load; it sets the ids made now apart from those made in earlier page loads. */
+const PAGE_STAMP = Date.now().toString(36);
 let lastId = 0;
 
-/** Returns a new waypoint id, unique within the page. */
+/** Returns a new waypoint id: the page-load stamp and a counter, unique also across page loads. */
 export function newId(): string {
   lastId += 1;
-  return `wp-${lastId}`;
+  return `${PAGE_STAMP}-${lastId}`;
 }
 
 /** Creates a waypoint on a place chosen by search, named after it. */

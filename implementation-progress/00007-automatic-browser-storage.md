@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** in progress
 
 **Goal:** Every plan change is written to `localStorage`; reopening the tool restores the plan, draws its pins and fields, and shows the whole tour on the map.
 
@@ -42,11 +42,11 @@
 **Interfaces:**
 - Produces: `newId(): string` — `<page stamp>-<counter>`.
 
-- [ ] **Step 1: Change the tests.** Replace "hands out distinct ids from a counter" with "hands out ids that share the page stamp and count up": two calls match `/^[0-9a-z]+-\d+$/`, have the same part before the `-`, and the counter of the second is the first's plus 1. In "turns a searched place into a waypoint…" and "creates a pending waypoint…", expect `id: expect.any(String)` instead of `/^wp-\d+$/`. (The literal ids `'wp-unknown'`, `'wp-a'` in other tests stay.)
-- [ ] **Step 2: Run** `npm test -- waypoint` in `frontend/` → the new test fails.
-- [ ] **Step 3: Implement** a module constant `PAGE_STAMP = Date.now().toString(36)` and `newId()` returning `${PAGE_STAMP}-${counter}`; update its TSDoc (unique, also across page loads).
-- [ ] **Step 4: Run** `npm test` in `frontend/` → all pass.
-- [ ] **Step 5: Commit** `feat: waypoint ids unique across page loads`.
+- [x] **Step 1: Change the tests.** Replace "hands out distinct ids from a counter" with "hands out ids that share the page stamp and count up": two calls match `/^[0-9a-z]+-\d+$/`, have the same part before the `-`, and the counter of the second is the first's plus 1. Also "starts the ids of every page load with the time of that load" (module loaded twice under fake timers). In "turns a searched place into a waypoint…" and "creates a pending waypoint…", expect `id: expect.any(String)` instead of `/^wp-\d+$/`. (The literal ids `'wp-unknown'`, `'wp-a'` in other tests stay.)
+- [x] **Step 2: Run** `npm test -- waypoint` in `frontend/` → the new test fails.
+- [x] **Step 3: Implement** a module constant `PAGE_STAMP = Date.now().toString(36)` and `newId()` returning `${PAGE_STAMP}-${counter}`; update its TSDoc (unique, also across page loads).
+- [x] **Step 4: Run** `npm test` in `frontend/` → all pass.
+- [x] **Step 5: Commit** `feat: waypoint ids unique across page loads`.
 
 ### Task 2: Plan format
 
