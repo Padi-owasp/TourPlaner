@@ -32,6 +32,12 @@ describe('planStore', () => {
     expect(createPlanStore().plan()).toEqual({ stops: [] });
   });
 
+  it('starts with the given plan', () => {
+    const initial = { start: zurich, stops: [bern] };
+
+    expect(createPlanStore(initial).plan()).toBe(initial);
+  });
+
   it('sets the start and the destination', () => {
     store.setEnd('start', zurich);
     store.setEnd('destination', bern);

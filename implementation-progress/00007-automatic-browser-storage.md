@@ -92,7 +92,7 @@
   - `interface PlanStorage { load(): Plan | undefined; keep(store: PlanStore): void }` — `keep` writes the plan on every store change (not immediately).
   - `createPlanStorage(storage: () => Storage): PlanStorage` — the storage is fetched lazily because accessing `window.localStorage` can itself throw.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - planStore: "starts with the given plan": `createPlanStore({ stops: [bern] }).plan().stops` is `[bern]`.
   - planStorage (use jsdom's `localStorage`, cleared in `beforeEach`):
     - "loads nothing when nothing is stored" → `undefined`.
@@ -101,10 +101,10 @@
     - "stores the plan after every change": `keep(store)`, `store.setEnd('start', bern)` → stored text parses to a plan with start `bern`; then `store.addStop(0, thun)` → stops `[thun]`.
     - "leaves unreadable stored data untouched until the first change": stored `'{'`, `load()` and `keep(store)` → still `'{'`; after `store.setEnd(...)` it is replaced.
     - "works without storage when access throws": `createPlanStorage(() => { throw new Error() })` → `load()` is `undefined`, `keep(store)` and a later change do not throw; likewise a `Storage` whose `setItem` throws (quota).
-- [ ] **Step 2: Run** `npm test -- planStor` → fails.
-- [ ] **Step 3: Implement** `createPlanStore(initial)` and `planStorage.ts` (each storage access in its own try/catch).
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: keep the plan in browser storage`.
+- [x] **Step 2: Run** `npm test -- planStor` → fails.
+- [x] **Step 3: Implement** `createPlanStore(initial)` and `planStorage.ts` (each storage access in its own try/catch).
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: keep the plan in browser storage`.
 
 ### Task 4: Start on the stored tour
 
