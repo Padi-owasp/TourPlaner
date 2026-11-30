@@ -1,4 +1,4 @@
-import type { LngLatBoundsLike, Map as MapLibreMap, PaddingOptions } from 'maplibre-gl';
+import type { FitBoundsOptions, LngLatBoundsLike, Map as MapLibreMap, PaddingOptions } from 'maplibre-gl';
 import type { Position } from '../plan/waypoint';
 
 /** Zoom level used when centring the map on a chosen place. */
@@ -56,7 +56,8 @@ export function createMapNavigator(map: NavigableMap): MapNavigator {
         return;
       }
       rememberCurrentView();
-      map.fitBounds(boundsOf(positions), { padding: TOUR_PADDING, maxZoom: PLACE_ZOOM });
+      const { bounds, fitBoundsOptions } = tourFit(positions);
+      map.fitBounds(bounds, fitBoundsOptions);
     },
     back: () => {
       if (previous) {
@@ -71,6 +72,11 @@ export function createMapNavigator(map: NavigableMap): MapNavigator {
       return () => listeners.delete(listener);
     },
   };
+}
+
+/** How the map shows a whole tour: the bounds of its positions, with a margin and the place zoom as limit. */
+export function tourFit(positions: Position[]): { bounds: LngLatBoundsLike; fitBoundsOptions: FitBoundsOptions } {
+  return { bounds: boundsOf(positions), fitBoundsOptions: { padding: TOUR_PADDING, maxZoom: PLACE_ZOOM } };
 }
 
 function boundsOf(positions: Position[]): LngLatBoundsLike {

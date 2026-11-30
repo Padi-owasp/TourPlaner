@@ -118,15 +118,15 @@
   - `tourFit(positions: Position[]): { bounds: LngLatBoundsLike; fitBoundsOptions: FitBoundsOptions }` in `mapNavigator.ts` — bounds of the positions with `TOUR_PADDING` and `maxZoom: PLACE_ZOOM`; `zoomToTour` uses it.
   - `createMap(container: HTMLElement, tour: Position[] = []): MapLibreMap` — with positions it passes `tourFit(tour)` as the MapLibre `bounds`/`fitBoundsOptions` options instead of `INITIAL_VIEW`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - mapNavigator: "fits the tour with the margin and the place zoom as limit": `tourFit([zurich, bern])` → bounds `[[7.45, 46.95], [8.54, 47.37]]`, `fitBoundsOptions` `{ padding: { top: 90, right: 100, bottom: 60, left: 60 }, maxZoom: 11 }`. Existing `zoomToTour` tests stay green.
   - mapNavigator: "fits a single position at the place zoom": `tourFit([bern])` → bounds `[[7.45, 46.95], [7.45, 46.95]]`, `maxZoom: 11`.
   - waypointPins: "draws the pins of the initial plan without centring": store created with start (from search), one stop and destination → after `syncWaypointPins`, three pins of the right kinds (stop number 1) and the navigator's `centerOn` not called.
-- [ ] **Step 2: Run** `npm test -- mapNavigator waypointPins` → fail.
-- [ ] **Step 3: Implement** `tourFit`, `createMap(container, tour)` and the initial draw: pull the subscriber of `syncWaypointPins` into `draw(plan: Plan, centre: boolean)`, call it once with `store.plan()` and `centre = false`, then subscribe with `centre = true`; update its TSDoc (restored pins leave the map where it is).
-- [ ] **Step 4: Wire `main.ts`:** `const storage = createPlanStorage(() => window.localStorage)`; `const store = createPlanStore(storage.load())`; `storage.keep(store)`; `createMap(shell.map, waypointsInOrder(store.plan()).map((w) => w.position))`.
-- [ ] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
-- [ ] **Step 6: Commit** `feat: reopen on the stored tour`.
+- [x] **Step 2: Run** `npm test -- mapNavigator waypointPins` → fail.
+- [x] **Step 3: Implement** `tourFit`, `createMap(container, tour)` and the initial draw: pull the subscriber of `syncWaypointPins` into `draw(plan: Plan, centre: boolean)`, call it once with `store.plan()` and `centre = false`, then subscribe with `centre = true`; update its TSDoc (restored pins leave the map where it is).
+- [x] **Step 4: Wire `main.ts`:** `const storage = createPlanStorage(() => window.localStorage)`; `const store = createPlanStore(storage.load())`; `storage.keep(store)`; `createMap(shell.map, waypointsInOrder(store.plan()).map((w) => w.position))`.
+- [x] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
+- [x] **Step 6: Commit** `feat: reopen on the stored tour`.
 
 ### Task 5: Browser test and documentation
 

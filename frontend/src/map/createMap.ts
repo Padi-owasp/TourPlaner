@@ -8,20 +8,21 @@ import {
   cyclingOverlayLayer,
   cyclingOverlaySource,
 } from './mapConfig';
+import { tourFit } from './mapNavigator';
+import type { Position } from '../plan/waypoint';
 
 // Vite does not bundle MapLibre's worker on its own; point MapLibre to the emitted file.
 setWorkerUrl(workerUrl);
 
 /**
- * Creates the map in the given container: base map, start view, zoom buttons,
- * scale bar and the cycling route overlay on top.
+ * Creates the map in the given container: base map, zoom buttons, scale bar and the cycling route
+ * overlay on top. It starts on the whole tour given by its positions, or on the start view without any.
  */
-export function createMap(container: HTMLElement): MapLibreMap {
+export function createMap(container: HTMLElement, tour: Position[] = []): MapLibreMap {
   const map = new MapLibreMap({
     container,
     style: BASE_STYLE_URL,
-    center: INITIAL_VIEW.center,
-    zoom: INITIAL_VIEW.zoom,
+    ...(tour.length > 0 ? tourFit(tour) : INITIAL_VIEW),
     attributionControl: { compact: false },
   });
   map.addControl(new NavigationControl({ showCompass: false }));

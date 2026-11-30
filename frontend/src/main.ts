@@ -8,7 +8,8 @@ import { TourViewControl } from './map/tourViewControl';
 import { markerPins } from './map/markerPin';
 import { syncWaypointPins } from './map/waypointPins';
 import { createMapEditing } from './plan/mapEditing';
-import { createPlanStore } from './plan/planStore';
+import { createPlanStorage } from './plan/planStorage';
+import { createPlanStore, waypointsInOrder } from './plan/planStore';
 import { createAboutDialog } from './ui/aboutDialog';
 import { renderHeader } from './ui/header';
 import { renderWaypointPanel } from './ui/waypointPanel';
@@ -18,9 +19,14 @@ const shell = renderAppShell(app);
 const about = createAboutDialog(() => fetchAppInfo());
 shell.headerSlot.append(renderHeader(() => void about.open()));
 document.body.append(about.element);
-const store = createPlanStore();
+const storage = createPlanStorage(() => window.localStorage);
+const store = createPlanStore(storage.load());
+storage.keep(store);
 shell.sidebarContent.append(renderWaypointPanel(store, (query) => searchPlaces(query)));
-const map = createMap(shell.map);
+const map = createMap(
+  shell.map,
+  waypointsInOrder(store.plan()).map((waypoint) => waypoint.position),
+);
 const mapNavigator = createMapNavigator(map);
 map.addControl(new TourViewControl(store, mapNavigator), 'top-right');
 const mapEditing = createMapEditing(store, (position) => reversePlace(position));
