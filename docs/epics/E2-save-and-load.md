@@ -4,7 +4,7 @@ Keep the tour safe and continue later.
 
 ## S2.1 Automatic browser storage
 
-Status: open
+Status: done
 
 As a rider I want every change kept automatically so that closing the browser never loses my tour.
 

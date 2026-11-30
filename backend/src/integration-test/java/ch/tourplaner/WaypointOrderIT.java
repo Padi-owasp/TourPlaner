@@ -77,9 +77,9 @@ class WaypointOrderIT {
 
         dragToTop("Stop 1", "Start");
 
-        assertThat(field("Start")).hasValue("Thun");
-        assertThat(field("Stop 1")).hasValue("Zürich");
-        assertThat(field("Destination")).hasValue("Bern");
+        assertThat(map.field("Start")).hasValue("Thun");
+        assertThat(map.field("Stop 1")).hasValue("Zürich");
+        assertThat(map.field("Destination")).hasValue("Bern");
         assertThat(page.locator(".waypoint-pin--start")).hasCount(1);
         assertThat(page.locator(".waypoint-pin--stop")).hasCount(1);
         assertThat(page.locator(".waypoint-pin--stop")).hasText("1");
@@ -93,9 +93,9 @@ class WaypointOrderIT {
 
         dragToBottom("Start", "Destination");
 
-        assertThat(field("Start")).hasValue("Thun");
-        assertThat(field("Stop 1")).hasValue("Bern");
-        assertThat(field("Destination")).hasValue("Zürich");
+        assertThat(map.field("Start")).hasValue("Thun");
+        assertThat(map.field("Stop 1")).hasValue("Bern");
+        assertThat(map.field("Destination")).hasValue("Zürich");
     }
 
     /** The handle sits left of its field's input, level with it. */
@@ -104,7 +104,7 @@ class WaypointOrderIT {
         map.choosePlace("Start", "Zürich");
 
         var handle = handle("Start").boundingBox();
-        var row = group("Start").locator(".place-search__row").boundingBox();
+        var row = map.group("Start").locator(".place-search__row").boundingBox();
         assertEquals(row.y + row.height / 2, handle.y + handle.height / 2, 1.0);
         assertTrue(handle.x + handle.width <= row.x, "handle left of the input");
     }
@@ -113,14 +113,14 @@ class WaypointOrderIT {
     @Test
     void emptyDestinationStaysEmpty() {
         map.choosePlace("Start", "Zürich");
-        addStop("Thun");
+        map.addStop("Thun");
         assertThat(handle("Destination")).isHidden();
 
         dragToBottom("Start", "Destination");
 
-        assertThat(field("Start")).hasValue("Thun");
-        assertThat(field("Stop 1")).hasValue("Zürich");
-        assertThat(field("Destination")).hasValue("");
+        assertThat(map.field("Start")).hasValue("Thun");
+        assertThat(map.field("Stop 1")).hasValue("Zürich");
+        assertThat(map.field("Destination")).hasValue("");
         assertThat(page.locator(".waypoint-pin--destination")).hasCount(0);
     }
 
@@ -129,10 +129,10 @@ class WaypointOrderIT {
     void removingStartPromotesFirstStop() {
         planZurichThunBern();
 
-        group("Start").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Remove").setExact(true)).click();
+        map.group("Start").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Remove").setExact(true)).click();
 
-        assertThat(field("Start")).hasValue("Thun");
-        assertThat(field("Stop 1")).hasCount(0);
+        assertThat(map.field("Start")).hasValue("Thun");
+        assertThat(map.field("Stop 1")).hasCount(0);
         assertThat(page.locator(".waypoint-pin--stop")).hasCount(0);
         assertThat(page.locator(".waypoint-pin--start")).hasCount(1);
     }
@@ -141,71 +141,50 @@ class WaypointOrderIT {
     @Test
     void dragWhileEmptyStopFieldIsOpen() {
         planZurichThunBern();
-        addStopButtons().last().click();
-        assertThat(field("Stop 2")).isFocused();
+        map.addStopButtons().last().click();
+        assertThat(map.field("Stop 2")).isFocused();
 
         dragToTop("Stop 1", "Start");
 
-        assertThat(field("Start")).hasValue("Thun");
-        assertThat(field("Stop 1")).hasValue("Zürich");
-        assertThat(field("Stop 2")).hasCount(0);
+        assertThat(map.field("Start")).hasValue("Thun");
+        assertThat(map.field("Stop 1")).hasValue("Zürich");
+        assertThat(map.field("Stop 2")).hasCount(0);
     }
 
     /** Starting a drag closes an open empty stop field above the dragged one, which then moves up; the drop still lands. */
     @Test
     void dragWhileEmptyStopFieldIsOpenAbove() {
         planZurichThunBern();
-        addStopButtons().first().click();
-        assertThat(field("Stop 1")).isFocused();
-        assertThat(field("Stop 2")).hasValue("Thun");
+        map.addStopButtons().first().click();
+        assertThat(map.field("Stop 1")).isFocused();
+        assertThat(map.field("Stop 2")).hasValue("Thun");
 
         dragToTop("Stop 2", "Start");
 
-        assertThat(field("Start")).hasValue("Thun");
-        assertThat(field("Stop 1")).hasValue("Zürich");
-        assertThat(field("Stop 2")).hasCount(0);
+        assertThat(map.field("Start")).hasValue("Thun");
+        assertThat(map.field("Stop 1")).hasValue("Zürich");
+        assertThat(map.field("Stop 2")).hasCount(0);
     }
 
     private void planZurichThunBern() {
         map.choosePlace("Start", "Zürich");
         map.choosePlace("Destination", "Bern");
-        addStop("Thun");
-    }
-
-    private void addStop(String place) {
-        addStopButtons().last().click();
-        Locator stop = field("Stop " + (page.locator(".waypoint-pin--stop").count() + 1));
-        stop.fill(place);
-        stop.press("Enter");
-        map.pickOption(place);
-        assertThat(stop).hasValue(place);
+        map.addStop("Thun");
     }
 
     private void dragToTop(String from, String to) {
-        Locator target = group(to);
+        Locator target = map.group(to);
         var box = target.boundingBox();
         handle(from).dragTo(target, new Locator.DragToOptions().setTargetPosition(box.width / 2, 2));
     }
 
     private void dragToBottom(String from, String to) {
-        Locator target = group(to);
+        Locator target = map.group(to);
         var box = target.boundingBox();
         handle(from).dragTo(target, new Locator.DragToOptions().setTargetPosition(box.width / 2, box.height - 2));
     }
 
-    private Locator addStopButtons() {
-        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop"));
-    }
-
     private Locator handle(String label) {
-        return group(label).locator(".place-search__handle");
-    }
-
-    private Locator group(String label) {
-        return page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName(label).setExact(true));
-    }
-
-    private Locator field(String label) {
-        return page.getByLabel(label, new Page.GetByLabelOptions().setExact(true));
+        return map.group(label).locator(".place-search__handle");
     }
 }

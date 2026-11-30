@@ -4,7 +4,7 @@ TourPlaner is one application: a Quarkus backend serves a TypeScript map fronten
 
 ## Modules
 
-- `frontend/` — map UI (MapLibre GL). Owns the plan, editing, saving and loading.
+- `frontend/` — map UI (MapLibre GL). Owns the plan, editing, saving and loading. The plan is kept in the browser storage after every change, in the same versioned plan format that the plan file uses.
 - `backend/` — REST API that wraps external services. Contains no plan state.
 
 The frontend is built into the backend, so one process serves everything.
@@ -64,6 +64,9 @@ flowchart LR
     TV -->|zoom to tour, back| Nav
     Nav -->|can go back| TV
     Nav -->|moves| Map[Map]
+    Store -->|notifies| Storage[Plan storage]
 ```
+
+At start-up the plan storage reads the kept plan before anything is drawn: the store starts with it, the map opens on the whole tour, and the pins are drawn without moving the map. Unreadable kept data, or data of a newer format version, is ignored and only replaced by the next change. Waypoint ids combine the time the page was loaded with a counter, so ids made now never clash with kept ones.
 
 Checkpoint at epic E4: if redrawing by hand becomes unwieldy, the rendering layer moves to Preact; the store and the plan stay unchanged.

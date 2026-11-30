@@ -138,12 +138,12 @@
 - Consumes: `MapPage` helpers (`newContextWithFakeTiles`, `choosePlace`, `pickOption`, `awaitSettled`, `awaitCondition`, `tip`), the fake Nominatim used by `WaypointsIT`.
 - Produces (moved into `MapPage`, used by `WaypointsIT`, `WaypointOrderIT` and `PlanStorageIT`): `addStop(String place)`, `field(String label)`, `addStopButtons()` from `WaypointOrderIT`; `insideMap(Locator pin)`, `assertClearOfMapControls(Locator pin, String name)`, `mapCentre()` from `WaypointsIT`.
 
-- [ ] **Step 1: Write the browser tests** (set-up as in `WaypointsIT`; each test gets a fresh context, hence empty storage). Move the helpers listed under "Produces" into `MapPage` first and switch the existing tests to them.
+- [x] **Step 1: Write the browser tests** (set-up as in `WaypointsIT`; each test gets a fresh context, hence empty storage). Move the helpers listed under "Produces" into `MapPage` first and switch the existing tests to them.
   - `reloadRestoresTourAndShowsIt`: choose start Zürich and destination Bern, add the stop Thun; `page.reload()`; the Start, Stop 1 and Destination fields show the names; one start, one stop (number 1) and one destination pin; all three pins inside the map and clear of the map controls; "Back to previous view" is disabled.
   - `restoredStopCanBeRemoved`: same tour, reload, remove the stop with its ✕; reload again → only start and destination remain.
   - `emptyPlanStartsOnEurope`: reload without waypoints → no pins, no "Zoom to whole tour" button.
-- [ ] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (they need Task 4; if a test fails, fix the code, not the test).
-- [ ] **Step 3: Documentation.**
+- [x] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (they need Task 4; if a test fails, fix the code, not the test).
+- [x] **Step 3: Documentation.**
   - Handbook chapter 1: a short paragraph "Your tour is saved automatically in this browser; reopening the tool shows it again." No screenshot.
   - `docs/architecture.md`: extend the `frontend/` line under "Modules" (which already says it owns saving and loading): the plan is kept in browser storage in the versioned plan format.
   - Epic S2.1: `Status: done`.

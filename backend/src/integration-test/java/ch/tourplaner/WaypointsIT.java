@@ -19,7 +19,6 @@ import java.net.URISyntaxException;
 import java.net.URL;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Verifies start and destination search, the waypoint pins and the tour view buttons in a real browser
@@ -109,10 +108,10 @@ class WaypointsIT {
         double[] before = MapPage.tip(destination);
 
         zoomToTour.click();
-        map.awaitCondition(() -> insideMap(start) && insideMap(destination), "both pins to be inside the map");
+        map.awaitCondition(() -> map.insideMap(start) && map.insideMap(destination), "both pins to be inside the map");
         map.awaitSettled(destination);
-        assertClearOfMapControls(start, "Start pin");
-        assertClearOfMapControls(destination, "Destination pin");
+        map.assertClearOfMapControls(start, "Start pin");
+        map.assertClearOfMapControls(destination, "Destination pin");
 
         back.click();
         map.awaitSettled(destination);
@@ -132,29 +131,8 @@ class WaypointsIT {
     private void awaitCentred(Locator pin, String what) {
         map.awaitCondition(() -> {
             double[] tip = MapPage.tip(pin);
-            double[] centre = mapCentre();
+            double[] centre = map.mapCentre();
             return tip != null && MapPage.isNear(tip, centre, CENTRE_TOLERANCE);
         }, what);
-    }
-
-    private double[] mapCentre() {
-        var box = page.locator("#map").boundingBox();
-        return new double[] {box.x + box.width / 2, box.y + box.height / 2};
-    }
-
-    private boolean insideMap(Locator pin) {
-        double[] tip = MapPage.tip(pin);
-        var mapBox = page.locator("#map").boundingBox();
-        return tip != null
-                && tip[0] >= mapBox.x && tip[0] <= mapBox.x + mapBox.width
-                && tip[1] >= mapBox.y && tip[1] <= mapBox.y + mapBox.height;
-    }
-
-    private void assertClearOfMapControls(Locator pin, String name) {
-        var controls = page.locator(".maplibregl-ctrl-top-right").boundingBox();
-        var box = pin.boundingBox();
-        boolean overlaps = box.x < controls.x + controls.width && controls.x < box.x + box.width
-                && box.y < controls.y + controls.height && controls.y < box.y + box.height;
-        assertFalse(overlaps, name + " overlaps the map controls");
     }
 }
