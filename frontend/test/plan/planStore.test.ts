@@ -184,7 +184,7 @@ describe('planStore', () => {
     store.remove(zurich.id);
 
     expect(listener).toHaveBeenCalledTimes(5);
-    expect(listener).toHaveBeenLastCalledWith(store.plan());
+    expect(listener).toHaveBeenLastCalledWith(store.plan(), 'edit');
   });
 
   it('ignores changes of unknown waypoints without notifying', () => {
@@ -251,5 +251,27 @@ describe('planStore', () => {
 
     expect(before).toEqual({ stops: [] });
     expect(store.plan()).not.toBe(before);
+  });
+
+  it('loads a whole plan and tells it is a load', () => {
+    store.setEnd('start', bern);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    const loaded = { start: zurich, stops: [thun] };
+
+    store.load(loaded);
+
+    expect(store.plan()).toBe(loaded);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith(loaded, 'load');
+  });
+
+  it('tells edits as edits', () => {
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.setEnd('start', zurich);
+
+    expect(listener).toHaveBeenCalledWith(store.plan(), 'edit');
   });
 });

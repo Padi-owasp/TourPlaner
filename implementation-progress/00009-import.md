@@ -66,16 +66,16 @@
 **Interfaces:**
 - Produces: `type ChangeCause = 'edit' | 'load'`; `PlanStore.load(plan: Plan): void` (replaces the whole plan; notifies with `'load'`, nobody if it is the same object); `PlanStore.subscribe(listener: (plan: Plan, cause: ChangeCause) => void): () => void` — all existing operations notify with `'edit'`. Existing listeners taking only `plan` stay valid.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - planStore "loads a whole plan and tells it is a load": store with start Bern; `load({ start: zurich, stops: [thun] })` → `plan()` equals it; listener called once with `(that plan, 'load')`.
   - planStore "tells edits as edits": `setEnd` → listener called with `(plan, 'edit')`.
   - waypointPins "draws the pins of a loaded plan without centring": store with a pin; `load` of a plan with two `nameSource: 'search'` waypoints → old pin removed, two pins added, `centerOn` not called.
   - waypointPins "does not centre when a loaded waypoint has the id of a shown one": shown search waypoint; `load` of a plan whose waypoint has the same id but a new `place` object (as after re-importing an exported file) → `centerOn` not called.
   - Update the existing planStore test "notifies subscribers once per change" to `toHaveBeenLastCalledWith(store.plan(), 'edit')`.
-- [ ] **Step 2: Run** `npm test -- planStore waypointPins` → fails.
-- [ ] **Step 3: Implement** `load` and the cause in `publish`; in `waypointPins` subscribe with `(plan, cause) => draw(plan, cause === 'edit')` and skip the `isNewlySearched` centring in `update` for loads (pass the flag through). Update the TSDoc of `syncWaypointPins`: waypoints of a loaded plan leave the map where it is.
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: load a whole plan into the store`.
+- [x] **Step 2: Run** `npm test -- planStore waypointPins` → fails.
+- [x] **Step 3: Implement** `load` and the cause in `publish`; in `waypointPins` subscribe with `(plan, cause) => draw(plan, cause === 'edit')` and skip the `isNewlySearched` centring in `update` for loads (pass the flag through). Update the TSDoc of `syncWaypointPins`: waypoints of a loaded plan leave the map where it is.
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: load a whole plan into the store`.
 
 ### Task 3: Map shows a loaded tour
 

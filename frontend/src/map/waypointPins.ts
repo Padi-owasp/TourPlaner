@@ -20,8 +20,8 @@ type ShownPin = { waypoint: Waypoint; kind: PinKind; pin: Pin };
 /**
  * Keeps one pin per waypoint in line with the plan: pins follow moved waypoints and are renumbered
  * when the stops change. The map is centred only on a waypoint that has just been chosen by search;
- * waypoints set, moved or renamed on the map, and those of the plan the store starts with, leave it
- * where it is.
+ * waypoints set, moved or renamed on the map, those of the plan the store starts with and those of a
+ * loaded plan leave it where it is.
  */
 export function syncWaypointPins(store: PlanStore, navigator: MapNavigator, addPin: AddPin): void {
   const shown = new Map<string, ShownPin>();
@@ -32,7 +32,7 @@ export function syncWaypointPins(store: PlanStore, navigator: MapNavigator, addP
     for (const [id, entry] of shown) {
       const next = wanted.find((candidate) => candidate.waypoint.id === id);
       if (next) {
-        update(entry, next);
+        update(entry, next, centre);
       } else {
         entry.pin.remove();
         shown.delete(id);
@@ -49,10 +49,10 @@ export function syncWaypointPins(store: PlanStore, navigator: MapNavigator, addP
   };
 
   draw(store.plan(), false);
-  store.subscribe((plan) => draw(plan, true));
+  store.subscribe((plan, cause) => draw(plan, cause === 'edit'));
 
-  /** Brings a shown pin in line with its waypoint and kind in the new plan. */
-  const update = (entry: ShownPin, next: { waypoint: Waypoint; kind: PinKind }): void => {
+  /** Brings a shown pin in line with its waypoint and kind in the new plan; centres on a newly searched place if asked. */
+  const update = (entry: ShownPin, next: { waypoint: Waypoint; kind: PinKind }, centre: boolean): void => {
     const earlier = entry.waypoint;
     if (!samePosition(next.waypoint.position, earlier.position)) {
       entry.pin.setPosition(next.waypoint.position);
@@ -60,7 +60,7 @@ export function syncWaypointPins(store: PlanStore, navigator: MapNavigator, addP
     if (pinKey(next.kind) !== pinKey(entry.kind)) {
       entry.pin.setKind(next.kind);
     }
-    if (isNewlySearched(next.waypoint, earlier)) {
+    if (centre && isNewlySearched(next.waypoint, earlier)) {
       navigator.centerOn(next.waypoint.position);
     }
     entry.waypoint = next.waypoint;
