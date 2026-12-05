@@ -28,7 +28,7 @@
 1. **Date just before midnight** is the local day, not the UTC day. Test in Task 1: "uses the local date".
 2. **A name that is only `near ` or only forbidden characters** must not produce `-Bern_…` or `_2026-…`. Test in Task 1: "treats a name that is empty after cleaning as not set".
 3. **A name lookup still running at export** must not put `Looking up name…` into the file name. Test in Task 1: "names an end whose lookup is still running by its coordinates".
-4. **Object URL leak / download not starting in Firefox or Safari** — the anchor is attached to the document for the click and removed afterwards; the URL is revoked in a `setTimeout(…, 0)` after the click (immediate revoking can cancel the download in some browsers). Test in Task 2.
+4. **Object URL leak / download not starting in Firefox or Safari** — the anchor is attached to the document for the click and removed afterwards; the URL is revoked 40 s after the click (browsers may read the file only after the click, e.g. while asking where to save it). Test in Task 2.
 5. **Menu keyboard focus** — after Export, the focus is back on the Menu button (as for About). Test in Task 3.
 
 ---
@@ -73,7 +73,7 @@
   - "downloads the text under the file name": after `downloadText('a.TourPlaner', '{"x":1}', 'application/json')` → click called once with `download === 'a.TourPlaner'`, `href === 'blob:test'`, `isConnected === true`; the Blob passed to `createObjectURL` has `type 'application/json'` and text `'{"x":1}'` (`await blob.text()`).
   - "cleans up after the download": no `a` left in `document.body`; `revokeObjectURL` not called yet; after `vi.runAllTimers()` called once with `'blob:test'`.
 - [x] **Step 2: Run** `npm test -- download` → fails.
-- [x] **Step 3: Implement** `downloadText`: Blob, object URL, hidden anchor appended to `document.body`, click, remove, revoke in `setTimeout(…, 0)`.
+- [x] **Step 3: Implement** `downloadText`: Blob, object URL, hidden anchor appended to `document.body`, click, remove, revoke after 40 s.
 - [x] **Step 4: Run** `npm test` → all pass.
 - [x] **Step 5: Commit** `feat: download helper`.
 
@@ -120,3 +120,8 @@
   - Epic S2.2: `Status: done`.
 - [x] **Step 5: Mark this plan `Status: finished`.**
 - [x] **Step 6: Commit** `feat: S2.2 browser test and documentation`.
+
+## Outcome
+
+- Final review: no critical findings. One finding fixed: the download URL was revoked right after the click, which can break the download in browsers that read the file later (e.g. Firefox asking where to save). It is now revoked after 40 s.
+- Deferred minors: the 23:59 case of "uses the local date" does not itself catch a UTC date in UTC+14 (the other cases do); `near ` is also dropped from names the rider typed, while the spec mentions map lookups; very long names (Nominatim's full address as fallback) can exceed file name limits.

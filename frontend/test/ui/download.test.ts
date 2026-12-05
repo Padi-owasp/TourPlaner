@@ -35,8 +35,9 @@ describe('downloadText', () => {
     downloadText('a.TourPlaner', '{}', 'application/json');
 
     expect(document.body.querySelector('a')).toBeNull();
+    vi.advanceTimersByTime(39_999);
     expect(revokeObjectURL).not.toHaveBeenCalled();
-    vi.runAllTimers();
+    vi.advanceTimersByTime(1);
     expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith('blob:test');
   });
 });
