@@ -182,13 +182,13 @@
   - `sectionEditor.ts`: `createSectionEditor(route: RouteData, from: Position, to: Position): SectionEditor` with `start(): RoutePoint`, `end(): RoutePoint`, `moveStart(to: Position): void`, `moveEnd(to: Position): void`, `line(): LngLat[]`, `canApply(): boolean`, `section(): Section` (line rounded to 5 decimals).
     - Start at `snap(from)`; end at `snap(to, partOf(start))`. `moveEnd` snaps within the start's part; `moveStart` snaps anywhere and, if the part changes, moves the end to `snap(to, newPart)`. `canApply` is false when both handles are less than 1 m apart.
 
-- [ ] **Step 1: Write the failing tests** (small synthetic lines near 47°N, metres via Turf):
+- [x] **Step 1: Write the failing tests** (small synthetic lines near 47°N, metres via Turf):
   - network: `snaps to the nearest line`; `connects line ends closer than 20 m`; `does not connect ends 30 m apart` (two parts); `connects an end to the middle of a segment` (T-junction, nearest vertex 200 m away); `finds the shortest way through a branch` (a loop with a short and a long side → path length ≈ short side); `returns the way from start to end also when the end lies before the start` (path starts at `from`); `path on one segment is the piece between the points`; `snap restricted to a part`.
   - editor: `places the handles nearest to the leg's waypoints`; `moves the end along the route only`; `restricts the end to the start's part` (Review Focus 1); `moving the start to another part moves the end onto it`; `cannot apply with both handles on one spot`; `section carries the route and the rounded line`.
-- [ ] **Step 2: Run** `npm test` → fails.
-- [ ] **Step 3: Install** `npm install @turf/nearest-point-on-line@7.5.1 @turf/distance@7.5.1 @turf/helpers@7.5.1` and implement.
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: route network and section editor`.
+- [x] **Step 2: Run** `npm test` → fails.
+- [x] **Step 3: Install** `npm install @turf/nearest-point-on-line@7.5.1 @turf/distance@7.5.1 @turf/helpers@7.5.1` and implement.
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: route network and section editor`.
 
 ### Task 7: Leg mode controller and route API client (frontend)
 
