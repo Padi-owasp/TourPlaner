@@ -33,9 +33,9 @@ export interface PlanStore {
   subscribe(listener: (plan: Plan) => void): () => void;
 }
 
-/** Creates a store with an empty plan. */
-export function createPlanStore(): PlanStore {
-  let plan: Plan = { stops: [] };
+/** Creates a store holding the given plan, an empty one if none is given. */
+export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
+  let plan = initial;
   const listeners = new Set<(plan: Plan) => void>();
 
   const publish = (next: Plan): void => {

@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import type { Plan } from '../../src/plan/plan';
+import { parsePlan, serializePlan } from '../../src/plan/planFormat';
+import type { Waypoint } from '../../src/plan/waypoint';
+
+const zurich: Waypoint = {
+  id: 'a-1',
+  position: { latitude: 47.37, longitude: 8.54 },
+  name: 'Zürich',
+  nameSource: 'search',
+  place: { name: 'Zürich', type: 'City', area: 'Switzerland', latitude: 47.37, longitude: 8.54 },
+};
+const thun: Waypoint = { id: 'a-2', position: { latitude: 46.76, longitude: 7.63 }, name: 'near Thun', nameSource: 'lookup' };
+const home: Waypoint = { id: 'a-3', position: { latitude: 46.69, longitude: 7.68 }, name: 'Home', nameSource: 'rider' };
+const bern: Waypoint = { id: 'a-4', position: { latitude: 46.95, longitude: 7.45 }, name: 'Bern', nameSource: 'search' };
+
+/** Text of a stored document with the given plan part, in the current version unless given. */
+const stored = (plan: unknown, version: unknown = 1): string => JSON.stringify({ version, plan });
+
+describe('planFormat', () => {
+  it('reads back a serialized plan', () => {
+    const plan: Plan = { start: zurich, stops: [thun, home], destination: bern };
+
+    expect(parsePlan(serializePlan(plan))).toEqual(plan);
+  });
+
+  it('reads back an empty plan', () => {
+    const plan = parsePlan(serializePlan({ stops: [] }));
+
+    expect(plan).toEqual({ stops: [] });
+    expect(Object.keys(plan!)).toEqual(['stops']);
+  });
+
+  it('writes the format version', () => {
+    expect(JSON.parse(serializePlan({ stops: [] })).version).toBe(1);
+  });
+
+  it('names a waypoint by its coordinates when its lookup was still running', () => {
+    const pending = { id: 'a-5', position: { latitude: 46.6863, longitude: 7.6617 }, name: 'Looking up name…', nameSource: 'pending' };
+
+    expect(parsePlan(stored({ stops: [pending] }))?.stops).toEqual([
+      { id: 'a-5', position: { latitude: 46.6863, longitude: 7.6617 }, name: '46.6863, 7.6617', nameSource: 'lookup' },
+    ]);
+  });
+
+  it('rejects text that is not JSON', () => {
+    expect(parsePlan('{')).toBeUndefined();
+  });
+
+  it('rejects a newer format version', () => {
+    expect(parsePlan(stored({ stops: [] }, 2))).toBeUndefined();
+  });
+
+  it('rejects a document without version', () => {
+    expect(parsePlan(JSON.stringify({ plan: { stops: [] } }))).toBeUndefined();
+  });
+
+  it('rejects a version that is not a whole number from 1 on', () => {
+    expect(parsePlan(stored({ stops: [] }, 0))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [] }, 0.5))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [] }, '1'))).toBeUndefined();
+  });
+
+  it('rejects a plan whose stops are not a list', () => {
+    expect(parsePlan(stored({ stops: {} }))).toBeUndefined();
+  });
+
+  it('rejects a waypoint without position', () => {
+    const { position: _position, ...withoutPosition } = thun;
+
+    expect(parsePlan(stored({ start: withoutPosition, stops: [] }))).toBeUndefined();
+  });
+
+  it('rejects an unknown name source', () => {
+    expect(parsePlan(stored({ stops: [{ ...thun, nameSource: 'guess' }] }))).toBeUndefined();
+  });
+
+  it('rejects a waypoint with an empty id or a position that is not a finite number', () => {
+    expect(parsePlan(stored({ stops: [{ ...thun, id: '' }] }))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [{ ...thun, name: '' }] }))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [{ ...thun, position: { latitude: '46', longitude: 7 } }] }))).toBeUndefined();
+    expect(parsePlan(stored({ destination: { ...bern, position: { latitude: 46, longitude: null } }, stops: [] }))).toBeUndefined();
+  });
+
+  it('rejects a latitude beyond the poles, which the map cannot show', () => {
+    expect(parsePlan(stored({ stops: [{ ...thun, position: { latitude: 95, longitude: 7 } }] }))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [{ ...thun, position: { latitude: -90.5, longitude: 7 } }] }))).toBeUndefined();
+  });
+
+  it('accepts a longitude beyond ±180, as the map reports on its world copies', () => {
+    const east = { ...thun, position: { latitude: 46.76, longitude: 367.63 } };
+
+    expect(parsePlan(stored({ stops: [east] }))?.stops).toEqual([east]);
+  });
+});

@@ -10,9 +10,11 @@ Open TourPlaner in your web browser. It starts with a map of Switzerland and its
 
 *The map when TourPlaner opens: the panel on the left and Switzerland with the official cycle routes.*
 
+Your tour is saved automatically in this browser after every change; see [Saving and loading a tour](03-saving-and-loading.md).
+
 ## The left panel
 
-The panel on the left holds your tour. At the top are the menu button (three lines), the logo and the name TourPlaner. The menu leads to **About TourPlaner**, which shows the version. Below, the **Waypoints** section lets you choose a start and a destination; see [Waypoints](02-waypoints.md).
+The panel on the left holds your tour. At the top are the menu button (three lines), the logo and the name TourPlaner. The menu leads to **Export tour**, which saves your tour as a file, and to **About TourPlaner**, which shows the version. Below, the **Waypoints** section lets you choose a start and a destination; see [Waypoints](02-waypoints.md).
 
 ## The map
 

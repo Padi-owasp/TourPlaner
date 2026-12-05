@@ -20,12 +20,14 @@ type ShownPin = { waypoint: Waypoint; kind: PinKind; pin: Pin };
 /**
  * Keeps one pin per waypoint in line with the plan: pins follow moved waypoints and are renumbered
  * when the stops change. The map is centred only on a waypoint that has just been chosen by search;
- * waypoints set, moved or renamed on the map leave it where it is.
+ * waypoints set, moved or renamed on the map, and those of the plan the store starts with, leave it
+ * where it is.
  */
 export function syncWaypointPins(store: PlanStore, navigator: MapNavigator, addPin: AddPin): void {
   const shown = new Map<string, ShownPin>();
 
-  store.subscribe((plan) => {
+  /** Brings the shown pins in line with the plan; centres on newly shown waypoints found by search if asked. */
+  const draw = (plan: Plan, centre: boolean): void => {
     const wanted = pinsOf(plan);
     for (const [id, entry] of shown) {
       const next = wanted.find((candidate) => candidate.waypoint.id === id);
@@ -39,12 +41,15 @@ export function syncWaypointPins(store: PlanStore, navigator: MapNavigator, addP
     for (const { waypoint, kind } of wanted) {
       if (!shown.has(waypoint.id)) {
         shown.set(waypoint.id, { waypoint, kind, pin: addPin(waypoint, kind) });
-        if (waypoint.nameSource === 'search') {
+        if (centre && waypoint.nameSource === 'search') {
           navigator.centerOn(waypoint.position);
         }
       }
     }
-  });
+  };
+
+  draw(store.plan(), false);
+  store.subscribe((plan) => draw(plan, true));
 
   /** Brings a shown pin in line with its waypoint and kind in the new plan. */
   const update = (entry: ShownPin, next: { waypoint: Waypoint; kind: PinKind }): void => {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { syncWaypointPins } from '../../src/map/waypointPins';
+import { syncWaypointPins, type AddPin } from '../../src/map/waypointPins';
 import type { MapNavigator } from '../../src/map/mapNavigator';
 import type { Place } from '../../src/plan/place';
 import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
@@ -23,6 +23,7 @@ describe('syncWaypointPins', () => {
   let zurich: Waypoint;
   let bern: Waypoint;
   let thun: Waypoint;
+  let addPin: AddPin;
 
   beforeEach(() => {
     store = createPlanStore();
@@ -31,7 +32,7 @@ describe('syncWaypointPins', () => {
     zurich = waypointFromPlace(place('Zürich', 47.37, 8.54));
     bern = waypointFromPlace(place('Bern', 46.95, 7.45));
     thun = waypointFromPlace(place('Thun', 46.76, 7.63));
-    syncWaypointPins(store, navigator as unknown as MapNavigator, (waypoint, kind) => {
+    addPin = (waypoint, kind) => {
       events.push(`add ${label(kind)} ${waypoint.name}`);
       let shownKind = kind;
       return {
@@ -42,7 +43,17 @@ describe('syncWaypointPins', () => {
         },
         remove: () => void events.push(`remove ${label(shownKind)}`),
       };
-    });
+    };
+    syncWaypointPins(store, navigator as unknown as MapNavigator, addPin);
+  });
+
+  it('draws the pins of the initial plan without centring', () => {
+    const restored = createPlanStore({ start: zurich, stops: [thun], destination: bern });
+
+    syncWaypointPins(restored, navigator as unknown as MapNavigator, addPin);
+
+    expect(events).toEqual(['add start Zürich', 'add stop 1 Thun', 'add destination Bern']);
+    expect(navigator.centerOn).not.toHaveBeenCalled();
   });
 
   it('adds a start pin and centres the map on it', () => {

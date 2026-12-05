@@ -14,10 +14,11 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Helpers shared by the browser tests: a browser context with fake tile servers, place selection by
- * search and waiting for pins to settle.
+ * Helpers shared by the browser tests: a browser context with fake tile servers, the waypoint fields,
+ * place selection by search, adding stops and checks of where pins are on the map.
  */
 final class MapPage {
 
@@ -56,6 +57,55 @@ final class MapPage {
                 new Page.GetByRoleOptions().setName(Pattern.compile("^" + place)));
         assertThat(option).isVisible();
         option.click();
+    }
+
+    /** The input field with exactly the label, e.g. "Start" or "Stop 1". */
+    Locator field(String label) {
+        return page.getByLabel(label, new Page.GetByLabelOptions().setExact(true));
+    }
+
+    /** The group of the waypoint field with exactly the label, holding the input and its buttons. */
+    Locator group(String label) {
+        return page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName(label).setExact(true));
+    }
+
+    /** All "+ Add stop" buttons of the waypoint list. */
+    Locator addStopButtons() {
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop"));
+    }
+
+    /** Adds {@code place} as last stop through the last "+ Add stop" button and the place search. */
+    void addStop(String place) {
+        addStopButtons().last().click();
+        Locator stop = field("Stop " + (page.locator(".waypoint-pin--stop").count() + 1));
+        stop.fill(place);
+        stop.press("Enter");
+        pickOption(place);
+        assertThat(stop).hasValue(place);
+    }
+
+    /** Centre of the map on the page. */
+    double[] mapCentre() {
+        var box = page.locator("#map").boundingBox();
+        return new double[] {box.x + box.width / 2, box.y + box.height / 2};
+    }
+
+    /** Whether the tip of the pin lies inside the map. */
+    boolean insideMap(Locator pin) {
+        double[] tip = tip(pin);
+        var mapBox = page.locator("#map").boundingBox();
+        return tip != null
+                && tip[0] >= mapBox.x && tip[0] <= mapBox.x + mapBox.width
+                && tip[1] >= mapBox.y && tip[1] <= mapBox.y + mapBox.height;
+    }
+
+    /** Fails if the pin overlaps the map controls at the top right. */
+    void assertClearOfMapControls(Locator pin, String name) {
+        var controls = page.locator(".maplibregl-ctrl-top-right").boundingBox();
+        var box = pin.boundingBox();
+        boolean overlaps = box.x < controls.x + controls.width && controls.x < box.x + box.width
+                && box.y < controls.y + controls.height && controls.y < box.y + box.height;
+        assertFalse(overlaps, name + " overlaps the map controls");
     }
 
     /** Waits until the pin's tip has stopped moving: two reads at least 100 ms apart differ by under 0.5 px. */

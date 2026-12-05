@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createMapNavigator, type MapNavigator, type NavigableMap } from '../../src/map/mapNavigator';
+import { createMapNavigator, tourFit, type MapNavigator, type NavigableMap } from '../../src/map/mapNavigator';
 import type { Position } from '../../src/plan/waypoint';
 
 const zurich: Position = { latitude: 47.37, longitude: 8.54 };
@@ -103,5 +103,21 @@ describe('createMapNavigator', () => {
     navigator.centerOn(zurich);
 
     expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe('tourFit', () => {
+  it('fits the tour with the margin and the place zoom as limit', () => {
+    expect(tourFit([zurich, bern])).toEqual({
+      bounds: [[7.45, 46.95], [8.54, 47.37]],
+      fitBoundsOptions: { padding: { top: 90, right: 100, bottom: 60, left: 60 }, maxZoom: 11 },
+    });
+  });
+
+  it('fits a single position at the place zoom', () => {
+    const fit = tourFit([bern]);
+
+    expect(fit.bounds).toEqual([[7.45, 46.95], [7.45, 46.95]]);
+    expect(fit.fitBoundsOptions.maxZoom).toBe(11);
   });
 });

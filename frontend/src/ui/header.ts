@@ -1,12 +1,20 @@
 import { LOGO_SVG, MENU_SVG } from './icons';
 
+/** What the entries of the header menu do. */
+export type HeaderActions = {
+  /** Called when the rider chooses "Export tour". */
+  onExport: () => void;
+  /** Called when the rider chooses "About TourPlaner". */
+  onAbout: () => void;
+};
+
 /**
  * Builds the sidebar header: menu button, logo and name.
- * The menu holds the entry "About TourPlaner", which hands the focus back to the menu button
- * and calls `onAbout`.
+ * The menu holds the entries "Export tour" and "About TourPlaner". Choosing one closes the menu,
+ * hands the focus back to the menu button and calls its action.
  * Escape or a click outside closes the menu.
  */
-export function renderHeader(onAbout: () => void): HTMLElement {
+export function renderHeader(actions: HeaderActions): HTMLElement {
   const header = document.createElement('div');
   header.className = 'header';
 
@@ -22,12 +30,6 @@ export function renderHeader(onAbout: () => void): HTMLElement {
   menu.className = 'menu';
   menu.setAttribute('role', 'menu');
 
-  const about = document.createElement('button');
-  about.type = 'button';
-  about.setAttribute('role', 'menuitem');
-  about.textContent = 'About TourPlaner';
-  menu.append(about);
-
   let isOpen = false;
   const setOpen = (open: boolean): void => {
     isOpen = open;
@@ -40,11 +42,19 @@ export function renderHeader(onAbout: () => void): HTMLElement {
     event.stopPropagation();
     setOpen(!isOpen);
   });
-  about.addEventListener('click', () => {
-    setOpen(false);
-    button.focus();
-    onAbout();
-  });
+  const menuItem = (text: string, action: () => void): HTMLButtonElement => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.setAttribute('role', 'menuitem');
+    item.textContent = text;
+    item.addEventListener('click', () => {
+      setOpen(false);
+      button.focus();
+      action();
+    });
+    return item;
+  };
+  menu.append(menuItem('Export tour', actions.onExport), menuItem('About TourPlaner', actions.onAbout));
   document.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {

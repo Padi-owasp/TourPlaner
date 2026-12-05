@@ -1,24 +1,41 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Place } from '../../src/plan/place';
 import { nameFor, newId, pendingWaypoint, waypointFromPlace } from '../../src/plan/waypoint';
 
 const bern: Place = { name: 'Bern', type: 'City', area: 'Switzerland', latitude: 46.95, longitude: 7.45 };
 
 describe('waypoint', () => {
-  it('hands out distinct ids from a counter', () => {
-    const first = newId();
-    const second = newId();
+  it('hands out ids that share the page stamp and count up', () => {
+    const [firstStamp, firstCount] = newId().split('-');
+    const [secondStamp, secondCount] = newId().split('-');
 
-    expect(first).toMatch(/^wp-\d+$/);
-    expect(second).toMatch(/^wp-\d+$/);
-    expect(Number(second.slice(3))).toBe(Number(first.slice(3)) + 1);
+    expect(`${firstStamp}-${firstCount}`).toMatch(/^[0-9a-z]+-\d+$/);
+    expect(secondStamp).toBe(firstStamp);
+    expect(Number(secondCount)).toBe(Number(firstCount) + 1);
+  });
+
+  it('starts the ids of every page load with the time of that load', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(1_000_000);
+      vi.resetModules();
+      const first = (await import('../../src/plan/waypoint')).newId();
+      vi.setSystemTime(2_000_000);
+      vi.resetModules();
+      const second = (await import('../../src/plan/waypoint')).newId();
+
+      expect(first).toBe(`${(1_000_000).toString(36)}-1`);
+      expect(second).toBe(`${(2_000_000).toString(36)}-1`);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('turns a searched place into a waypoint named after it', () => {
     const waypoint = waypointFromPlace(bern);
 
     expect(waypoint).toEqual({
-      id: expect.stringMatching(/^wp-\d+$/),
+      id: expect.any(String),
       position: { latitude: 46.95, longitude: 7.45 },
       name: 'Bern',
       nameSource: 'search',
@@ -30,7 +47,7 @@ describe('waypoint', () => {
     const waypoint = pendingWaypoint({ latitude: 46.6863, longitude: 7.6617 });
 
     expect(waypoint).toEqual({
-      id: expect.stringMatching(/^wp-\d+$/),
+      id: expect.any(String),
       position: { latitude: 46.6863, longitude: 7.6617 },
       name: 'Looking up name…',
       nameSource: 'pending',
