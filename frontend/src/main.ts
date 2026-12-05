@@ -8,12 +8,15 @@ import { TourViewControl } from './map/tourViewControl';
 import { markerPins } from './map/markerPin';
 import { syncWaypointPins } from './map/waypointPins';
 import { createMapEditing } from './plan/mapEditing';
-import { exportFileName } from './plan/exportFile';
+import { TOUR_FILE_EXTENSION, exportFileName } from './plan/exportFile';
 import { serializePlan } from './plan/planFormat';
 import { createPlanStorage } from './plan/planStorage';
-import { createPlanStore, waypointsInOrder } from './plan/planStore';
+import { createPlanStore, waypointsInOrder, type Plan } from './plan/planStore';
+import { importTour } from './plan/tourImport';
 import { createAboutDialog } from './ui/aboutDialog';
+import { createChoiceDialog } from './ui/choiceDialog';
 import { downloadText } from './ui/download';
+import { createFileOpener } from './ui/fileOpener';
 import { renderHeader } from './ui/header';
 import { renderWaypointPanel } from './ui/waypointPanel';
 
@@ -23,14 +26,35 @@ const storage = createPlanStorage(() => window.localStorage);
 const store = createPlanStore(storage.load());
 storage.keep(store);
 const about = createAboutDialog(() => fetchAppInfo());
-shell.headerSlot.append(
-  renderHeader({
-    onExport: () =>
-      downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json'),
-    onAbout: () => void about.open(),
+const dialog = createChoiceDialog();
+const exportTour = (): void =>
+  downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json');
+const showImported = (plan: Plan): void => {
+  store.load(plan);
+  mapNavigator.showTour(waypointsInOrder(plan).map((waypoint) => waypoint.position));
+};
+const opener = createFileOpener(TOUR_FILE_EXTENSION, (text) =>
+  importTour(text, {
+    current: store.plan,
+    confirmReplace: () =>
+      dialog.ask(
+        'Replace the current tour with the imported one?',
+        [
+          { label: 'Export first', value: 'export' },
+          { label: 'Replace', value: 'replace' },
+          { label: 'Cancel', value: 'cancel' },
+        ],
+        'cancel',
+      ),
+    reject: async (message) => void (await dialog.ask(message, [{ label: 'OK', value: 'ok' }], 'ok')),
+    exportCurrent: exportTour,
+    replace: showImported,
   }),
 );
-document.body.append(about.element);
+shell.headerSlot.append(
+  renderHeader({ onExport: exportTour, onImport: () => opener.open(), onAbout: () => void about.open() }),
+);
+document.body.append(about.element, dialog.element, opener.element);
 shell.sidebarContent.append(renderWaypointPanel(store, (query) => searchPlaces(query)));
 const map = createMap(
   shell.map,

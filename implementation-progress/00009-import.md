@@ -151,12 +151,12 @@
 - Consumes: everything above; `exportFileName`, `downloadText`, `serializePlan`.
 - Produces: `HeaderActions` gains `onImport: () => void` (TSDoc), menu order `['Export tour', 'Import tour', 'About TourPlaner']`.
 
-- [ ] **Step 1: Change the tests:** menu texts in the new order; "calls onImport and closes the menu when Import is chosen" (only `onImport` called, menu hidden, focus on the Menu button).
-- [ ] **Step 2: Run** `npm test -- header` → fails.
-- [ ] **Step 3: Implement** the menu entry; update the TSDoc of `renderHeader`.
-- [ ] **Step 4: Wire `main.ts`:** extract `exportTour = () => downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json')` (used by the menu and by `exportCurrent`); create the dialog and the file opener (`TOUR_FILE_EXTENSION`), append both elements to `document.body`; `onImport: () => opener.open()`; `onText` → `importTour(text, { current: store.plan, confirmReplace: () => dialog.ask('Replace the current tour with the imported one?', [{ label: 'Export first', value: 'export' }, { label: 'Replace', value: 'replace' }, { label: 'Cancel', value: 'cancel' }], 'cancel'), reject: (message) => dialog.ask(message, [{ label: 'OK', value: 'ok' }], 'ok').then(() => undefined), exportCurrent: exportTour, replace: (plan) => { store.load(plan); mapNavigator.showTour(waypointsInOrder(plan).map((w) => w.position)); } })`. Keep the current order in `main.ts`: the closure uses `mapNavigator` only after a file is chosen, when it exists.
-- [ ] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
-- [ ] **Step 6: Commit** `feat: import tour from the menu`.
+- [x] **Step 1: Change the tests:** menu texts in the new order; "calls onImport and closes the menu when Import is chosen" (only `onImport` called, menu hidden, focus on the Menu button).
+- [x] **Step 2: Run** `npm test -- header` → fails.
+- [x] **Step 3: Implement** the menu entry; update the TSDoc of `renderHeader`.
+- [x] **Step 4: Wire `main.ts`:** extract `exportTour = () => downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json')` (used by the menu and by `exportCurrent`); create the dialog and the file opener (`TOUR_FILE_EXTENSION`), append both elements to `document.body`; `onImport: () => opener.open()`; `onText` → `importTour(text, { current: store.plan, confirmReplace: () => dialog.ask('Replace the current tour with the imported one?', [{ label: 'Export first', value: 'export' }, { label: 'Replace', value: 'replace' }, { label: 'Cancel', value: 'cancel' }], 'cancel'), reject: (message) => dialog.ask(message, [{ label: 'OK', value: 'ok' }], 'ok').then(() => undefined), exportCurrent: exportTour, replace: (plan) => { store.load(plan); mapNavigator.showTour(waypointsInOrder(plan).map((w) => w.position)); } })`. Keep the current order in `main.ts`: the closure uses `mapNavigator` only after a file is chosen, when it exists.
+- [x] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
+- [x] **Step 6: Commit** `feat: import tour from the menu`.
 
 ### Task 7: Browser test, handbook and documentation
 

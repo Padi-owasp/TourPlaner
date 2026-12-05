@@ -5,18 +5,21 @@ describe('renderHeader', () => {
   let header: HTMLElement;
   let onAbout: ReturnType<typeof vi.fn<() => void>>;
   let onExport: ReturnType<typeof vi.fn<() => void>>;
+  let onImport: ReturnType<typeof vi.fn<() => void>>;
   const menuButton = () => header.querySelector<HTMLButtonElement>('button[aria-label="Menu"]')!;
   const menu = () => header.querySelector<HTMLElement>('[role="menu"]')!;
   const menuItems = () => [...header.querySelectorAll<HTMLElement>('[role="menuitem"]')];
   const menuItemNamed = (text: string) => menuItems().find((item) => item.textContent === text)!;
   const aboutItem = () => menuItemNamed('About TourPlaner');
   const exportItem = () => menuItemNamed('Export tour');
+  const importItem = () => menuItemNamed('Import tour');
 
   beforeEach(() => {
     document.body.replaceChildren();
     onAbout = vi.fn<() => void>();
     onExport = vi.fn<() => void>();
-    header = renderHeader({ onExport, onAbout });
+    onImport = vi.fn<() => void>();
+    header = renderHeader({ onExport, onImport, onAbout });
     document.body.append(header);
   });
 
@@ -31,7 +34,7 @@ describe('renderHeader', () => {
     menuButton().click();
     expect(menu().hidden).toBe(false);
     expect(menuButton().getAttribute('aria-expanded')).toBe('true');
-    expect(menuItems().map((item) => item.textContent)).toEqual(['Export tour', 'About TourPlaner']);
+    expect(menuItems().map((item) => item.textContent)).toEqual(['Export tour', 'Import tour', 'About TourPlaner']);
   });
 
   it('calls onAbout and closes the menu when About is chosen', () => {
@@ -65,6 +68,19 @@ describe('renderHeader', () => {
     exportItem().focus();
     exportItem().click();
     expect(focusedOnExport).toBe(menuButton());
+  });
+
+  it('calls onImport and closes the menu when Import is chosen', () => {
+    let focusedOnImport: Element | null = null;
+    onImport.mockImplementation(() => (focusedOnImport = document.activeElement));
+    menuButton().click();
+    importItem().focus();
+    importItem().click();
+    expect(onImport).toHaveBeenCalledOnce();
+    expect(onExport).not.toHaveBeenCalled();
+    expect(onAbout).not.toHaveBeenCalled();
+    expect(menu().hidden).toBe(true);
+    expect(focusedOnImport).toBe(menuButton());
   });
 
   it('closes the menu on Escape', () => {
