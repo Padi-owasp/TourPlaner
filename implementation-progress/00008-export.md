@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** in progress
 
 **Goal:** A header menu entry **Export tour** downloads the current tour as `<start>-<destination>_<YYYY-MM-DD>.TourPlaner`, containing the plan format from S2.1.
 
@@ -43,7 +43,7 @@
 - Consumes: `Plan` (`plan.ts`), `nameFor` (`waypoint.ts`).
 - Produces: `TOUR_FILE_EXTENSION = '.TourPlaner'`; `exportFileName(plan: Plan, date: Date): string`.
 
-- [ ] **Step 1: Write the failing tests** (`describe('exportFileName')`; first line of the file `process.env.TZ = 'Pacific/Kiritimati'` (UTC+14), so a UTC-based date fails every case — the devcontainer runs in UTC; date `new Date(2026, 11, 5, 10, 0)`, waypoints built like in `planFormat.test.ts`):
+- [x] **Step 1: Write the failing tests** (`describe('exportFileName')`; first line of the file `process.env.TZ = 'Pacific/Kiritimati'` (UTC+14), so a UTC-based date fails every case — the devcontainer runs in UTC; date `new Date(2026, 11, 5, 10, 0)`, waypoints built like in `planFormat.test.ts`):
   - "names the file after start, destination and date": Zürich → Bern → `'Zürich-Bern_2026-12-05.TourPlaner'`.
   - "names the file after the start only": `'Zürich_2026-12-05.TourPlaner'`.
   - "names the file after the destination only": `'Bern_2026-12-05.TourPlaner'`.
@@ -55,10 +55,10 @@
   - "treats a name that is empty after cleaning as not set": start `'near '`, destination `'?*'` → `'tour_2026-12-05.TourPlaner'`; start `'Zürich'`, destination `'|'` → `'Zürich_2026-12-05.TourPlaner'`; start `'| Bern'` → `'Bern_2026-12-05.TourPlaner'`.
   - "uses the local date": `new Date(2026, 11, 5, 23, 59)` → ends with `_2026-12-05.TourPlaner`; `new Date(2027, 0, 9, 0, 1)` → `_2027-01-09.TourPlaner` (zero padding).
   - "names an end whose lookup is still running by its coordinates": pending start at `{ latitude: 46.6863, longitude: 7.6617 }` (name `PENDING_NAME`), destination Bern → `'46.6863, 7.6617-Bern_2026-12-05.TourPlaner'`.
-- [ ] **Step 2: Run** `npm test -- exportFile` in `frontend/` → fails (module missing).
-- [ ] **Step 3: Implement** `exportFile.ts`: a private `fileNamePart(waypoint: Waypoint): string` (pending → coordinates, then the cleaning in the order of the Global Constraints), then join the non-empty cleaned end names with `-`, fall back to `tour`, append `_` + local `YYYY-MM-DD` + extension.
-- [ ] **Step 4: Run** `npm test` in `frontend/` → all pass.
-- [ ] **Step 5: Commit** `feat: export file name` (include this plan file).
+- [x] **Step 2: Run** `npm test -- exportFile` in `frontend/` → fails (module missing).
+- [x] **Step 3: Implement** `exportFile.ts`: a private `fileNamePart(waypoint: Waypoint): string` (pending → coordinates, then the cleaning in the order of the Global Constraints), then join the non-empty cleaned end names with `-`, fall back to `tour`, append `_` + local `YYYY-MM-DD` + extension.
+- [x] **Step 4: Run** `npm test` in `frontend/` → all pass.
+- [x] **Step 5: Commit** `feat: export file name` (include this plan file).
 
 ### Task 2: Download helper
 
