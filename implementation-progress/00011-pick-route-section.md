@@ -54,14 +54,14 @@
   - `interface RouteCatalog { List<RouteSummary> within(BoundingBox box); Optional<Route> route(long relationId); }` — both may throw `RouteServiceUnavailableException`.
   - `class RouteFinder(RouteCatalog catalog)`: `List<RouteSummary> at(BoundingBox box)` sorted by level, ref (nulls last), name; `Optional<Route> route(String id)` — `id` must match `relation/\d+` else `InvalidRouteQueryException`.
 
-- [ ] **Step 1: Write the failing tests** (catalog as a lambda-backed fake):
+- [x] **Step 1: Write the failing tests** (catalog as a lambda-backed fake):
   - `sortsByLevelThenRefThenName`: catalog returns `[REG "74", INT "EV6", NAT "8", INT "EV15"]` → ids in order EV15, EV6, 8, 74 (ref order is plain string order).
   - `routeIdMustBeARelation`: `route("way/12")`, `route("relation/abc")`, `route(null)` → `InvalidRouteQueryException`; `route("relation/2938")` asks the catalog for `2938`.
   - `BoundingBoxTest`: valid box parses; `west >= east`, latitude 91, `"x"`, blank → `InvalidRouteQueryException`.
-- [ ] **Step 2: Run** `./gradlew test --tests 'ch.tourplaner.route.*'` in `backend/` → fails (classes missing).
-- [ ] **Step 3: Implement** the domain types.
-- [ ] **Step 4: Run** the same command → passes.
-- [ ] **Step 5: Commit** `feat: route domain` (include this plan file).
+- [x] **Step 2: Run** `./gradlew test --tests 'ch.tourplaner.route.*'` in `backend/` → fails (classes missing).
+- [x] **Step 3: Implement** the domain types.
+- [x] **Step 4: Run** the same command → passes.
+- [x] **Step 5: Commit** `feat: route domain` (include this plan file).
 
 ### Task 2: Waymarked Trails adapter (backend)
 
