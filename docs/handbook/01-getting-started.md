@@ -14,7 +14,7 @@ Your tour is saved automatically in this browser after every change; see [Saving
 
 ## The left panel
 
-The panel on the left holds your tour. At the top are the menu button (three lines), the logo and the name TourPlaner. The menu leads to **Export tour**, which saves your tour as a file, and to **About TourPlaner**, which shows the version. Below, the **Waypoints** section lets you choose a start and a destination; see [Waypoints](02-waypoints.md).
+The panel on the left holds your tour. At the top are the menu button (three lines), the logo and the name TourPlaner. The menu leads to **Export tour**, which saves your tour as a file, to **Import tour**, which loads a saved tour, and to **About TourPlaner**, which shows the version. Below, the **Waypoints** section lets you choose a start and a destination; see [Waypoints](02-waypoints.md).
 
 ## The map
 

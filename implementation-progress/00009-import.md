@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** A header menu entry **Import tour** opens the browser's file dialog; a readable `.TourPlaner` file replaces the current tour (after asking *Export first / Replace / Cancel* if the tour is not empty), unreadable and too-new files are rejected with a message.
 
@@ -167,19 +167,19 @@
 **Interfaces:**
 - Consumes: set-up as in `ExportIT` (`MapPage.newContextWithFakeTiles`, `FakeNominatim`, `choosePlace`). Files are written to a JUnit `@TempDir` and handed over with `page.waitForFileChooser(() -> clickMenu("Import tour")).setFiles(path)`.
 
-- [ ] **Step 1: Write the browser tests** (`ImportIT`; a helper writes a tour file `{"version":1,"plan":{"start":…,"stops":[],"destination":…}}` with start Zürich and destination Bern — ids `t-1`, `t-2`, `name` filled, `"nameSource":"search"`, no `place`, positions as in `FakeNominatim`):
+- [x] **Step 1: Write the browser tests** (`ImportIT`; a helper writes a tour file `{"version":1,"plan":{"start":…,"stops":[],"destination":…}}` with start Zürich and destination Bern — ids `t-1`, `t-2`, `name` filled, `"nameSource":"search"`, no `place`, positions as in `FakeNominatim`):
   - `importsIntoEmptyTour`: no question; Start field shows `Zürich`, Destination `Bern`; two pins; "Back to previous view" is enabled (the map moved to the tour); after `page.reload()` still `Zürich`/`Bern`.
   - `replacesTourAfterAsking`: choose start Thun first; import → dialog with `Export first`, `Replace`, `Cancel`; click `Replace` → Start `Zürich`.
   - `exportsFirstWhenAsked`: start Thun; import; click `Export first` inside `page.waitForDownload` → download name starts with `Thun_`; Start then `Zürich`.
   - `keepsTourWhenCancelled`: start Thun; import; `Cancel` → Start still `Thun`, dialog hidden.
   - `rejectsUnreadableFile`: start Thun; import a file with text `not a tour` → message `This file can't be read as a tour.`; `OK` → Start still `Thun`.
   - `rejectsTooNewFile`: version 2 → message `This tour was saved by a newer version of TourPlaner.`; Start still `Thun`.
-- [ ] **Step 2: Handbook picture** `saving-import-question`: start Thun, import the Zürich–Bern file, capture with the question open.
-- [ ] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass; then `./gradlew handbookScreenshots` → `saving-import-question.png` written, `saving-export-menu.png` regenerated (menu now has three entries).
-- [ ] **Step 4: Documentation.**
+- [x] **Step 2: Handbook picture** `saving-import-question`: start Thun, import the Zürich–Bern file, capture with the question open.
+- [x] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass; then `./gradlew handbookScreenshots` → `saving-import-question.png` written, `saving-export-menu.png` regenerated (menu now has three entries).
+- [x] **Step 4: Documentation.**
   - `03-saving-and-loading.md`: section **Import a tour**: menu → **Import tour** → choose the `.TourPlaner` file; if a tour is open, the question and its three answers; the two messages and that the current tour stays; the picture. Update the export picture's caption if needed.
   - Chapter 1 menu paragraph and chapter 2 About section: the menu also holds **Import tour**.
   - `docs/architecture.md` (frontend data flow): a load notifies as a load and pins do not centre on it; after an import the navigator shows the whole tour; the import flow reads the file, rejects or asks, then replaces.
   - Epic S2.3: `Status: done`.
-- [ ] **Step 5: Mark this plan `Status: finished`.**
-- [ ] **Step 6: Commit** `feat: S2.3 browser test and documentation`.
+- [x] **Step 5: Mark this plan `Status: finished`.**
+- [x] **Step 6: Commit** `feat: S2.3 browser test and documentation`.

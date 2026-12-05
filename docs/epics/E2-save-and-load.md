@@ -21,7 +21,7 @@ As a rider I want to save my tour as a file so that I can keep it, back it up or
 
 ## S2.3 Import
 
-Status: open
+Status: done
 
 As a rider I want to load a tour file so that I can continue where I left off.
 

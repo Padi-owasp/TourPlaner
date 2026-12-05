@@ -16,3 +16,23 @@ The browser saves the file like any other download, usually in your download fol
 ![The menu with Export tour, above a tour from Zürich to Bern](images/saving-export-menu.png)
 
 *The open menu: **Export tour** saves the tour from Zürich to Bern as a file.*
+
+## Import a tour
+
+To continue with a tour you saved as a file:
+
+1. Click the menu button (the three lines) at the top left.
+2. Choose **Import tour**.
+3. Choose the `.TourPlaner` file.
+
+The imported tour replaces the current one, and the map shows all of it. If your current tour already has waypoints, TourPlaner asks first:
+
+- **Export first** saves the current tour as a file, then imports.
+- **Replace** imports without saving the current tour.
+- **Cancel** keeps the current tour.
+
+![The question before replacing the tour from Zürich to Bern](images/saving-import-question.png)
+
+*Importing a tour while the tour from Zürich to Bern is open.*
+
+A file that is not a tour file, or is damaged, is not imported: TourPlaner says *This file can't be read as a tour.* A tour saved by a newer version of TourPlaner cannot be imported either: *This tour was saved by a newer version of TourPlaner.* In both cases your current tour stays as it is.
