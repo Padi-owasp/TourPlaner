@@ -24,14 +24,14 @@
 - A document whose waypoints share an id is unreadable. An empty tour in the file is valid.
 - After an import the tour is stored in the browser (existing subscription) and the map shows the whole tour; for an empty tour the start view `INITIAL_VIEW` (Switzerland).
 - Browser storage keeps treating unreadable and too-new data as "no plan" (start empty, no message).
-- Menu entry text: `Import tour`, directly below `Export tour`; file input `accept=".TourPlaner"` (`TOUR_FILE_EXTENSION`).
+- Menu entry text: `Import tour`, directly below `Export tour`; file input `accept=".TourPlaner"` (`TOUR_FILE_EXTENSION`). Accepted risk: mobile file pickers may not offer files with this unknown extension; revisit if it happens.
 - TSDoc on all non-private members; comments only for complicated code. Mark each step `[x]` right after completing it.
 
 ## Review Focus
 
 1. **Pins centring on every imported waypoint** found by search, leaving "Back to previous view" pointing at a meaningless intermediate view. Loads notify with cause `'load'`; pins do not centre then. Test in Task 2.
 2. **Choosing the same file twice in a row** (e.g. after Cancel) must still import — the input's value is reset after each choice so `change` fires again. Test in Task 4.
-3. **Escape while the dialog is open** must answer the dialog only once and must not reach a hidden dialog later; a second `ask` while one is open is not expected (menu is behind the backdrop). Test in Task 3.
+3. **Escape while the dialog is open** must answer the dialog only once and must not reach a hidden dialog later; a second `ask` while one is open is not expected (menu is behind the backdrop). Test in Task 4.
 4. **Duplicate waypoint ids** in a file (hand-edited or corrupted) would break the store's id-based edits — rejected as unreadable. Test in Task 1.
 5. **Too-new vs. unreadable**: a newer version with an otherwise broken plan still reports "newer version" (version is checked first), so riders know to update instead of thinking the file is lost. Test in Task 1.
 
@@ -70,8 +70,10 @@
   - planStore "loads a whole plan and tells it is a load": store with start Bern; `load({ start: zurich, stops: [thun] })` → `plan()` equals it; listener called once with `(that plan, 'load')`.
   - planStore "tells edits as edits": `setEnd` → listener called with `(plan, 'edit')`.
   - waypointPins "draws the pins of a loaded plan without centring": store with a pin; `load` of a plan with two `nameSource: 'search'` waypoints → old pin removed, two pins added, `centerOn` not called.
+  - waypointPins "does not centre when a loaded waypoint has the id of a shown one": shown search waypoint; `load` of a plan whose waypoint has the same id but a new `place` object (as after re-importing an exported file) → `centerOn` not called.
+  - Update the existing planStore test "notifies subscribers once per change" to `toHaveBeenLastCalledWith(store.plan(), 'edit')`.
 - [ ] **Step 2: Run** `npm test -- planStore waypointPins` → fails.
-- [ ] **Step 3: Implement** `load` and the cause in `publish`; in `waypointPins` subscribe with `(plan, cause) => draw(plan, cause === 'edit')` and skip the `isNewlySearched` centring in `update` for loads (pass the flag through).
+- [ ] **Step 3: Implement** `load` and the cause in `publish`; in `waypointPins` subscribe with `(plan, cause) => draw(plan, cause === 'edit')` and skip the `isNewlySearched` centring in `update` for loads (pass the flag through). Update the TSDoc of `syncWaypointPins`: waypoints of a loaded plan leave the map where it is.
 - [ ] **Step 4: Run** `npm test` → all pass.
 - [ ] **Step 5: Commit** `feat: load a whole plan into the store`.
 
@@ -101,12 +103,12 @@
 **Interfaces:**
 - Produces:
   - `type Choice<T extends string> = { label: string; value: T }`;
-  - `createChoiceDialog(): { element: HTMLElement; ask<T extends string>(message: string, choices: Choice<T>[], dismissal: T): Promise<T> }` — shows the message and one button per choice (in order), focuses the button of `dismissal`; a button click, Escape (→ `dismissal`) or a click on the backdrop itself (→ `dismissal`) hides it, returns the focus to where it was and resolves. Uses the existing `.dialog-backdrop`/`.dialog` classes, `role="dialog"`, `aria-modal="true"`, `aria-label` = the message.
-  - `createFileOpener(accept: string, onText: (text: string) => void): { element: HTMLInputElement; open(): void }` — a hidden `<input type="file">`; `open()` clicks it; on `change` reads the chosen file's text, resets the input's value and calls `onText`. No file chosen → nothing.
+  - `createChoiceDialog(): { element: HTMLElement; ask<T extends string>(message: string, choices: Choice<T>[], dismissal: T): Promise<T> }` — shows the message and one button per choice (in order), focuses the button of `dismissal`; a button click, Escape (→ `dismissal`) or a click on the backdrop itself (→ `dismissal`) hides it, returns the focus to where it was and resolves. Uses the existing `.dialog-backdrop`/`.dialog` classes, `role="dialog"`, `aria-modal="true"`, `aria-label` = the message. One `keydown` listener on `document`, registered at creation (as in `aboutDialog`), acting only while shown.
+  - `createFileOpener(accept: string, onText: (text: string) => void): { element: HTMLInputElement; open(): void }` — a hidden `<input type="file">`; `open()` clicks it; on `change` reads the chosen file's text (a failed read hands over `''`, so the rider gets the unreadable message), resets the input's value in any case, then calls `onText`. No file chosen → nothing.
 
 - [ ] **Step 1: Write the failing tests.**
   - choiceDialog: "is hidden until asked"; "shows the message and the choices in order"; "resolves with the chosen value and hides"; "focuses the dismissal button and gives the focus back afterwards"; "resolves with the dismissal on Escape"; "resolves with the dismissal on a click on the backdrop, not on a click inside the dialog"; "ignores Escape while hidden" (after answering, a later Escape does not throw or show anything).
-  - fileOpener: "accepts only the given files" (`accept === '.TourPlaner'`, `type === 'file'`, hidden); "opens the browser's file dialog" (spy on `click`); "hands over the text of the chosen file" (set `files` via `Object.defineProperty` with a `new File(['{"x":1}'], 'a.TourPlaner')`, dispatch `change`, await → `onText('{"x":1}')`); "lets the same file be chosen again" (after the change, `value === ''`).
+  - fileOpener: "accepts only the given files" (`accept === '.TourPlaner'`, `type === 'file'`, hidden); "opens the browser's file dialog" (spy on `click`); "hands over the text of the chosen file" (set `files` via `Object.defineProperty` with a `new File(['{"x":1}'], 'a.TourPlaner')`, dispatch `change`, await → `onText('{"x":1}')`); "lets the same file be chosen again" (after the change, `value === ''`); "hands over empty text for a file that cannot be read" (a `File` whose `text` is stubbed to reject → `onText('')`, value reset).
 - [ ] **Step 2: Run** `npm test -- choiceDialog fileOpener` → fails.
 - [ ] **Step 3: Implement** both modules and the CSS for the button row.
 - [ ] **Step 4: Run** `npm test` → all pass.
@@ -152,7 +154,7 @@
 - [ ] **Step 1: Change the tests:** menu texts in the new order; "calls onImport and closes the menu when Import is chosen" (only `onImport` called, menu hidden, focus on the Menu button).
 - [ ] **Step 2: Run** `npm test -- header` → fails.
 - [ ] **Step 3: Implement** the menu entry; update the TSDoc of `renderHeader`.
-- [ ] **Step 4: Wire `main.ts`:** extract `exportTour = () => downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json')` (used by the menu and by `exportCurrent`); create the dialog and the file opener (`TOUR_FILE_EXTENSION`), append both elements to `document.body`; `onImport: () => opener.open()`; `onText` → `importTour(text, { current: store.plan, confirmReplace: () => dialog.ask('Replace the current tour with the imported one?', [{ label: 'Export first', value: 'export' }, { label: 'Replace', value: 'replace' }, { label: 'Cancel', value: 'cancel' }], 'cancel'), reject: (message) => dialog.ask(message, [{ label: 'OK', value: 'ok' }], 'ok').then(() => undefined), exportCurrent: exportTour, replace: (plan) => { store.load(plan); mapNavigator.showTour(waypointsInOrder(plan).map((w) => w.position)); } })`. Move creation of `map`/`mapNavigator` above the header if needed for readability (they are only used when a file is chosen).
+- [ ] **Step 4: Wire `main.ts`:** extract `exportTour = () => downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json')` (used by the menu and by `exportCurrent`); create the dialog and the file opener (`TOUR_FILE_EXTENSION`), append both elements to `document.body`; `onImport: () => opener.open()`; `onText` → `importTour(text, { current: store.plan, confirmReplace: () => dialog.ask('Replace the current tour with the imported one?', [{ label: 'Export first', value: 'export' }, { label: 'Replace', value: 'replace' }, { label: 'Cancel', value: 'cancel' }], 'cancel'), reject: (message) => dialog.ask(message, [{ label: 'OK', value: 'ok' }], 'ok').then(() => undefined), exportCurrent: exportTour, replace: (plan) => { store.load(plan); mapNavigator.showTour(waypointsInOrder(plan).map((w) => w.position)); } })`. Keep the current order in `main.ts`: the closure uses `mapNavigator` only after a file is chosen, when it exists.
 - [ ] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
 - [ ] **Step 6: Commit** `feat: import tour from the menu`.
 
@@ -160,13 +162,13 @@
 
 **Files:**
 - Create: `backend/src/integration-test/java/ch/tourplaner/ImportIT.java`
-- Modify: `backend/src/integration-test/java/ch/tourplaner/handbook/HandbookScreenshots.java`, `docs/handbook/03-saving-and-loading.md`, `docs/handbook/01-getting-started.md`, `docs/handbook/02-waypoints.md` (About section mentions the menu entries), `docs/epics/E2-save-and-load.md`, this plan; glossary only if a new term appears.
+- Modify: `backend/src/integration-test/java/ch/tourplaner/handbook/HandbookScreenshots.java`, `docs/handbook/03-saving-and-loading.md`, `docs/handbook/01-getting-started.md`, `docs/handbook/02-waypoints.md` (About section mentions the menu entries), `docs/architecture.md`, `docs/epics/E2-save-and-load.md`, this plan; glossary only if a new term appears.
 
 **Interfaces:**
 - Consumes: set-up as in `ExportIT` (`MapPage.newContextWithFakeTiles`, `FakeNominatim`, `choosePlace`). Files are written to a JUnit `@TempDir` and handed over with `page.waitForFileChooser(() -> clickMenu("Import tour")).setFiles(path)`.
 
-- [ ] **Step 1: Write the browser tests** (`ImportIT`; a helper writes a tour file with start Zürich and destination Bern — ids `t-1`, `t-2`, positions as in `FakeNominatim` — via `{"version":1,"plan":…}`):
-  - `importsIntoEmptyTour`: no question; Start field shows `Zürich`, Destination `Bern`; two pins; after `page.reload()` still `Zürich`/`Bern`.
+- [ ] **Step 1: Write the browser tests** (`ImportIT`; a helper writes a tour file `{"version":1,"plan":{"start":…,"stops":[],"destination":…}}` with start Zürich and destination Bern — ids `t-1`, `t-2`, `name` filled, `"nameSource":"search"`, no `place`, positions as in `FakeNominatim`):
+  - `importsIntoEmptyTour`: no question; Start field shows `Zürich`, Destination `Bern`; two pins; "Back to previous view" is enabled (the map moved to the tour); after `page.reload()` still `Zürich`/`Bern`.
   - `replacesTourAfterAsking`: choose start Thun first; import → dialog with `Export first`, `Replace`, `Cancel`; click `Replace` → Start `Zürich`.
   - `exportsFirstWhenAsked`: start Thun; import; click `Export first` inside `page.waitForDownload` → download name starts with `Thun_`; Start then `Zürich`.
   - `keepsTourWhenCancelled`: start Thun; import; `Cancel` → Start still `Thun`, dialog hidden.
@@ -177,6 +179,7 @@
 - [ ] **Step 4: Documentation.**
   - `03-saving-and-loading.md`: section **Import a tour**: menu → **Import tour** → choose the `.TourPlaner` file; if a tour is open, the question and its three answers; the two messages and that the current tour stays; the picture. Update the export picture's caption if needed.
   - Chapter 1 menu paragraph and chapter 2 About section: the menu also holds **Import tour**.
+  - `docs/architecture.md` (frontend data flow): a load notifies as a load and pins do not centre on it; after an import the navigator shows the whole tour; the import flow reads the file, rejects or asks, then replaces.
   - Epic S2.3: `Status: done`.
 - [ ] **Step 5: Mark this plan `Status: finished`.**
 - [ ] **Step 6: Commit** `feat: S2.3 browser test and documentation`.
