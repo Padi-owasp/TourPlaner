@@ -67,12 +67,12 @@
 - Consumes: `replaceTour`, `ReplaceSteps` (Task 1).
 - Produces: `HeaderActions` gains `onNewTour: () => void` (TSDoc: called when the rider chooses "New tour"); menu order `['New tour', 'Export tour', 'Import tour', 'About TourPlaner']`.
 
-- [ ] **Step 1: Change the tests:** menu texts in the new order; "calls onNewTour and closes the menu when New tour is chosen" (only `onNewTour` called, menu hidden, focus on the Menu button). Add `onNewTour: vi.fn()` wherever the tests build `HeaderActions`.
-- [ ] **Step 2: Run** `npm test -- header` → fails.
-- [ ] **Step 3: Implement** the menu entry; update the TSDoc of `renderHeader` (lists the four entries).
-- [ ] **Step 4: Wire `main.ts`:** extract a helper `askReplace(message: string): Promise<ReplaceAnswer>` that calls `dialog.ask(message, [Export first/export, Replace/replace, Cancel/cancel], 'cancel')`; import uses `askReplace('Replace the current tour with the imported one?')`; `onNewTour: () => void replaceTour({ stops: [] }, { current: store.plan, confirmReplace: () => askReplace('Replace the current tour with a new one?'), exportCurrent: exportTour, replace: showImported })`. Rename `showImported` to `showLoaded` (it now serves both).
-- [ ] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
-- [ ] **Step 6: Commit** `feat: new tour from the menu`.
+- [x] **Step 1: Change the tests:** menu texts in the new order; "calls onNewTour and closes the menu when New tour is chosen" (only `onNewTour` called, menu hidden, focus on the Menu button). Add `onNewTour: vi.fn()` wherever the tests build `HeaderActions`.
+- [x] **Step 2: Run** `npm test -- header` → fails.
+- [x] **Step 3: Implement** the menu entry; update the TSDoc of `renderHeader` (lists the four entries).
+- [x] **Step 4: Wire `main.ts`:** extract a helper `askReplace(message: string): Promise<ReplaceAnswer>` that calls `dialog.ask(message, [Export first/export, Replace/replace, Cancel/cancel], 'cancel')`; import uses `askReplace('Replace the current tour with the imported one?')`; `onNewTour: () => void replaceTour({ stops: [] }, { current: store.plan, confirmReplace: () => askReplace('Replace the current tour with a new one?'), exportCurrent: exportTour, replace: showImported })`. Rename `showImported` to `showLoaded` (it now serves both).
+- [x] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
+- [x] **Step 6: Commit** `feat: new tour from the menu`.
 
 ### Task 3: Browser test, handbook and documentation
 
