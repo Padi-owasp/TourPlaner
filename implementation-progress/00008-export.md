@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** A header menu entry **Export tour** downloads the current tour as `<start>-<destination>_<YYYY-MM-DD>.TourPlaner`, containing the plan format from S2.1.
 
@@ -107,16 +107,16 @@
 **Interfaces:**
 - Consumes: `MapPage` helpers (`newContextWithFakeTiles`, `choosePlace`), `FakeNominatim`; set-up as in `PlanStorageIT`.
 
-- [ ] **Step 1: Write the browser tests** (`ExportIT`; open the menu with the `Menu` button, click the menu item `Export tour` inside `page.waitForDownload(...)`; downloads are accepted by default, no context option needed):
+- [x] **Step 1: Write the browser tests** (`ExportIT`; open the menu with the `Menu` button, click the menu item `Export tour` inside `page.waitForDownload(...)`; downloads are accepted by default, no context option needed):
   - `exportsTourAsFile`: start Zürich, destination Bern → `download.suggestedFilename()` equals `"Zürich-Bern_" + LocalDate.now() + ".TourPlaner"`; the file content (`Files.readString(download.path())`) read with RestAssured's `io.restassured.path.json.JsonPath.from(text)` (on the classpath, used by `InfoIT`; Jackson 2 `ObjectMapper` is not) has `version` 1, `plan.start.name` `"Zürich"`, `plan.destination.name` `"Bern"`.
   - `exportsEmptyTour`: no waypoints → file name `"tour_" + LocalDate.now() + ".TourPlaner"`, content has `version` 1 and an empty `plan.stops`.
   - (Compare dates with `LocalDate.now()` taken right before the click; the browser and the test share the machine's time zone.)
-- [ ] **Step 2: Handbook picture** `saving-export-menu`: new `@Test` in `HandbookScreenshots` — start Zürich, destination Bern, open the menu, capture.
-- [ ] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass; then `./gradlew handbookScreenshots` → `docs/handbook/images/saving-export-menu.png` written.
-- [ ] **Step 4: Documentation.**
+- [x] **Step 2: Handbook picture** `saving-export-menu`: new `@Test` in `HandbookScreenshots` — start Zürich, destination Bern, open the menu, capture.
+- [x] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass; then `./gradlew handbookScreenshots` → `docs/handbook/images/saving-export-menu.png` written.
+- [x] **Step 4: Documentation.**
   - New chapter `03-saving-and-loading.md`: the automatic saving paragraph (moved from chapter 1, which links to chapter 3 instead) and a section **Export a tour**: menu → **Export tour**; the file lands where the browser puts downloads; name pattern with an example; the picture.
   - `README.md`: link chapter 3. Chapter 1 and the "About TourPlaner" section in chapter 2: the menu now also holds **Export tour**.
   - Glossary "Tour file": mention the `.TourPlaner` ending.
   - Epic S2.2: `Status: done`.
-- [ ] **Step 5: Mark this plan `Status: finished`.**
-- [ ] **Step 6: Commit** `feat: S2.2 browser test and documentation`.
+- [x] **Step 5: Mark this plan `Status: finished`.**
+- [x] **Step 6: Commit** `feat: S2.2 browser test and documentation`.

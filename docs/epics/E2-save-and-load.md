@@ -13,7 +13,7 @@ As a rider I want every change kept automatically so that closing the browser ne
 
 ## S2.2 Export
 
-Status: open
+Status: done
 
 As a rider I want to save my tour as a file so that I can keep it, back it up or move it to another device.
 

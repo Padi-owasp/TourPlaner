@@ -181,6 +181,16 @@ class HandbookScreenshots {
         capture("waypoints-round-trip");
     }
 
+    /** Chapter "Saving and loading": a tour from Zürich to Bern with the menu open. */
+    @Test
+    void savingExportMenu() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Menu")).click();
+        page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Export tour")).waitFor();
+        capture("saving-export-menu");
+    }
+
     private void addStop(String label, String place) {
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop")).last().click();
         choosePlace(label, place);
