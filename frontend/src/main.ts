@@ -13,6 +13,7 @@ import { serializePlan } from './plan/planFormat';
 import { createPlanStorage } from './plan/planStorage';
 import { createPlanStore, waypointsInOrder, type Plan } from './plan/planStore';
 import { importTour } from './plan/tourImport';
+import { replaceTour, type ReplaceAnswer } from './plan/tourReplacement';
 import { createAboutDialog } from './ui/aboutDialog';
 import { createChoiceDialog } from './ui/choiceDialog';
 import { downloadText } from './ui/download';
@@ -29,30 +30,41 @@ const about = createAboutDialog(() => fetchAppInfo());
 const dialog = createChoiceDialog();
 const exportTour = (): void =>
   downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json');
-const showImported = (plan: Plan): void => {
+const showLoaded = (plan: Plan): void => {
   store.load(plan);
   mapNavigator.showTour(waypointsInOrder(plan).map((waypoint) => waypoint.position));
 };
+const askReplace = (message: string): Promise<ReplaceAnswer> =>
+  dialog.ask(
+    message,
+    [
+      { label: 'Export first', value: 'export' },
+      { label: 'Replace', value: 'replace' },
+      { label: 'Cancel', value: 'cancel' },
+    ],
+    'cancel',
+  );
 const opener = createFileOpener(TOUR_FILE_EXTENSION, (text) =>
   importTour(text, {
     current: store.plan,
-    confirmReplace: () =>
-      dialog.ask(
-        'Replace the current tour with the imported one?',
-        [
-          { label: 'Export first', value: 'export' },
-          { label: 'Replace', value: 'replace' },
-          { label: 'Cancel', value: 'cancel' },
-        ],
-        'cancel',
-      ),
+    confirmReplace: () => askReplace('Replace the current tour with the imported one?'),
     reject: async (message) => void (await dialog.ask(message, [{ label: 'OK', value: 'ok' }], 'ok')),
     exportCurrent: exportTour,
-    replace: showImported,
+    replace: showLoaded,
   }),
 );
+const newTour = (): Promise<void> =>
+  replaceTour(
+    { stops: [] },
+    {
+      current: store.plan,
+      confirmReplace: () => askReplace('Replace the current tour with a new one?'),
+      exportCurrent: exportTour,
+      replace: showLoaded,
+    },
+  );
 shell.headerSlot.append(
-  renderHeader({ onExport: exportTour, onImport: () => opener.open(), onAbout: () => void about.open() }),
+  renderHeader({ onNewTour: () => void newTour(), onExport: exportTour, onImport: () => opener.open(), onAbout: () => void about.open() }),
 );
 document.body.append(about.element, dialog.element, opener.element);
 shell.sidebarContent.append(renderWaypointPanel(store, (query) => searchPlaces(query)));
