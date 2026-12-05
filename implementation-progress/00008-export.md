@@ -69,13 +69,13 @@
 **Interfaces:**
 - Produces: `downloadText(fileName: string, text: string, type: string): void`.
 
-- [ ] **Step 1: Write the failing tests.** jsdom lacks `URL.createObjectURL`/`revokeObjectURL`: stub both with `vi.fn` (`createObjectURL` returns `'blob:test'`); `vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { … })` — a `function`, not an arrow, recording `this.download`, `this.href`, `this.isConnected` at click time, and mocked so jsdom does not try to navigate. `vi.useFakeTimers()`.
+- [x] **Step 1: Write the failing tests.** jsdom lacks `URL.createObjectURL`/`revokeObjectURL`: stub both with `vi.fn` (`createObjectURL` returns `'blob:test'`); `vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { … })` — a `function`, not an arrow, recording `this.download`, `this.href`, `this.isConnected` at click time, and mocked so jsdom does not try to navigate. `vi.useFakeTimers()`.
   - "downloads the text under the file name": after `downloadText('a.TourPlaner', '{"x":1}', 'application/json')` → click called once with `download === 'a.TourPlaner'`, `href === 'blob:test'`, `isConnected === true`; the Blob passed to `createObjectURL` has `type 'application/json'` and text `'{"x":1}'` (`await blob.text()`).
   - "cleans up after the download": no `a` left in `document.body`; `revokeObjectURL` not called yet; after `vi.runAllTimers()` called once with `'blob:test'`.
-- [ ] **Step 2: Run** `npm test -- download` → fails.
-- [ ] **Step 3: Implement** `downloadText`: Blob, object URL, hidden anchor appended to `document.body`, click, remove, revoke in `setTimeout(…, 0)`.
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: download helper`.
+- [x] **Step 2: Run** `npm test -- download` → fails.
+- [x] **Step 3: Implement** `downloadText`: Blob, object URL, hidden anchor appended to `document.body`, click, remove, revoke in `setTimeout(…, 0)`.
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: download helper`.
 
 ### Task 3: Export tour in the menu
 
