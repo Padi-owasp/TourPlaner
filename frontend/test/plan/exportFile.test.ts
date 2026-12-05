@@ -1,13 +1,12 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { exportFileName } from '../../src/plan/exportFile';
 import type { Plan } from '../../src/plan/plan';
 import { PENDING_NAME, type Waypoint } from '../../src/plan/waypoint';
 
 // Far from UTC, so a date taken in UTC instead of local time fails every case.
-const originalTimeZone = process.env.TZ;
-process.env.TZ = 'Pacific/Kiritimati';
+vi.stubEnv('TZ', 'Pacific/Kiritimati');
 afterAll(() => {
-  process.env.TZ = originalTimeZone;
+  vi.unstubAllEnvs();
 });
 
 /** A waypoint with the name, found by search unless another name source is given. */

@@ -87,16 +87,16 @@
 - Consumes: `exportFileName`, `TOUR_FILE_EXTENSION` (Task 1), `downloadText` (Task 2), `serializePlan`.
 - Produces: `type HeaderActions = { onExport: () => void; onAbout: () => void }` (TSDoc on the type and both fields); `renderHeader(actions: HeaderActions): HTMLElement`.
 
-- [ ] **Step 1: Change the tests.** Create the header with `{ onExport, onAbout }`; select items by name with a test helper `menuItemNamed(text)` instead of the single `[role="menuitem"]`.
+- [x] **Step 1: Change the tests.** Create the header with `{ onExport, onAbout }`; select items by name with a test helper `menuItemNamed(text)` instead of the single `[role="menuitem"]`.
   - "keeps the menu hidden until…": the menu items' texts are `['Export tour', 'About TourPlaner']`, in this order.
   - "calls onExport and closes the menu when Export is chosen": `onExport` called once, `onAbout` not, menu hidden.
   - "moves the focus back to the Menu button before calling onExport" (like the About test).
   - Existing About tests stay, adapted to the new selector.
-- [ ] **Step 2: Run** `npm test -- header` → fails.
-- [ ] **Step 3: Implement** in `header.ts`: a private `menuItem(text, action)` used for both entries (close, focus Menu button, call action); update the TSDoc.
-- [ ] **Step 4: Wire `main.ts`:** `renderHeader({ onExport: () => downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json'), onAbout: () => void about.open() })`. Optionally move the storage/store lines above the header for readability (not required: `store` is only read when Export is clicked).
-- [ ] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
-- [ ] **Step 6: Commit** `feat: export tour from the menu`.
+- [x] **Step 2: Run** `npm test -- header` → fails.
+- [x] **Step 3: Implement** in `header.ts`: a private `menuItem(text, action)` used for both entries (close, focus Menu button, call action); update the TSDoc.
+- [x] **Step 4: Wire `main.ts`:** `renderHeader({ onExport: () => downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json'), onAbout: () => void about.open() })`. Optionally move the storage/store lines above the header for readability (not required: `store` is only read when Export is clicked).
+- [x] **Step 5: Run** `npm test` and `npm run build` in `frontend/` → pass.
+- [x] **Step 6: Commit** `feat: export tour from the menu`.
 
 ### Task 4: Browser test, handbook and documentation
 

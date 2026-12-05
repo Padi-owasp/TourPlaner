@@ -4,14 +4,19 @@ import { renderHeader } from '../../src/ui/header';
 describe('renderHeader', () => {
   let header: HTMLElement;
   let onAbout: ReturnType<typeof vi.fn<() => void>>;
+  let onExport: ReturnType<typeof vi.fn<() => void>>;
   const menuButton = () => header.querySelector<HTMLButtonElement>('button[aria-label="Menu"]')!;
   const menu = () => header.querySelector<HTMLElement>('[role="menu"]')!;
-  const aboutItem = () => header.querySelector<HTMLElement>('[role="menuitem"]')!;
+  const menuItems = () => [...header.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const menuItemNamed = (text: string) => menuItems().find((item) => item.textContent === text)!;
+  const aboutItem = () => menuItemNamed('About TourPlaner');
+  const exportItem = () => menuItemNamed('Export tour');
 
   beforeEach(() => {
     document.body.replaceChildren();
     onAbout = vi.fn<() => void>();
-    header = renderHeader(onAbout);
+    onExport = vi.fn<() => void>();
+    header = renderHeader({ onExport, onAbout });
     document.body.append(header);
   });
 
@@ -26,7 +31,7 @@ describe('renderHeader', () => {
     menuButton().click();
     expect(menu().hidden).toBe(false);
     expect(menuButton().getAttribute('aria-expanded')).toBe('true');
-    expect(aboutItem().textContent).toBe('About TourPlaner');
+    expect(menuItems().map((item) => item.textContent)).toEqual(['Export tour', 'About TourPlaner']);
   });
 
   it('calls onAbout and closes the menu when About is chosen', () => {
@@ -43,6 +48,23 @@ describe('renderHeader', () => {
     aboutItem().focus();
     aboutItem().click();
     expect(focusedOnAbout).toBe(menuButton());
+  });
+
+  it('calls onExport and closes the menu when Export is chosen', () => {
+    menuButton().click();
+    exportItem().click();
+    expect(onExport).toHaveBeenCalledOnce();
+    expect(onAbout).not.toHaveBeenCalled();
+    expect(menu().hidden).toBe(true);
+  });
+
+  it('moves the focus back to the Menu button before calling onExport', () => {
+    let focusedOnExport: Element | null = null;
+    onExport.mockImplementation(() => (focusedOnExport = document.activeElement));
+    menuButton().click();
+    exportItem().focus();
+    exportItem().click();
+    expect(focusedOnExport).toBe(menuButton());
   });
 
   it('closes the menu on Escape', () => {

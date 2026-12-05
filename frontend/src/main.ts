@@ -8,20 +8,29 @@ import { TourViewControl } from './map/tourViewControl';
 import { markerPins } from './map/markerPin';
 import { syncWaypointPins } from './map/waypointPins';
 import { createMapEditing } from './plan/mapEditing';
+import { exportFileName } from './plan/exportFile';
+import { serializePlan } from './plan/planFormat';
 import { createPlanStorage } from './plan/planStorage';
 import { createPlanStore, waypointsInOrder } from './plan/planStore';
 import { createAboutDialog } from './ui/aboutDialog';
+import { downloadText } from './ui/download';
 import { renderHeader } from './ui/header';
 import { renderWaypointPanel } from './ui/waypointPanel';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const shell = renderAppShell(app);
-const about = createAboutDialog(() => fetchAppInfo());
-shell.headerSlot.append(renderHeader(() => void about.open()));
-document.body.append(about.element);
 const storage = createPlanStorage(() => window.localStorage);
 const store = createPlanStore(storage.load());
 storage.keep(store);
+const about = createAboutDialog(() => fetchAppInfo());
+shell.headerSlot.append(
+  renderHeader({
+    onExport: () =>
+      downloadText(exportFileName(store.plan(), new Date()), serializePlan(store.plan()), 'application/json'),
+    onAbout: () => void about.open(),
+  }),
+);
+document.body.append(about.element);
 shell.sidebarContent.append(renderWaypointPanel(store, (query) => searchPlaces(query)));
 const map = createMap(
   shell.map,
