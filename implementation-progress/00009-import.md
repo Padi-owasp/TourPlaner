@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** in progress
 
 **Goal:** A header menu entry **Import tour** opens the browser's file dialog; a readable `.TourPlaner` file replaces the current tour (after asking *Export first / Replace / Cancel* if the tour is not empty), unreadable and too-new files are rejected with a message.
 
@@ -46,16 +46,16 @@
 **Interfaces:**
 - Produces: `type PlanReading = { kind: 'plan'; plan: Plan } | { kind: 'unreadable' } | { kind: 'too-new' }`; `readPlan(text: string): PlanReading`. `parsePlan(text): Plan | undefined` stays (used by `planStorage`) and returns the plan of `readPlan` or `undefined`.
 
-- [ ] **Step 1: Write the failing tests** (`describe('readPlan')`, reuse the fixtures of the file):
+- [x] **Step 1: Write the failing tests** (`describe('readPlan')`, reuse the fixtures of the file):
   - "reads a plan": `readPlan(serializePlan(plan))` → `{ kind: 'plan', plan }`.
   - "reports text that is not a plan as unreadable": `'{'`, `stored({ stops: 'x' })`, `JSON.stringify({ plan: { stops: [] } })` (no version), `stored({ stops: [] }, 0)` → each `{ kind: 'unreadable' }`.
   - "reports a newer version as too new": `stored({ stops: [] }, 2)` → `{ kind: 'too-new' }`; `stored('broken', 2)` → `{ kind: 'too-new' }`; `stored({ stops: [] }, 2.5)` → `{ kind: 'unreadable' }`.
   - "reports waypoints sharing an id as unreadable": start `zurich`, stop `{ ...thun, id: zurich.id }` → `unreadable`; two stops with the same id → `unreadable`.
   - Existing `parsePlan` tests stay; add to them: duplicate ids → `undefined`.
-- [ ] **Step 2: Run** `npm test -- planFormat` in `frontend/` → fails.
-- [ ] **Step 3: Implement** `readPlan` (version check first: integer > `PLAN_FORMAT_VERSION` → `too-new`; integer ≥ 1 and ≤ current → continue; else `unreadable`), the id uniqueness check, and `parsePlan` on top of it.
-- [ ] **Step 4: Run** `npm test` in `frontend/` → all pass.
-- [ ] **Step 5: Commit** `feat: tell why a plan document cannot be read` (include this plan file).
+- [x] **Step 2: Run** `npm test -- planFormat` in `frontend/` → fails.
+- [x] **Step 3: Implement** `readPlan` (version check first: integer > `PLAN_FORMAT_VERSION` → `too-new`; integer ≥ 1 and ≤ current → continue; else `unreadable`), the id uniqueness check, and `parsePlan` on top of it.
+- [x] **Step 4: Run** `npm test` in `frontend/` → all pass.
+- [x] **Step 5: Commit** `feat: tell why a plan document cannot be read` (include this plan file).
 
 ### Task 2: Load a whole plan into the store
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Plan } from '../../src/plan/plan';
-import { parsePlan, serializePlan } from '../../src/plan/planFormat';
+import { parsePlan, readPlan, serializePlan } from '../../src/plan/planFormat';
 import type { Waypoint } from '../../src/plan/waypoint';
 
 const zurich: Waypoint = {
@@ -91,5 +91,35 @@ describe('planFormat', () => {
     const east = { ...thun, position: { latitude: 46.76, longitude: 367.63 } };
 
     expect(parsePlan(stored({ stops: [east] }))?.stops).toEqual([east]);
+  });
+
+  it('rejects waypoints sharing an id', () => {
+    expect(parsePlan(stored({ start: zurich, stops: [{ ...thun, id: zurich.id }] }))).toBeUndefined();
+  });
+});
+
+describe('readPlan', () => {
+  it('reads a plan', () => {
+    const plan: Plan = { start: zurich, stops: [thun], destination: bern };
+
+    expect(readPlan(serializePlan(plan))).toEqual({ kind: 'plan', plan });
+  });
+
+  it('reports text that is not a plan as unreadable', () => {
+    expect(readPlan('{')).toEqual({ kind: 'unreadable' });
+    expect(readPlan(stored({ stops: 'x' }))).toEqual({ kind: 'unreadable' });
+    expect(readPlan(JSON.stringify({ plan: { stops: [] } }))).toEqual({ kind: 'unreadable' });
+    expect(readPlan(stored({ stops: [] }, 0))).toEqual({ kind: 'unreadable' });
+  });
+
+  it('reports a newer version as too new', () => {
+    expect(readPlan(stored({ stops: [] }, 2))).toEqual({ kind: 'too-new' });
+    expect(readPlan(stored('broken', 2))).toEqual({ kind: 'too-new' });
+    expect(readPlan(stored({ stops: [] }, 2.5))).toEqual({ kind: 'unreadable' });
+  });
+
+  it('reports waypoints sharing an id as unreadable', () => {
+    expect(readPlan(stored({ start: zurich, stops: [{ ...thun, id: zurich.id }] }))).toEqual({ kind: 'unreadable' });
+    expect(readPlan(stored({ stops: [thun, { ...home, id: thun.id }] }))).toEqual({ kind: 'unreadable' });
   });
 });
