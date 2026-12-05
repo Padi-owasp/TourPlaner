@@ -12,6 +12,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.TopologyException;
 import org.locationtech.jts.operation.linemerge.LineMerger;
 import org.locationtech.jts.operation.union.UnaryUnionOp;
 import org.locationtech.jts.simplify.DouglasPeuckerSimplifier;
@@ -52,18 +53,22 @@ final class WaymarkedRouteMapper {
      * @param details         the details answer
      * @param toleranceMetres maximum deviation of the simplified lines, in Web Mercator metres
      * @return the route; its lines are lists of {@code [longitude, latitude]} rounded to 5 decimals
-     * @throws RouteServiceUnavailableException if the answer has no route or unreadable geometry
+     * @throws RouteServiceUnavailableException if the answer is empty, has no route or unprocessable geometry
      */
     static Route route(long relationId, JsonNode details, double toleranceMetres) {
-        JsonNode routeTree = details.path("route");
-        if (!routeTree.isObject()) {
+        JsonNode routeTree = details == null ? null : details.path("route");
+        if (routeTree == null || !routeTree.isObject()) {
             throw new RouteServiceUnavailableException("Waymarked Trails details have no route");
         }
         List<LineString> ways = new ArrayList<>();
         collectWays(routeTree, ways);
         String ref = text(details, "ref");
-        return new Route(idOf(relationId), ref, nameOf(text(details, "name"), ref, relationId),
-                levelOf(text(details, "group")), lines(ways, toleranceMetres));
+        try {
+            return new Route(idOf(relationId), ref, nameOf(text(details, "name"), ref, relationId),
+                    levelOf(text(details, "group")), lines(ways, toleranceMetres));
+        } catch (TopologyException | IllegalArgumentException e) {
+            throw new RouteServiceUnavailableException("Waymarked Trails way geometry cannot be processed", e);
+        }
     }
 
     private static void collectWays(JsonNode node, List<LineString> ways) {

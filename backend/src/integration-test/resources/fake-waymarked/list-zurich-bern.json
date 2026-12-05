@@ -1,0 +1,11 @@
+{
+ "results": [
+  {
+   "type": "relation",
+   "id": 9001,
+   "ref": "8",
+   "name": "Aare-Route",
+   "group": "NAT"
+  }
+ ]
+}

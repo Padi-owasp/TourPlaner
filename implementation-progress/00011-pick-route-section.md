@@ -112,7 +112,7 @@
   - `GET /api/routes/relation/{osmId}` → `200 { "id", "ref", "name", "level", "lines": [[[lon,lat],…],…] }`; 404 unknown; 400 non-numeric id; 503 unavailable.
   - `FakeWaymarkedTrails` (WireMock, like `FakeNominatim`): default stubs `list/by_area` → `{"results":[]}`, `details/relation/*` → 404; injectable via `@InjectFakeWaymarkedTrails` so a test can add stubs; `static void reset(WireMockServer server)` calls `resetAll()` and adds the defaults again — every test class calls it in `@BeforeEach`. The route cache lives as long as the app: each test that loads a route uses its own relation id (fixtures are served for any id under test, e.g. `detailsAnswer(9003, "details-zurich-bern.json")`); helper statics `listAnswer(String file)` and `detailsAnswer(long id, String file)` returning `MappingBuilder`s. `details-zurich-bern.json`: one route `relation/9001`, ways in Mercator from about 3 km east of the fake Nominatim Zürich (47.3744, 8.5410) via (7.9, 47.35) to about 3 km west of the fake Bern (46.9485, 7.4522) — so handles never cover the pins — plus a second disconnected part 5 km north of Bern (for the gap case). `list-two.json`: `relation/9001` `NAT` ref `8` name `Aare-Route` and `relation/9002` `INT` ref `EV6` name `EuroVelo 6`.
 
-- [ ] **Step 1: Write the failing integration tests** (`@QuarkusIntegrationTest`, `@WithTestResource(FakeWaymarkedTrails.class)`):
+- [x] **Step 1: Write the failing integration tests** (`@QuarkusIntegrationTest`, `@WithTestResource(FakeWaymarkedTrails.class)`):
   - `listsRoutesInTheBox`: stub list `list-two.json` → `[0].id == "relation/9002"`, `[0].level == "international"`, `[1].ref == "8"`; the request to the fake has a Mercator `bbox` and `User-Agent` starting with `TourPlaner/`.
   - `invalidBoxIsRejected`: `west=8&east=7` → 400.
   - `serviceFailureIs503`: list stub answering 500 → 503.
@@ -120,9 +120,9 @@
   - `unknownRouteIs404`, `nonNumericIdIs400`.
   - `routeIsCached`: load `relation/9004` (used by no other test) twice → after `reset`, the fake saw exactly one details request.
 - [ ] **Step 2: Run** `./gradlew build` → the new tests fail.
-- [ ] **Step 3: Implement** resource, producer, mappers.
-- [ ] **Step 4: Run** `./gradlew build` → passes.
-- [ ] **Step 5: Commit** `feat: route endpoint`.
+- [x] **Step 3: Implement** resource, producer, mappers.
+- [x] **Step 4: Run** `./gradlew build` → passes.
+- [x] **Step 5: Commit** `feat: route endpoint`.
 
 ### Task 4: Sections in the plan (frontend)
 

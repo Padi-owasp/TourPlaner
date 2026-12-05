@@ -90,4 +90,9 @@ class WaymarkedRouteCatalogTest {
 
         assertEquals(Optional.empty(), catalog.route(1));
     }
+
+    @Test
+    void emptyDetailsBodyBecomesUnavailable() {
+        assertThrows(RouteServiceUnavailableException.class, () -> catalog(new FakeClient(id -> null)).route(1));
+    }
 }
