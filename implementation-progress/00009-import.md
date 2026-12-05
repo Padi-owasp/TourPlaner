@@ -128,7 +128,7 @@
   - `type ImportSteps = { current(): Plan; confirmReplace(): Promise<ReplaceAnswer>; reject(message: string): Promise<void>; exportCurrent(): void; replace(plan: Plan): void }`;
   - `importTour(text: string, steps: ImportSteps): Promise<void>`.
 
-- [ ] **Step 1: Write the failing tests** (steps as `vi.fn`s):
+- [x] **Step 1: Write the failing tests** (steps as `vi.fn`s):
   - "imports into an empty tour without asking": `replace` called with the plan, `confirmReplace` not.
   - "replaces a non-empty tour when the rider agrees": answer `'replace'` → `replace` called, `exportCurrent` not.
   - "exports the current tour first when asked to": answer `'export'` → `exportCurrent` called before `replace` (check call order via `mock.invocationCallOrder`).
@@ -136,10 +136,10 @@
   - "rejects an unreadable file without asking": `'{'` → `reject(UNREADABLE_MESSAGE)`, no `confirmReplace`, no `replace`.
   - "rejects a too-new file without asking": version 2 → `reject(TOO_NEW_MESSAGE)`.
   - "imports an empty tour from the file": `serializePlan({ stops: [] })` into a non-empty tour, answer `'replace'` → `replace({ stops: [] })`.
-- [ ] **Step 2: Run** `npm test -- tourImport` → fails.
-- [ ] **Step 3: Implement** `importTour`.
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: import flow`.
+- [x] **Step 2: Run** `npm test -- tourImport` → fails.
+- [x] **Step 3: Implement** `importTour`.
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: import flow`.
 
 ### Task 6: Import tour in the menu
 
