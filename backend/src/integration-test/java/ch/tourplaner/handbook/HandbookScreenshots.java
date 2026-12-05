@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -189,6 +190,25 @@ class HandbookScreenshots {
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Menu")).click();
         page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Export tour")).waitFor();
         capture("saving-export-menu");
+    }
+
+    /** Chapter "Saving and loading": a tour file chosen while a tour is open, the question shown. */
+    @Test
+    void savingImportQuestion(@TempDir Path files) throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        Path file = Files.writeString(files.resolve("Thun-Spiez.TourPlaner"), """
+                {"version":1,"plan":{
+                  "start":{"id":"t-1","position":{"latitude":46.758,"longitude":7.628},"name":"Thun","nameSource":"search"},
+                  "stops":[],
+                  "destination":{"id":"t-2","position":{"latitude":46.686,"longitude":7.68},"name":"Spiez","nameSource":"search"}}}
+                """);
+        page.waitForFileChooser(() -> {
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Menu")).click();
+            page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Import tour")).click();
+        }).setFiles(file);
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export first")).waitFor();
+        capture("saving-import-question");
     }
 
     private void addStop(String label, String place) {

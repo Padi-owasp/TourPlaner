@@ -4,6 +4,9 @@ import { moveWaypoint, withoutWaypoint } from './waypointOrder';
 
 export { findWaypoint, waypointsInOrder, type EndRole, type Plan } from './plan';
 
+/** Why the plan changed: an edit of the rider, or a whole plan loaded, e.g. from a tour file. */
+export type ChangeCause = 'edit' | 'load';
+
 /** The fields of a waypoint that can be changed in place. */
 export type WaypointChange = Partial<Pick<Waypoint, 'position' | 'name' | 'nameSource'>>;
 
@@ -29,21 +32,23 @@ export interface PlanStore {
   move(id: string, gap: number): void;
   /** Removes the waypoint; a removed start or destination is replaced by the first or last stop. */
   remove(id: string): void;
-  /** Registers a listener for plan changes; returns a function that unregisters it. */
-  subscribe(listener: (plan: Plan) => void): () => void;
+  /** Replaces the whole plan, e.g. with one read from a tour file; tells it as a load. */
+  load(plan: Plan): void;
+  /** Registers a listener for plan changes and their cause; returns a function that unregisters it. */
+  subscribe(listener: (plan: Plan, cause: ChangeCause) => void): () => void;
 }
 
 /** Creates a store holding the given plan, an empty one if none is given. */
 export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
   let plan = initial;
-  const listeners = new Set<(plan: Plan) => void>();
+  const listeners = new Set<(plan: Plan, cause: ChangeCause) => void>();
 
-  const publish = (next: Plan): void => {
+  const publish = (next: Plan, cause: ChangeCause = 'edit'): void => {
     if (next === plan) {
       return;
     }
     plan = next;
-    listeners.forEach((listener) => listener(plan));
+    listeners.forEach((listener) => listener(plan, cause));
   };
   /** Publishes the plan with the waypoint of the id mapped to a new one. */
   const mapWaypoint = (id: string, map: (waypoint: Waypoint) => Waypoint): void => {
@@ -64,6 +69,7 @@ export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
     update: (id, change) => mapWaypoint(id, (waypoint) => changed(waypoint, change)),
     move: (id, gap) => publish(moveWaypoint(plan, id, gap)),
     remove: (id) => publish(withoutWaypoint(plan, id)),
+    load: (next) => publish(next, 'load'),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

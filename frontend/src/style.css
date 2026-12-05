@@ -135,6 +135,16 @@ button:focus-visible {
   margin-top: 0;
 }
 
+.dialog p {
+  margin-top: 0;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .waypoint-panel h2 {
   margin: 0 0 0.75rem;
   font-size: 0.8rem;

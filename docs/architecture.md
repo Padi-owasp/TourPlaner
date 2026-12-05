@@ -51,6 +51,8 @@ Besides searching by name, the frontend asks for the place near a position (`GET
 
 Data flows one way. A small plan store holds the waypoints: start, stops and destination, each with a name and where the name came from (search, lookup or rider). A map-editing module turns map clicks, pin drags and lookups into plan changes; a lookup result never overwrites a name the rider typed. The rules for the order of the waypoints also live in the plan: the sidebar only reports that a waypoint was dragged to a new place, and the plan decides the new roles (the first waypoint is the start, the last the destination; removing an end lets the neighbouring stop take its place). Components, the pins and the map never change each other directly: they send changes to the store and redraw from its state when notified. Automatic map movements go through one map navigator: the pins ask it to centre on a newly chosen place, and the tour view control (the map buttons "Zoom to whole tour" and "Back to previous view") asks it to fit the tour or go back. The navigator tells the control whether there is a view to go back to.
 
+Importing a tour file reads it in the plan format, rejects unreadable or too-new files with a message, asks before replacing a tour that has waypoints, and then loads the whole plan into the store. The store tells its listeners that this change is a load, so the pins are redrawn without centring on any place; the navigator then shows the whole imported tour.
+
 ```mermaid
 flowchart LR
     UI[Sidebar components] -->|changes| Store[Plan store]

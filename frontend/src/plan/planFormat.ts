@@ -11,28 +11,48 @@ export function serializePlan(plan: Plan): string {
   return JSON.stringify({ version: PLAN_FORMAT_VERSION, plan });
 }
 
+/** The outcome of reading a plan document: the plan, or why it cannot be read. */
+export type PlanReading = { kind: 'plan'; plan: Plan } | { kind: 'unreadable' } | { kind: 'too-new' };
+
+const UNREADABLE: PlanReading = { kind: 'unreadable' };
+
 /**
- * Reads a plan from a versioned JSON document. Returns `undefined` for text that is not such a
- * document, has an invalid part or a newer version. A waypoint whose name was still being looked up
- * is named after its coordinates.
+ * Reads a plan from a versioned JSON document. A document of a newer version is `too-new`, whatever
+ * its plan holds; text that is not such a document, has an invalid part or waypoints sharing an id is
+ * `unreadable`. A waypoint whose name was still being looked up is named after its coordinates.
  */
-export function parsePlan(text: string): Plan | undefined {
+export function readPlan(text: string): PlanReading {
   let document: unknown;
   try {
     document = JSON.parse(text);
   } catch {
-    return undefined;
+    return UNREADABLE;
   }
-  if (!isRecord(document) || !isSupportedVersion(document.version) || !isRecord(document.plan)) {
-    return undefined;
+  if (!isRecord(document) || !Number.isInteger(document.version) || (document.version as number) < 1) {
+    return UNREADABLE;
+  }
+  if ((document.version as number) > PLAN_FORMAT_VERSION) {
+    return { kind: 'too-new' };
+  }
+  if (!isRecord(document.plan)) {
+    return UNREADABLE;
   }
   const { start, stops, destination } = document.plan;
   const ends = [start, destination].filter((end) => end !== undefined);
-  if (!Array.isArray(stops) || ![...ends, ...stops].every(isWaypoint)) {
-    return undefined;
+  if (!Array.isArray(stops) || ![...ends, ...stops].every(isWaypoint) || !haveDistinctIds([...ends, ...stops])) {
+    return UNREADABLE;
   }
   const loaded = (waypoint: unknown) => (waypoint === undefined ? undefined : named(waypoint as Waypoint));
-  return withEnds({ stops: stops.map((stop) => named(stop as Waypoint)) }, loaded(start), loaded(destination));
+  return {
+    kind: 'plan',
+    plan: withEnds({ stops: stops.map((stop) => named(stop as Waypoint)) }, loaded(start), loaded(destination)),
+  };
+}
+
+/** Reads a plan from a versioned JSON document; `undefined` if it cannot be read (see {@link readPlan}). */
+export function parsePlan(text: string): Plan | undefined {
+  const reading = readPlan(text);
+  return reading.kind === 'plan' ? reading.plan : undefined;
 }
 
 /** Returns the waypoint, named after its coordinates if its name lookup had not finished. */
@@ -42,8 +62,8 @@ function named(waypoint: Waypoint): Waypoint {
     : waypoint;
 }
 
-function isSupportedVersion(version: unknown): boolean {
-  return Number.isInteger(version) && (version as number) >= 1 && (version as number) <= PLAN_FORMAT_VERSION;
+function haveDistinctIds(waypoints: Waypoint[]): boolean {
+  return new Set(waypoints.map((waypoint) => waypoint.id)).size === waypoints.length;
 }
 
 function isWaypoint(value: unknown): value is Waypoint {

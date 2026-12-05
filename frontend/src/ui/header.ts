@@ -4,13 +4,15 @@ import { LOGO_SVG, MENU_SVG } from './icons';
 export type HeaderActions = {
   /** Called when the rider chooses "Export tour". */
   onExport: () => void;
+  /** Called when the rider chooses "Import tour". */
+  onImport: () => void;
   /** Called when the rider chooses "About TourPlaner". */
   onAbout: () => void;
 };
 
 /**
  * Builds the sidebar header: menu button, logo and name.
- * The menu holds the entries "Export tour" and "About TourPlaner". Choosing one closes the menu,
+ * The menu holds the entries "Export tour", "Import tour" and "About TourPlaner". Choosing one closes the menu,
  * hands the focus back to the menu button and calls its action.
  * Escape or a click outside closes the menu.
  */
@@ -54,7 +56,11 @@ export function renderHeader(actions: HeaderActions): HTMLElement {
     });
     return item;
   };
-  menu.append(menuItem('Export tour', actions.onExport), menuItem('About TourPlaner', actions.onAbout));
+  menu.append(
+    menuItem('Export tour', actions.onExport),
+    menuItem('Import tour', actions.onImport),
+    menuItem('About TourPlaner', actions.onAbout),
+  );
   document.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {

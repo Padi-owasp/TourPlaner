@@ -175,4 +175,23 @@ describe('syncWaypointPins', () => {
 
     expect(events).toEqual(['add start Zürich']);
   });
+
+  it('draws the pins of a loaded plan without centring', () => {
+    store.setEnd('start', thun);
+    navigator.centerOn.mockClear();
+
+    store.load({ start: zurich, stops: [], destination: bern });
+
+    expect(events).toEqual(['add start Thun', 'remove start', 'add start Zürich', 'add destination Bern']);
+    expect(navigator.centerOn).not.toHaveBeenCalled();
+  });
+
+  it('does not centre when a loaded waypoint has the id of a shown one', () => {
+    store.setEnd('start', zurich);
+    navigator.centerOn.mockClear();
+
+    store.load({ start: { ...zurich, place: { ...zurich.place! } }, stops: [] });
+
+    expect(navigator.centerOn).not.toHaveBeenCalled();
+  });
 });
