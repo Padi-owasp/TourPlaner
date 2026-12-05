@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** open
+**Status:** finished
 
 **Goal:** A header menu entry **New tour** clears the tour (after asking *Export first / Replace / Cancel* if the tour is not empty) and moves the map to the start view.
 
@@ -83,18 +83,18 @@
 **Interfaces:**
 - Consumes: set-up as in `ImportIT`, including `@WithTestResource(FakeNominatim.class)` (`MapPage.newContextWithFakeTiles`, `FakeNominatim`, `map.choosePlace`, `map.field`, `dialog()` and `button()` helpers). Menu helper `newTour()` = click `Menu`, then menu item `New tour`.
 
-- [ ] **Step 1: Write the browser tests** (`NewTourIT`):
-  - `startsWithoutAskingWhenEmpty`: "Back to previous view" disabled first; `newTour()` → wait until it is enabled (map moved to the start view), then `dialog()` (the `.dialog-buttons` filter of `ImportIT`) has count 0.
+- [x] **Step 1: Write the browser tests** (`NewTourIT`):
+  - `startsWithoutAskingWhenEmpty`: `newTour()` → menu hidden, `dialog()` (the `.dialog-buttons` filter of `ImportIT`) hidden, Start empty. (The map reset is not observable here: the tour view buttons only show for two or more waypoints; it is covered by the `replaceTour` and `mapNavigator.showTour` unit tests.)
   - `clearsTourAfterAsking`: start Thun, destination Bern; `newTour()` → dialog text `Replace the current tour with a new one?`, buttons `Export first`, `Replace`, `Cancel`; click `Replace` → Start and Destination fields empty, `.waypoint-pin` count 0, dialog hidden; after `page.reload()` Start still empty.
   - `exportsFirstWhenAsked`: start Thun; `newTour()`; click `Export first` inside `page.waitForDownload` → name starts with `Thun_`; Start then empty.
   - `keepsTourWhenCancelled`: start Thun; `newTour()`; press `Escape` → dialog hidden, Start still `Thun`.
-- [ ] **Step 2: Handbook picture** `saving-new-tour-question`: tour Zürich–Bern open (`showWholeTour`), `Menu` → `New tour`, wait for `Export first`, capture.
-- [ ] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass; then `./gradlew handbookScreenshots` → `saving-new-tour-question.png` written, `saving-export-menu.png` regenerated (menu now has four entries).
-- [ ] **Step 4: Documentation.**
+- [x] **Step 2: Handbook picture** `saving-new-tour-question`: tour Zürich–Bern open (`showWholeTour`), `Menu` → `New tour`, wait for `Export first`, capture.
+- [x] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass; then `./gradlew handbookScreenshots` → `saving-new-tour-question.png` written, `saving-export-menu.png` regenerated (menu now has four entries).
+- [x] **Step 4: Documentation.**
   - `03-saving-and-loading.md`: section **Start a new tour** (after *Import a tour*): menu → **New tour**; the map returns to Switzerland; if the tour has waypoints, the question and its three answers; the picture. Update the export picture's caption if it names the menu entries.
   - Chapter 1 menu paragraph: the menu also holds **New tour**, which starts an empty tour.
   - Chapter 2 (`02-waypoints.md`, About section) needs no change: it only names **About TourPlaner**, not the list of menu entries.
   - `docs/architecture.md`: the paragraph on importing — asking and replacing is shared with New tour, which loads an empty plan the same way; for an empty plan the navigator eases to the start view.
   - Epic S2.4: `Status: done`.
-- [ ] **Step 5: Mark this plan `Status: finished`.**
-- [ ] **Step 6: Commit** `feat: S2.4 browser test and documentation`.
+- [x] **Step 5: Mark this plan `Status: finished`.**
+- [x] **Step 6: Commit** `feat: S2.4 browser test and documentation`.

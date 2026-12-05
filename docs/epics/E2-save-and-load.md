@@ -31,7 +31,7 @@ As a rider I want to load a tour file so that I can continue where I left off.
 
 ## S2.4 New tour
 
-Status: open
+Status: done
 
 As a rider I want to start a new tour so that I can plan the next trip from scratch.
 

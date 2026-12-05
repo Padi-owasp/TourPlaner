@@ -211,6 +211,17 @@ class HandbookScreenshots {
         capture("saving-import-question");
     }
 
+    /** Chapter "Saving and loading": "New tour" chosen while a tour is open, the question shown. */
+    @Test
+    void savingNewTourQuestion() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Menu")).click();
+        page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("New tour")).click();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export first")).waitFor();
+        capture("saving-new-tour-question");
+    }
+
     private void addStop(String label, String place) {
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add stop")).last().click();
         choosePlace(label, place);

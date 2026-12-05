@@ -36,3 +36,20 @@ The imported tour replaces the current one, and the map shows all of it. If your
 *Importing a tour while the tour from Zürich to Bern is open.*
 
 A file that is not a tour file, or is damaged, is not imported: TourPlaner says *This file can't be read as a tour.* A tour saved by a newer version of TourPlaner cannot be imported either: *This tour was saved by a newer version of TourPlaner.* In both cases your current tour stays as it is.
+
+## Start a new tour
+
+To plan the next trip from scratch:
+
+1. Click the menu button (the three lines) at the top left.
+2. Choose **New tour**.
+
+The waypoints are cleared and the map goes back to Switzerland. If your current tour has waypoints, TourPlaner asks first:
+
+- **Export first** saves the current tour as a file, then starts the new tour.
+- **Replace** starts the new tour without saving the current one.
+- **Cancel** keeps the current tour.
+
+![The question before starting a new tour while the tour from Zürich to Bern is open](images/saving-new-tour-question.png)
+
+*Starting a new tour while the tour from Zürich to Bern is open.*
