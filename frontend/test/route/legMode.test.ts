@@ -1,0 +1,286 @@
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
+import { pendingWaypoint, type Waypoint } from '../../src/plan/waypoint';
+import { createLegMode, type LegMode, type LegModeSteps } from '../../src/route/legMode';
+import { RoutesUnavailableError, type RouteData, type RouteSummary } from '../../src/route/routeData';
+import { at, position } from './geometry';
+
+const box = { west: 7.9, south: 46.9, east: 8.1, north: 47.1 };
+const point = { x: 120, y: 80 };
+
+const summary = (id: string, name: string): RouteSummary => ({ id, name, level: 'national' });
+const aare = summary('relation/2938', 'Aare Route');
+const rhone = summary('relation/9001', 'Rhone Route');
+const data = (route: RouteSummary): RouteData => ({ ...route, lines: [[at(0, 0), at(500, 0), at(1000, 0)]] });
+
+/** A promise with its resolve and reject at hand. */
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+describe('legMode', () => {
+  let store: PlanStore;
+  let from: Waypoint;
+  let to: Waypoint;
+  let steps: { [K in keyof LegModeSteps]: Mock<LegModeSteps[K]> };
+  let mode: LegMode;
+
+  beforeEach(() => {
+    store = createPlanStore();
+    from = pendingWaypoint(position(100, 0));
+    to = pendingWaypoint(position(900, 0));
+    store.setEnd('start', from);
+    store.setEnd('destination', to);
+    steps = {
+      routesAt: vi.fn(async () => [aare]),
+      loadRoute: vi.fn(async (id: string) => data(id === rhone.id ? rhone : aare)),
+      chooseRoute: vi.fn(async () => undefined),
+      hint: vi.fn(),
+    };
+    mode = createLegMode(store, steps);
+    mode.start(from.id, to.id);
+  });
+
+  const editedRoute = () => {
+    const state = mode.state();
+    return state.kind === 'editing' ? state.editor.section().routeId : undefined;
+  };
+
+  it('starts picking for the leg', () => {
+    expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+  });
+
+  it('is off until started', () => {
+    expect(createLegMode(store, steps).state()).toEqual({ kind: 'off' });
+  });
+
+  it('tells subscribers about state changes', () => {
+    const listener = vi.fn();
+    mode.subscribe(listener);
+
+    mode.done();
+
+    expect(listener).toHaveBeenCalledWith({ kind: 'off' });
+  });
+
+  it('hints when no route is there', async () => {
+    steps.routesAt.mockResolvedValue([]);
+
+    await mode.click(box, point);
+
+    expect(steps.routesAt).toHaveBeenCalledWith(box);
+    expect(steps.hint).toHaveBeenCalledWith('No route here', point);
+    expect(mode.state().kind).toBe('picking');
+  });
+
+  it('loads a single route and edits it', async () => {
+    const load = deferred<RouteData>();
+    steps.loadRoute.mockReturnValue(load.promise);
+
+    const click = mode.click(box, point);
+    await vi.waitFor(() => expect(mode.state()).toEqual({ kind: 'loading', from: from.id, to: to.id, name: 'Aare Route' }));
+    load.resolve(data(aare));
+    await click;
+
+    expect(steps.loadRoute).toHaveBeenCalledWith('relation/2938');
+    expect(mode.state().kind).toBe('editing');
+    expect(editedRoute()).toBe('relation/2938');
+  });
+
+  it('places the handles near the leg\'s waypoints', async () => {
+    await mode.click(box, point);
+
+    const state = mode.state();
+    if (state.kind !== 'editing') throw new Error('not editing');
+    expect(state.editor.start().at[0]).toBeCloseTo(at(100, 0)[0], 5);
+    expect(state.editor.end().at[0]).toBeCloseTo(at(900, 0)[0], 5);
+  });
+
+  it('asks which route when several are there', async () => {
+    steps.routesAt.mockResolvedValue([aare, rhone]);
+    steps.chooseRoute.mockResolvedValue(rhone);
+
+    await mode.click(box, point);
+
+    expect(steps.chooseRoute).toHaveBeenCalledWith([aare, rhone], point);
+    expect(editedRoute()).toBe('relation/9001');
+  });
+
+  it('keeps the state when the choice is dismissed', async () => {
+    steps.routesAt.mockResolvedValue([aare, rhone]);
+
+    await mode.click(box, point);
+
+    expect(steps.loadRoute).not.toHaveBeenCalled();
+    expect(mode.state().kind).toBe('picking');
+  });
+
+  it('hints when routes are unavailable', async () => {
+    steps.routesAt.mockRejectedValue(new RoutesUnavailableError());
+
+    await mode.click(box, point);
+
+    expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.', point);
+    expect(mode.state().kind).toBe('picking');
+  });
+
+  it('goes back to the edit when the route cannot be loaded', async () => {
+    await mode.click(box, point);
+    steps.routesAt.mockResolvedValue([rhone]);
+    steps.loadRoute.mockRejectedValue(new RoutesUnavailableError());
+
+    await mode.click(box, point);
+
+    expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.', point);
+    expect(editedRoute()).toBe('relation/2938');
+  });
+
+  it('keeps only the last picked route', async () => {
+    const first = deferred<RouteData>();
+    const second = deferred<RouteData>();
+    steps.loadRoute.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    steps.routesAt.mockResolvedValueOnce([aare]).mockResolvedValueOnce([rhone]);
+
+    const firstClick = mode.click(box, point);
+    await vi.waitFor(() => expect(steps.loadRoute).toHaveBeenCalledTimes(1));
+    const secondClick = mode.click(box, point);
+    await vi.waitFor(() => expect(steps.loadRoute).toHaveBeenCalledTimes(2));
+    second.resolve(data(rhone));
+    await secondClick;
+    first.resolve(data(aare));
+    await firstClick;
+
+    expect(editedRoute()).toBe('relation/9001');
+  });
+
+  it('ends the loading when the route fails after a click on no route', async () => {
+    const load = deferred<RouteData>();
+    steps.loadRoute.mockReturnValue(load.promise);
+    const click = mode.click(box, point);
+    await vi.waitFor(() => expect(mode.state().kind).toBe('loading'));
+    steps.routesAt.mockResolvedValue([]);
+    await mode.click(box, point);
+
+    load.reject(new RoutesUnavailableError());
+    await click;
+
+    expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.', point);
+    expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+  });
+
+  it('ignores a load that finishes after the mode ended', async () => {
+    const load = deferred<RouteData>();
+    steps.loadRoute.mockReturnValue(load.promise);
+
+    const click = mode.click(box, point);
+    await vi.waitFor(() => expect(mode.state().kind).toBe('loading'));
+    mode.done();
+    load.resolve(data(aare));
+    await click;
+
+    expect(mode.state()).toEqual({ kind: 'off' });
+  });
+
+  it('ignores clicks while off', async () => {
+    mode.done();
+
+    await mode.click(box, point);
+
+    expect(steps.routesAt).not.toHaveBeenCalled();
+  });
+
+  it('apply adds the section and picks again', async () => {
+    await mode.click(box, point);
+    const state = mode.state();
+    if (state.kind !== 'editing') throw new Error('not editing');
+    const section = state.editor.section();
+
+    mode.apply();
+
+    expect(store.plan().legs).toEqual([{ from: from.id, to: to.id, sections: [section] }]);
+    expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+  });
+
+  it('cancel drops the edit and picks again', async () => {
+    await mode.click(box, point);
+
+    mode.cancel();
+
+    expect(store.plan().legs).toBeUndefined();
+    expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+  });
+
+  it('escape cancels the edit, then ends the mode', async () => {
+    await mode.click(box, point);
+
+    mode.escape();
+    expect(mode.state().kind).toBe('picking');
+    mode.escape();
+    expect(mode.state()).toEqual({ kind: 'off' });
+  });
+
+  it('escape while loading ends the mode', async () => {
+    steps.loadRoute.mockReturnValue(new Promise(() => {}));
+    void mode.click(box, point);
+    await vi.waitFor(() => expect(mode.state().kind).toBe('loading'));
+
+    mode.escape();
+
+    expect(mode.state()).toEqual({ kind: 'off' });
+  });
+
+  it('a click on another route replaces the unapplied section', async () => {
+    await mode.click(box, point);
+    steps.routesAt.mockResolvedValue([rhone]);
+
+    await mode.click(box, point);
+
+    expect(editedRoute()).toBe('relation/9001');
+    expect(store.plan().legs).toBeUndefined();
+  });
+
+  it('a click on no route keeps the edit', async () => {
+    await mode.click(box, point);
+    steps.routesAt.mockResolvedValue([]);
+
+    await mode.click(box, point);
+
+    expect(steps.hint).toHaveBeenCalledWith('No route here', point);
+    expect(editedRoute()).toBe('relation/2938');
+  });
+
+  it('ends when its leg disappears', async () => {
+    await mode.click(box, point);
+
+    store.addStop(0, pendingWaypoint(position(500, 0)));
+
+    expect(mode.state()).toEqual({ kind: 'off' });
+  });
+
+  it('stays on when the plan changes elsewhere', async () => {
+    await mode.click(box, point);
+
+    store.update(to.id, { name: 'Bern' });
+
+    expect(mode.state().kind).toBe('editing');
+  });
+
+  it('start on another leg drops the unapplied section', async () => {
+    const stop = pendingWaypoint(position(1500, 0));
+    store.setEnd('destination', stop);
+    store.addStop(0, to);
+    mode.start(from.id, to.id);
+    await mode.click(box, point);
+
+    mode.start(to.id, stop.id);
+
+    expect(mode.state()).toEqual({ kind: 'picking', from: to.id, to: stop.id });
+    expect(store.plan().legs).toBeUndefined();
+  });
+});

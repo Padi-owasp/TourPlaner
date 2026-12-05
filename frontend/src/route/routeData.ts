@@ -1,5 +1,8 @@
 import type { LngLat, RouteLevel } from '../plan/section';
 
+/** An area on the map bounded by longitudes (`west`, `east`) and latitudes (`south`, `north`) in degrees. */
+export type GeoBox = Readonly<{ west: number; south: number; east: number; north: number }>;
+
 /** An official cycle route as listed for choosing. */
 export type RouteSummary = Readonly<{
   /** Id of the route, e.g. `relation/2938`. */

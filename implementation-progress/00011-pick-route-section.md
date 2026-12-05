@@ -206,11 +206,11 @@
     - `apply` → `store.addSection(from, to, editor.section())`, back to `picking`. `cancel` → `picking`. `escape` → `editing`: `picking`; `picking`/`loading`: `off`. `done` → `off`. `start` on another leg replaces the state.
     - Subscribes to the store: when `from` is no longer directly followed by `to`, → `off`.
 
-- [ ] **Step 1: Write the failing tests:** api — `routesIn` sends the four query parameters and returns the list; `loadRoute` fetches `/api/routes/relation/9001`; a 503 rejects with `RoutesUnavailableError`. legMode — `starts picking for the leg`; `hints when no route is there`; `loads a single route and edits it`; `asks which route when several are there`; `keeps the state when the choice is dismissed`; `hints when routes are unavailable`; `keeps only the last picked route` (two clicks, first load resolves last); `apply adds the section and picks again`; `escape cancels the edit, then ends the mode`; `a click on another route replaces the unapplied section`; `a click on no route keeps the edit`; `ends when its leg disappears` (stop added between the waypoints); `start on another leg drops the unapplied section`.
-- [ ] **Step 2: Run** `npm test` → fails.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: leg mode`.
+- [x] **Step 1: Write the failing tests:** api — `routesIn` sends the four query parameters and returns the list; `loadRoute` fetches `/api/routes/relation/9001`; a 503 rejects with `RoutesUnavailableError`. legMode — `starts picking for the leg`; `hints when no route is there`; `loads a single route and edits it`; `asks which route when several are there`; `keeps the state when the choice is dismissed`; `hints when routes are unavailable`; `keeps only the last picked route` (two clicks, first load resolves last); `apply adds the section and picks again`; `escape cancels the edit, then ends the mode`; `a click on another route replaces the unapplied section`; `a click on no route keeps the edit`; `ends when its leg disappears` (stop added between the waypoints); `start on another leg drops the unapplied section`.
+- [x] **Step 2: Run** `npm test` → fails.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: leg mode`.
 
 ### Task 8a: Define leg in the panel and the mode bar (frontend)
 
