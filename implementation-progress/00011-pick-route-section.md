@@ -76,14 +76,14 @@
 - Produces:
   - `RequestThrottle(Duration interval, LongSupplier nanoClock, Sleeper sleeper, Function<InterruptedException, RuntimeException> onInterrupt)` with `static RequestThrottle every(Duration interval, Function<InterruptedException, RuntimeException> onInterrupt)`; Nominatim uses `every(Duration.ofSeconds(1), e -> new GeocoderUnavailableException(...))`. Behaviour otherwise unchanged (existing tests keep passing).
   - `WebMercator.toLonLat(double x, double y): double[]`, `WebMercator.fromLonLat(double lon, double lat): double[]`.
-  - `WaymarkedRouteMapper.summaries(WaymarkedList list): List<RouteSummary>` (relations only, group → level), `WaymarkedRouteMapper.route(JsonNode details, double toleranceMetres): Route` — collects the `geometry.coordinates` of every node with `"route_type":"base"` anywhere in `details.route` (main lines, `split` forward/backward, `appendices`), nodes the lines so junctions in the middle of a way become line ends (JTS `UnaryUnionOp`), merges lines sharing end points (JTS `LineMerger`), simplifies each (JTS `DouglasPeuckerSimplifier`, tolerance in Mercator metres), converts to lon/lat rounded to 5 decimals.
+  - `WaymarkedRouteMapper.summaries(WaymarkedList list): List<RouteSummary>` (relations only, group → level), `WaymarkedRouteMapper.route(long relationId, JsonNode details, double toleranceMetres): Route` — collects the `geometry.coordinates` of every node with `"route_type":"base"` anywhere in `details.route` (main lines, `split` forward/backward, `appendices`), nodes the lines so junctions in the middle of a way become line ends (JTS `UnaryUnionOp`), merges lines sharing end points (JTS `LineMerger`), simplifies each (JTS `DouglasPeuckerSimplifier`, tolerance in Mercator metres), converts to lon/lat rounded to 5 decimals.
   - `WaymarkedRouteCatalog implements RouteCatalog` (`@ApplicationScoped`): `within` converts the box to Mercator and calls `list/by_area` with `limit=50`, not cached; `route` is `@CacheResult(cacheName = "routes")`; calls spaced by a `RequestThrottle` of 250 ms; the details call returns `JsonNode`; a 404 from details → `Optional.empty()` (checked before the general translation); other `ProcessingException`, `WebApplicationException` and unexpected JSON → `RouteServiceUnavailableException`; the client sends `Accept-Encoding: gzip`.
   - Config: `quarkus.rest-client.waymarked.url=https://cycling.waymarkedtrails.org/api/v1`, connect-timeout 3000, read-timeout 15000, same `user-agent` as nominatim, gzip enabled for the client (`quarkus.rest-client.enable-compression=true` or an `Accept-Encoding` header); `quarkus.http.enable-compression=true`; `quarkus.cache.caffeine."routes".maximum-size=50`, `expire-after-write=P1D`; `tourplaner.routes.simplify-tolerance=10`.
 
 - [x] **Step 1: Move the throttle** (generic interrupt exception), run `./gradlew test` → all existing tests pass. Commit `refactor: shared request throttle`.
-- [ ] **Step 2: Create the fixture** `details-small.json`: the shape of a real `details/relation` answer (keys as in a live answer: `route.main[].main[].ways[]` with `route_type` `route`/`linear`/`base`, plus one `split` with `forward`/`backward` and one `appendices` entry), five base ways in Mercator near Bern, tags trimmed to one entry each.
-- [ ] **Step 3: Write the failing tests:**
-  - `WebMercatorTest`: `toLonLat(0,0)` = `[0,0]`; `fromLonLat(7.4474, 46.948)` and back within 1e-9; `toLonLat(829000, 5933000)` ≈ `[7.447, 46.949]` within 1e-3.
+- [x] **Step 2: Create the fixture** `details-small.json`: the shape of a real `details/relation` answer (keys as in a live answer: `route.main[].main[].ways[]` with `route_type` `route`/`linear`/`base`, plus one `split` with `forward`/`backward` and one `appendices` entry), five base ways in Mercator near Bern, tags trimmed to one entry each.
+- [x] **Step 3: Write the failing tests:**
+  - `WebMercatorTest`: `toLonLat(0,0)` = `[0,0]`; `fromLonLat(7.4474, 46.948)` and back within 1e-9; `toLonLat(829000, 5933000)` ≈ `[7.447, 46.944]` within 1e-3.
   - `WaymarkedRouteMapperTest`:
     - `mapsGroupsToLevels`: list with `INT`, `NAT`, `REG`, `LOC`, `XYZ` and one `"type":"wayset"` → five summaries (XYZ → `LOCAL`), wayset dropped, ids `relation/<id>`.
     - `joinsWaysSharingEnds`: two base ways `A→B` and `B→C` → one line `A→B→C`.
@@ -93,10 +93,10 @@
     - `keepsAJunctionInTheMiddleOfAWay`: a branch way starting at a middle vertex of a long main way → after mapping, the branch's first point lies on (within 1 m of) a vertex of the main line, also at tolerance 10.
     - `namesARouteWithoutNameAfterItsRef` (and after its id without ref).
   - `WaymarkedRouteCatalogTest` (client as a hand-written fake): `boxIsSentInMercator` (bbox string of the call equals `fromLonLat` of the corners, comma-separated, `west,south,east,north`); `failureBecomesUnavailable`; `notFoundBecomesEmpty`.
-- [ ] **Step 4: Run** `./gradlew test --tests 'ch.tourplaner.route.*'` → fails.
-- [ ] **Step 5: Implement** client, mapper and catalog; add JTS to `build.gradle.kts`; add the config.
-- [ ] **Step 6: Run** `./gradlew test` → passes.
-- [ ] **Step 7: Commit** `feat: Waymarked Trails route catalog`.
+- [x] **Step 4: Run** `./gradlew test --tests 'ch.tourplaner.route.*'` → fails.
+- [x] **Step 5: Implement** client, mapper and catalog; add JTS to `build.gradle.kts`; add the config.
+- [x] **Step 6: Run** `./gradlew test` → passes.
+- [x] **Step 7: Commit** `feat: Waymarked Trails route catalog`.
 
 ### Task 3: Route REST endpoint (backend)
 

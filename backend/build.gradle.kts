@@ -20,6 +20,7 @@ dependencies {
     implementation("io.quarkus:quarkus-arc")
     implementation("io.quarkus:quarkus-smallrye-health")
     implementation("io.quarkiverse.quinoa:quarkus-quinoa:4.0.0")
+    implementation("org.locationtech.jts:jts-core:1.20.0")
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
     integrationTestImplementation("org.wiremock:wiremock-standalone:3.13.1")

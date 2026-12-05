@@ -1,0 +1,93 @@
+{
+  "type": "relation",
+  "id": 12931,
+  "ref": "8",
+  "name": "Aare-Route",
+  "group": "NAT",
+  "linear": "no",
+  "itinerary": ["Bern", "Muri"],
+  "symbol_id": "swiss_NAT_0038",
+  "official_length": 3500.0,
+  "operator": "Veloland Schweiz",
+  "url": "http://www.veloland.ch/",
+  "bbox": [828000.0, 5933000.0, 830500.0, 5933800.0],
+  "tags": {"route": "bicycle"},
+  "route": {
+    "route_type": "route",
+    "length": 3500,
+    "linear": "yes",
+    "start": 0,
+    "main": [
+      {
+        "route_type": "route",
+        "length": 3500,
+        "linear": "yes",
+        "start": 0,
+        "role": "",
+        "id": 6659146,
+        "main": [
+          {
+            "route_type": "linear",
+            "start": 0,
+            "length": 1600,
+            "ways": [
+              {"route_type": "base", "start": 0, "id": 101, "tags": {"highway": "cycleway"}, "length": 1000, "direction": 0, "role": "",
+               "geometry": {"type": "LineString", "coordinates": [[828000.0, 5933000.0], [828500.0, 5933100.0], [829000.0, 5933000.0]]}},
+              {"route_type": "base", "start": 1000, "id": 102, "tags": {"highway": "residential"}, "length": 540, "direction": 0, "role": "",
+               "geometry": {"type": "LineString", "coordinates": [[829000.0, 5933000.0], [829500.0, 5933200.0]]}}
+            ]
+          },
+          {
+            "route_type": "split",
+            "start": 1540,
+            "length": 1100,
+            "first": [829500.0, 5933200.0],
+            "last": [830500.0, 5933200.0],
+            "forward": [
+              {
+                "route_type": "linear",
+                "start": 1540,
+                "length": 1100,
+                "ways": [
+                  {"route_type": "base", "start": 1540, "id": 103, "tags": {"highway": "secondary"}, "length": 1100, "direction": 1, "role": "forward",
+                   "geometry": {"type": "LineString", "coordinates": [[829500.0, 5933200.0], [830000.0, 5933400.0], [830500.0, 5933200.0]]}}
+                ]
+              }
+            ],
+            "backward": [
+              {
+                "route_type": "linear",
+                "start": 1540,
+                "length": 1100,
+                "ways": [
+                  {"route_type": "base", "start": 1540, "id": 104, "tags": {"highway": "tertiary"}, "length": 1100, "direction": -1, "role": "backward",
+                   "geometry": {"type": "LineString", "coordinates": [[830500.0, 5933200.0], [830000.0, 5933000.0], [829500.0, 5933200.0]]}}
+                ]
+              }
+            ]
+          }
+        ],
+        "appendices": []
+      }
+    ],
+    "appendices": [
+      {
+        "route_type": "appendix",
+        "role": "link",
+        "length": 800,
+        "main": [
+          {
+            "route_type": "linear",
+            "start": null,
+            "length": 800,
+            "ways": [
+              {"route_type": "base", "start": 0, "id": 105, "tags": {"name": "Bahnhofplatz"}, "length": 800, "direction": 0, "role": "link",
+               "geometry": {"type": "LineString", "coordinates": [[829000.0, 5933000.0], [829100.0, 5933800.0]]}}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "subroutes": {}
+}
