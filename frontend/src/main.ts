@@ -19,13 +19,15 @@ import { createChoiceDialog } from './ui/choiceDialog';
 import { downloadText } from './ui/download';
 import { createFileOpener } from './ui/fileOpener';
 import { renderHeader } from './ui/header';
+import { createStorageNotice } from './ui/storageNotice';
 import { renderWaypointPanel } from './ui/waypointPanel';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const shell = renderAppShell(app);
 const storage = createPlanStorage(() => window.localStorage);
 const store = createPlanStore(storage.load());
-storage.keep(store);
+const storageNotice = createStorageNotice();
+storage.keep(store, (kept) => storageNotice.show(!kept));
 const about = createAboutDialog(() => fetchAppInfo());
 const dialog = createChoiceDialog();
 const exportTour = (): void =>
@@ -67,7 +69,7 @@ shell.headerSlot.append(
   renderHeader({ onNewTour: () => void newTour(), onExport: exportTour, onImport: () => opener.open(), onAbout: () => void about.open() }),
 );
 document.body.append(about.element, dialog.element, opener.element);
-shell.sidebarContent.append(renderWaypointPanel(store, (query) => searchPlaces(query)));
+shell.sidebarContent.append(storageNotice.element, renderWaypointPanel(store, (query) => searchPlaces(query)));
 const map = createMap(
   shell.map,
   waypointsInOrder(store.plan()).map((waypoint) => waypoint.position),

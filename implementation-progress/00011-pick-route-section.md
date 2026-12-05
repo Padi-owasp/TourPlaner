@@ -158,11 +158,11 @@
 **Interfaces:**
 - Produces: `PlanStorage.keep(store: PlanStore, onKept?: (kept: boolean) => void): void` — calls `onKept(false)` when `setItem` throws, `onKept(true)` otherwise. `createStorageNotice(): { element: HTMLElement; show(visible: boolean): void }` — `role="status"`, text `This tour is too large to keep in the browser. Export it to keep your changes.`, hidden by default.
 
-- [ ] **Step 1: Write the failing tests:** `reports a failed keep` (storage whose `setItem` throws → `onKept(false)`), `reports a successful keep`; notice `is hidden at first`, `shows and hides`, has the exact text.
-- [ ] **Step 2: Run** `npm test` → fails.
-- [ ] **Step 3: Implement**; in `main.ts` create the notice before `storage.keep` and pass `(kept) => notice.show(!kept)`; the notice appears with the first failed save after a change and goes with the next successful one.
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: notice when the tour cannot be kept`.
+- [x] **Step 1: Write the failing tests:** `reports a failed keep` (storage whose `setItem` throws → `onKept(false)`), `reports a successful keep`; notice `is hidden at first`, `shows and hides`, has the exact text.
+- [x] **Step 2: Run** `npm test` → fails.
+- [x] **Step 3: Implement**; in `main.ts` create the notice before `storage.keep` and pass `(kept) => notice.show(!kept)`; the notice appears with the first failed save after a change and goes with the next successful one.
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: notice when the tour cannot be kept`.
 
 ### Task 6: Route network and section editor (frontend)
 

@@ -451,3 +451,16 @@ button:focus-visible {
 .maplibregl-map .maplibregl-canvas-container.maplibregl-interactive {
   cursor: crosshair;
 }
+
+.storage-notice {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--sunset-orange);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--night-blue);
+}
+
+.storage-notice[hidden] {
+  display: none;
+}
