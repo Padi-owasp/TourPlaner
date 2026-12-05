@@ -12,7 +12,6 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.LineString;
-import org.locationtech.jts.geom.TopologyException;
 import org.locationtech.jts.operation.linemerge.LineMerger;
 import org.locationtech.jts.operation.union.UnaryUnionOp;
 import org.locationtech.jts.simplify.DouglasPeuckerSimplifier;
@@ -66,7 +65,9 @@ final class WaymarkedRouteMapper {
         try {
             return new Route(idOf(relationId), ref, nameOf(text(details, "name"), ref, relationId),
                     levelOf(text(details, "group")), lines(ways, toleranceMetres));
-        } catch (TopologyException | IllegalArgumentException e) {
+        } catch (RouteServiceUnavailableException e) {
+            throw e;
+        } catch (RuntimeException e) {
             throw new RouteServiceUnavailableException("Waymarked Trails way geometry cannot be processed", e);
         }
     }
@@ -91,7 +92,8 @@ final class WaymarkedRouteMapper {
         Coordinate[] coordinates = new Coordinate[points.size()];
         for (int i = 0; i < coordinates.length; i++) {
             JsonNode point = points.get(i);
-            if (!point.path(0).isNumber() || !point.path(1).isNumber()) {
+            if (!point.path(0).isNumber() || !point.path(1).isNumber()
+                    || !Double.isFinite(point.get(0).asDouble()) || !Double.isFinite(point.get(1).asDouble())) {
                 throw new RouteServiceUnavailableException("Waymarked Trails way has an unreadable point");
             }
             coordinates[i] = new Coordinate(point.get(0).asDouble(), point.get(1).asDouble());

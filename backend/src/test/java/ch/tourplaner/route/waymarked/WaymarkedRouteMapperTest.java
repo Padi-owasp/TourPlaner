@@ -1,10 +1,12 @@
 package ch.tourplaner.route.waymarked;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ch.tourplaner.route.domain.Route;
 import ch.tourplaner.route.domain.RouteLevel;
+import ch.tourplaner.route.domain.RouteServiceUnavailableException;
 import ch.tourplaner.route.domain.RouteSummary;
 import java.util.ArrayList;
 import java.util.List;
@@ -180,5 +182,21 @@ class WaymarkedRouteMapperTest {
         double dx = (p[0] - q[0]) * 111_320 * Math.cos(Math.toRadians(q[1]));
         double dy = (p[1] - q[1]) * 110_540;
         return Math.hypot(dx, dy);
+    }
+
+    @Test
+    void nonFiniteCoordinatesBecomeUnavailable() {
+        assertThrows(RouteServiceUnavailableException.class,
+                () -> WaymarkedRouteMapper.route(1, twoPointRoute(Double.NaN, 5933000.0, 829000.0, 5933000.0), TOLERANCE));
+    }
+
+    private static JsonNode twoPointRoute(double x1, double y1, double x2, double y2) {
+        ObjectNode way = JSON.createObjectNode().put("route_type", "base");
+        ArrayNode points = way.putObject("geometry").putArray("coordinates");
+        points.addArray().add(x1).add(y1);
+        points.addArray().add(x2).add(y2);
+        ObjectNode details = JSON.createObjectNode();
+        details.putObject("route").putArray("main").add(way);
+        return details;
     }
 }
