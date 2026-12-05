@@ -106,13 +106,13 @@
   - `createChoiceDialog(): { element: HTMLElement; ask<T extends string>(message: string, choices: Choice<T>[], dismissal: T): Promise<T> }` — shows the message and one button per choice (in order), focuses the button of `dismissal`; a button click, Escape (→ `dismissal`) or a click on the backdrop itself (→ `dismissal`) hides it, returns the focus to where it was and resolves. Uses the existing `.dialog-backdrop`/`.dialog` classes, `role="dialog"`, `aria-modal="true"`, `aria-label` = the message. One `keydown` listener on `document`, registered at creation (as in `aboutDialog`), acting only while shown.
   - `createFileOpener(accept: string, onText: (text: string) => void): { element: HTMLInputElement; open(): void }` — a hidden `<input type="file">`; `open()` clicks it; on `change` reads the chosen file's text (a failed read hands over `''`, so the rider gets the unreadable message), resets the input's value in any case, then calls `onText`. No file chosen → nothing.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - choiceDialog: "is hidden until asked"; "shows the message and the choices in order"; "resolves with the chosen value and hides"; "focuses the dismissal button and gives the focus back afterwards"; "resolves with the dismissal on Escape"; "resolves with the dismissal on a click on the backdrop, not on a click inside the dialog"; "ignores Escape while hidden" (after answering, a later Escape does not throw or show anything).
   - fileOpener: "accepts only the given files" (`accept === '.TourPlaner'`, `type === 'file'`, hidden); "opens the browser's file dialog" (spy on `click`); "hands over the text of the chosen file" (set `files` via `Object.defineProperty` with a `new File(['{"x":1}'], 'a.TourPlaner')`, dispatch `change`, await → `onText('{"x":1}')`); "lets the same file be chosen again" (after the change, `value === ''`); "hands over empty text for a file that cannot be read" (a `File` whose `text` is stubbed to reject → `onText('')`, value reset).
-- [ ] **Step 2: Run** `npm test -- choiceDialog fileOpener` → fails.
-- [ ] **Step 3: Implement** both modules and the CSS for the button row.
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: choice dialog and file opener`.
+- [x] **Step 2: Run** `npm test -- choiceDialog fileOpener` → fails.
+- [x] **Step 3: Implement** both modules and the CSS for the button row.
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: choice dialog and file opener`.
 
 ### Task 5: Import flow
 
