@@ -33,7 +33,10 @@ export interface LegMode {
   state(): LegModeState;
   /** Starts picking a route for the leg from `from` to `to`, dropping whatever was going on. */
   start(from: string, to: string): void;
-  /** Handles a map click on the box around the screen position; the last picked route wins. */
+  /**
+   * Handles a map click on the box around the screen position; the last picked route wins. Never
+   * rejects: any failure hints that routes are unavailable and goes back to the previous state.
+   */
   click(box: GeoBox, at: ScreenPosition): Promise<void>;
   /** Adds the edited section to the leg and picks again. */
   apply(): void;
@@ -82,7 +85,9 @@ export function createLegMode(store: PlanStore, steps: LegModeSteps): LegMode {
   const leg = (): Leg | undefined => (state.kind === 'off' ? undefined : { from: state.from, to: state.to });
   const picking = ({ from, to }: Leg): LegModeState => ({ kind: 'picking', from, to });
 
+  /** Creates the editor for the leg; a route without a line of two or more points is unavailable. */
   const editor = (route: RouteData, { from, to }: Leg): SectionEditor => {
+    if (!route.lines.some((line) => line.length >= 2)) throw new RoutesUnavailableError();
     const plan = store.plan();
     return createSectionEditor(route, findWaypoint(plan, from)!.position, findWaypoint(plan, to)!.position);
   };
@@ -119,8 +124,7 @@ export function createLegMode(store: PlanStore, steps: LegModeSteps): LegMode {
         show({ kind: 'loading', ...current, name: route.name });
         const data = await steps.loadRoute(route.id);
         if (latest()) show({ kind: 'editing', ...current, editor: editor(data, current) });
-      } catch (error) {
-        if (!(error instanceof RoutesUnavailableError)) throw error;
+      } catch {
         if (!latest()) return;
         steps.hint(UNAVAILABLE, at);
         switchTo(before ?? settled());

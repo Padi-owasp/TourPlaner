@@ -174,6 +174,42 @@ describe('legMode', () => {
     expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
   });
 
+  it.each([
+    ['no line', []],
+    ['only lines of one point', [[at(0, 0)], []]],
+  ])('treats a route with %s as unavailable', async (_case, lines) => {
+    await mode.click(box, point);
+    steps.loadRoute.mockResolvedValue({ ...rhone, lines });
+
+    await mode.click(box, point);
+
+    expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.', point);
+    expect(editedRoute()).toBe('relation/2938');
+  });
+
+  it('handles an unexpected failure like unavailable routes', async () => {
+    steps.loadRoute.mockRejectedValue(new Error('boom'));
+
+    await expect(mode.click(box, point)).resolves.toBeUndefined();
+
+    expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.', point);
+    expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+  });
+
+  it('ends when its leg disappears while loading', async () => {
+    const load = deferred<RouteData>();
+    steps.loadRoute.mockReturnValue(load.promise);
+    const click = mode.click(box, point);
+    await vi.waitFor(() => expect(mode.state().kind).toBe('loading'));
+
+    store.addStop(0, pendingWaypoint(position(500, 0)));
+    load.resolve(data(aare));
+    await click;
+
+    expect(mode.state()).toEqual({ kind: 'off' });
+    expect(steps.hint).not.toHaveBeenCalled();
+  });
+
   it('ignores a load that finishes after the mode ended', async () => {
     const load = deferred<RouteData>();
     steps.loadRoute.mockReturnValue(load.promise);
