@@ -1,7 +1,7 @@
-package ch.tourplaner.place.nominatim;
+package ch.tourplaner.throttle;
 
-import ch.tourplaner.place.domain.GeocoderUnavailableException;
 import java.time.Duration;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -9,11 +9,11 @@ import java.util.function.Supplier;
  * Spaces calls apart: each call starts at least one interval after the previous call ended.
  * Concurrent callers wait in line; nobody is rejected.
  */
-class RequestThrottle {
+public class RequestThrottle {
 
     /** Blocks the current thread; replaceable so tests need not really wait. */
     @FunctionalInterface
-    interface Sleeper {
+    public interface Sleeper {
 
         /**
          * Sleeps for the given time.
@@ -27,30 +27,35 @@ class RequestThrottle {
     private final long intervalNanos;
     private final LongSupplier nanoClock;
     private final Sleeper sleeper;
+    private final Function<InterruptedException, RuntimeException> onInterrupt;
     private boolean hasRun;
     private long lastEndNanos;
 
     /**
      * Creates a throttle.
      *
-     * @param interval minimum time between the end of one call and the start of the next
-     * @param nanoClock monotonic clock in nanoseconds
-     * @param sleeper used to wait
+     * @param interval    minimum time between the end of one call and the start of the next
+     * @param nanoClock   monotonic clock in nanoseconds
+     * @param sleeper     used to wait
+     * @param onInterrupt creates the exception thrown when the wait is interrupted
      */
-    RequestThrottle(Duration interval, LongSupplier nanoClock, Sleeper sleeper) {
+    public RequestThrottle(Duration interval, LongSupplier nanoClock, Sleeper sleeper,
+            Function<InterruptedException, RuntimeException> onInterrupt) {
         this.intervalNanos = interval.toNanos();
         this.nanoClock = nanoClock;
         this.sleeper = sleeper;
+        this.onInterrupt = onInterrupt;
     }
 
     /**
-     * Creates the throttle for the public Nominatim service: one call per second.
+     * Creates a throttle using the system clock and {@link Thread#sleep}.
      *
-     * @return a throttle using the system clock and {@link Thread#sleep}
+     * @param interval    minimum time between the end of one call and the start of the next
+     * @param onInterrupt creates the exception thrown when the wait is interrupted
+     * @return the throttle
      */
-    static RequestThrottle oncePerSecond() {
-        return new RequestThrottle(
-                Duration.ofSeconds(1), System::nanoTime, nanos -> Thread.sleep(Duration.ofNanos(nanos)));
+    public static RequestThrottle every(Duration interval, Function<InterruptedException, RuntimeException> onInterrupt) {
+        return new RequestThrottle(interval, System::nanoTime, nanos -> Thread.sleep(Duration.ofNanos(nanos)), onInterrupt);
     }
 
     /**
@@ -60,9 +65,9 @@ class RequestThrottle {
      * @param call the call to run
      * @param <T> result type
      * @return the call's result
-     * @throws GeocoderUnavailableException if the wait is interrupted; the call is not made
+     * @throws RuntimeException the exception made by {@code onInterrupt} if the wait is interrupted; the call is not made
      */
-    synchronized <T> T run(Supplier<T> call) {
+    public synchronized <T> T run(Supplier<T> call) {
         waitForTurn();
         try {
             return call.get();
@@ -84,7 +89,7 @@ class RequestThrottle {
             sleeper.sleepNanos(waitNanos);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new GeocoderUnavailableException("Interrupted while waiting for the place search", e);
+            throw onInterrupt.apply(e);
         }
     }
 }

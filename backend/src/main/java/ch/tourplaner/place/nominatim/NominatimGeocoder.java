@@ -4,11 +4,13 @@ import ch.tourplaner.place.domain.Coordinates;
 import ch.tourplaner.place.domain.Geocoder;
 import ch.tourplaner.place.domain.GeocoderUnavailableException;
 import ch.tourplaner.place.domain.Place;
+import ch.tourplaner.throttle.RequestThrottle;
 import io.quarkus.cache.CacheResult;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -41,7 +43,8 @@ public class NominatimGeocoder implements Geocoder {
      */
     @Inject
     NominatimGeocoder(@RestClient NominatimClient client) {
-        this(client, RequestThrottle.oncePerSecond());
+        this(client, RequestThrottle.every(Duration.ofSeconds(1),
+                e -> new GeocoderUnavailableException("Interrupted while waiting for the place search", e)));
     }
 
     /**

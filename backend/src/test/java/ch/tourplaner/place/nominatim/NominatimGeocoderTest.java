@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import ch.tourplaner.place.domain.Coordinates;
 import ch.tourplaner.place.domain.GeocoderUnavailableException;
 import ch.tourplaner.place.domain.Place;
+import ch.tourplaner.throttle.RequestThrottle;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import java.time.Duration;
@@ -81,7 +82,8 @@ class NominatimGeocoderTest {
     }
 
     private NominatimGeocoder geocoder(NominatimClient client) {
-        RequestThrottle throttle = new RequestThrottle(Duration.ofSeconds(1), clock::get, sleeps::add);
+        RequestThrottle throttle = new RequestThrottle(Duration.ofSeconds(1), clock::get, sleeps::add,
+                e -> new GeocoderUnavailableException("interrupted", e));
         return new NominatimGeocoder(client, throttle);
     }
 
