@@ -13,10 +13,15 @@ type Row = { slot: WaypointSlot; stopIndex: number };
  * Builds the sidebar section "Waypoints": Start, the numbered stops and Destination, each a search
  * field, with a "+ Add stop" button between neighbours. The button opens an empty stop field that
  * exists only on the page until a place is chosen in it; it disappears when the focus leaves it.
- * Set waypoints can be dragged by their handle to another place in the tour; starting a drag closes
+ * Between two set waypoints a "Define leg" button is offered when `onDefineLeg` is given; it is
+ * called with the ids of both waypoints. Set waypoints can be dragged by their handle to another place in the tour; starting a drag closes
  * the empty stop field.
  */
-export function renderWaypointPanel(store: PlanStore, search: (query: string) => Promise<Place[]>): HTMLElement {
+export function renderWaypointPanel(
+  store: PlanStore,
+  search: (query: string) => Promise<Place[]>,
+  onDefineLeg?: (from: string, to: string) => void,
+): HTMLElement {
   const panel = document.createElement('section');
   panel.className = 'waypoint-panel';
   const title = document.createElement('h2');
@@ -30,7 +35,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   enableWaypointReorder(list, dropLine, store.move);
 
   const fields = new Map<string, PlaceSearchField>();
-  const addButtons = new Map<string, HTMLButtonElement>();
+  const gaps = new Map<string, Gap>();
   let emptyStop: { key: string; index: number } | undefined;
   let lastEmptyStop = 0;
 
@@ -104,7 +109,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
         if (field.element.contains(target) || target?.closest(HANDLE)) {
           return;
         }
-        const buttonAfter = field.element.nextElementSibling as HTMLElement;
+        const buttonAfter = field.element.nextElementSibling!.querySelector<HTMLElement>('.add-stop')!;
         closeEmptyStop(slot.key);
         // The "+ Add stop" in front of the empty field goes with it; the one after it takes its place.
         if (target && !target.isConnected) {
@@ -115,26 +120,36 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     return field.element;
   };
 
-  const addButtonBefore = ({ slot, stopIndex }: Row): HTMLButtonElement => {
-    const button = addButtons.get(slot.key) ?? addStopButton();
-    addButtons.set(slot.key, button);
-    button.onclick = () => openEmptyStop(stopIndex);
-    return button;
+  /** The gap in front of the row: "+ Add stop" and, between two set waypoints, "Define leg". */
+  const gapBefore = (row: Row, previous: Row, plan: Plan): HTMLElement => {
+    const gap = gaps.get(row.slot.key) ?? createGap();
+    gaps.set(row.slot.key, gap);
+    gap.add.onclick = () => openEmptyStop(row.stopIndex);
+    const from = previous.slot.current(plan);
+    const to = row.slot.current(plan);
+    if (onDefineLeg && from && to) {
+      gap.define.onclick = () => onDefineLeg(from.id, to.id);
+      gap.element.append(gap.define);
+    } else {
+      gap.define.remove();
+    }
+    return gap.element;
   };
 
   const redraw = (): void => {
-    const wanted = rows(store.plan());
+    const plan = store.plan();
+    const wanted = rows(plan);
     const keys = new Set(wanted.map((row) => row.slot.key));
     for (const [key, field] of fields) {
       if (!keys.has(key)) {
         field.dispose();
         fields.delete(key);
-        addButtons.delete(key);
+        gaps.delete(key);
       }
     }
     arrange(
       list,
-      wanted.flatMap((row, position) => (position === 0 ? [fieldFor(row)] : [addButtonBefore(row), fieldFor(row)])),
+      wanted.flatMap((row, position) => (position === 0 ? [fieldFor(row)] : [gapBefore(row, wanted[position - 1], plan), fieldFor(row)])),
     );
   };
 
@@ -166,7 +181,11 @@ function endSlot(store: PlanStore, role: EndRole, label: string): WaypointSlot {
     label,
     pin: { kind: role },
     current: (plan) => plan[role],
-    choose: (place) => store.setEnd(role, waypointFromPlace(place)),
+    choose: (place) => {
+      const current = store.plan()[role];
+      if (current) store.replace(current.id, waypointFromPlace(place));
+      else store.setEnd(role, waypointFromPlace(place));
+    },
     clear: () => {
       const waypoint = store.plan()[role];
       if (waypoint) {
@@ -176,14 +195,25 @@ function endSlot(store: PlanStore, role: EndRole, label: string): WaypointSlot {
   };
 }
 
-/** A "+ Add stop" button; it keeps the focus where it is when clicked, so an open empty stop field is replaced. */
-function addStopButton(): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'add-stop';
-  button.textContent = '+ Add stop';
-  button.addEventListener('mousedown', (event) => event.preventDefault());
-  return button;
+/** The buttons between two rows of the panel. */
+type Gap = { element: HTMLElement; add: HTMLButtonElement; define: HTMLButtonElement };
+
+/** A gap holding a "+ Add stop" button; the "Define leg" button is added only when it applies. */
+function createGap(): Gap {
+  const element = document.createElement('div');
+  element.className = 'waypoint-panel__gap';
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'add-stop';
+  add.textContent = '+ Add stop';
+  // It keeps the focus where it is when clicked, so an open empty stop field is replaced.
+  add.addEventListener('mousedown', (event) => event.preventDefault());
+  const define = document.createElement('button');
+  define.type = 'button';
+  define.className = 'add-stop define-leg';
+  define.textContent = 'Define leg';
+  element.append(add);
+  return { element, add, define };
 }
 
 /**

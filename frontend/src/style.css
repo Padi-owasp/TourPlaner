@@ -464,3 +464,37 @@ button:focus-visible {
 .storage-notice[hidden] {
   display: none;
 }
+
+.waypoint-panel__gap {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.leg-mode-bar {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--lake-blue);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--night-blue);
+}
+
+.leg-mode-bar[hidden],
+.leg-mode-bar [hidden] {
+  display: none;
+}
+
+.leg-mode-bar p {
+  margin: 0;
+}
+
+.leg-mode-bar__title {
+  font-weight: 600;
+}
+
+.leg-mode-bar__buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

@@ -27,6 +27,73 @@ function accessibleName(element: Element): string {
   return copy.textContent ?? '';
 }
 
+describe('renderWaypointPanel Define leg', () => {
+  let store: PlanStore;
+  let onDefineLeg: ReturnType<typeof vi.fn<(from: string, to: string) => void>>;
+  let panel: HTMLElement;
+  const defineButtons = () =>
+    [...panel.querySelectorAll<HTMLButtonElement>('button')].filter((button) => button.textContent === 'Define leg');
+
+  beforeEach(() => {
+    store = createPlanStore();
+    onDefineLeg = vi.fn();
+    panel = renderWaypointPanel(store, async (query) => [zurich, bern].filter((p) => p.name === query), onDefineLeg);
+    document.body.replaceChildren(panel);
+  });
+
+  it('offers Define leg between two set waypoints', () => {
+    store.setEnd('start', waypointFromPlace(zurich));
+    expect(defineButtons()).toHaveLength(0);
+
+    store.setEnd('destination', waypointFromPlace(bern));
+    expect(defineButtons()).toHaveLength(1);
+  });
+
+  it('offers no Define leg next to an empty stop field', () => {
+    store.setEnd('start', waypointFromPlace(zurich));
+    store.setEnd('destination', waypointFromPlace(bern));
+
+    panel.querySelector<HTMLButtonElement>('.add-stop')!.click();
+
+    expect(defineButtons()).toHaveLength(0);
+  });
+
+  it('calls onDefineLeg with both ids', () => {
+    store.setEnd('start', waypointFromPlace(zurich));
+    store.addStop(0, waypointFromPlace(thun));
+    store.setEnd('destination', waypointFromPlace(bern));
+    const { start, stops, destination } = store.plan();
+
+    defineButtons()[1].click();
+
+    expect(onDefineLeg).toHaveBeenCalledWith(stops[0].id, destination!.id);
+    defineButtons()[0].click();
+    expect(onDefineLeg).toHaveBeenLastCalledWith(start!.id, stops[0].id);
+  });
+
+  it('an end keeps its id when another place is chosen', async () => {
+    store.setEnd('destination', waypointFromPlace(bern));
+    const id = store.plan().destination!.id;
+    const field = panel.querySelector<HTMLInputElement>('#place-search-destination')!;
+
+    field.focus();
+    field.value = 'Zürich';
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    panel.querySelector<HTMLElement>('[role="option"]')!.click();
+
+    expect(store.plan().destination).toMatchObject({ id, place: zurich });
+  });
+
+  it('shows no Define leg without a handler', () => {
+    const plain = renderWaypointPanel(store, async () => []);
+    store.setEnd('start', waypointFromPlace(zurich));
+    store.setEnd('destination', waypointFromPlace(bern));
+
+    expect([...plain.querySelectorAll('button')].some((b) => b.textContent === 'Define leg')).toBe(false);
+  });
+});
+
 describe('renderWaypointPanel', () => {
   let store: PlanStore;
   let search: ReturnType<typeof vi.fn<(query: string) => Promise<Place[]>>>;

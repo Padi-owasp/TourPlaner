@@ -225,11 +225,11 @@
   - `renderWaypointPanel(store, search, onDefineLeg?: (from: string, to: string) => void)`: each gap between two rows becomes one wrapper element (`.waypoint-panel__gap`) holding `+ Add stop` and, when both neighbouring waypoints are set and `onDefineLeg` is given, `Define leg` (the empty stop field counts as not set). `arrange` gets the wrappers instead of the bare buttons. The end slot's `choose` uses `store.replace(id, …)` when the end is already set (keeps the id, see Global Constraints), `setEnd` otherwise.
   - `createLegModeBar(mode: LegMode, nameOf: (id: string) => string): HTMLElement` — hidden when `off`; `Define leg <from> → <to>` and below `Click a route on the map.` / `Loading <name>…` / the route `<ref> <name>`; buttons `Done` (picking/loading) or `Apply` (disabled unless `canApply`) and `Cancel` (editing).
 
-- [ ] **Step 1: Write the failing tests:** panel — `offers Define leg between two set waypoints`, `no Define leg next to an empty stop field`, `calls onDefineLeg with both ids`, `an end keeps its id when another place is chosen`; existing panel tests keep passing (they pass no `onDefineLeg`). Bar — texts per state, `Apply disabled when the handles are on one spot`, buttons call `apply`/`cancel`/`done`.
-- [ ] **Step 2: Run** `npm test` → fails.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: define leg button and mode bar`.
+- [x] **Step 1: Write the failing tests:** panel — `offers Define leg between two set waypoints`, `no Define leg next to an empty stop field`, `calls onDefineLeg with both ids`, `an end keeps its id when another place is chosen`; existing panel tests keep passing (they pass no `onDefineLeg`). Bar — texts per state, `Apply disabled when the handles are on one spot`, buttons call `apply`/`cancel`/`done`.
+- [x] **Step 2: Run** `npm test` → fails.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: define leg button and mode bar`.
 
 ### Task 8b: Routes, handles and wiring on the map (frontend)
 
