@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Place } from '../../src/plan/place';
 import { createPlanStore, findWaypoint, waypointsInOrder, type PlanStore } from '../../src/plan/planStore';
+import type { Section } from '../../src/plan/section';
 import { pendingWaypoint, waypointFromPlace, type Waypoint } from '../../src/plan/waypoint';
 
 const place = (name: string, latitude: number, longitude: number): Place => ({
@@ -273,5 +274,73 @@ describe('planStore', () => {
     store.setEnd('start', zurich);
 
     expect(listener).toHaveBeenCalledWith(store.plan(), 'edit');
+  });
+
+  describe('sections', () => {
+    const section: Section = {
+      routeId: 'relation/1',
+      name: 'Aare Route',
+      level: 'national',
+      line: [
+        [8, 47],
+        [7, 46],
+      ],
+    };
+    const sectionsOf = (from: string, to: string) =>
+      store.plan().legs?.find((leg) => leg.from === from && leg.to === to)?.sections;
+
+    beforeEach(() => {
+      store.setEnd('start', zurich);
+      store.setEnd('destination', bern);
+    });
+
+    it('adds a section to a leg', () => {
+      store.addSection(zurich.id, bern.id, section);
+
+      expect(sectionsOf(zurich.id, bern.id)).toEqual([section]);
+    });
+
+    it('ignores a section for waypoints that are not neighbours', () => {
+      store.addStop(0, thun);
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      store.addSection(zurich.id, bern.id, section);
+
+      expect(store.plan().legs).toBeUndefined();
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('keeps sections when a waypoint is moved on the map', () => {
+      store.addSection(zurich.id, bern.id, section);
+
+      store.update(bern.id, { position: { latitude: 46, longitude: 7 } });
+
+      expect(sectionsOf(zurich.id, bern.id)).toEqual([section]);
+    });
+
+    it('removes sections when a stop is added in the leg', () => {
+      store.addSection(zurich.id, bern.id, section);
+
+      store.addStop(0, thun);
+
+      expect(store.plan().legs).toBeUndefined();
+    });
+
+    it('keeps sections when an end gets another place', () => {
+      store.addSection(zurich.id, bern.id, section);
+
+      store.replace(bern.id, spiez);
+
+      expect(sectionsOf(zurich.id, bern.id)).toEqual([section]);
+    });
+
+    it('removes sections when the waypoints are reordered', () => {
+      store.addSection(zurich.id, bern.id, section);
+
+      store.move(zurich.id, 2);
+
+      expect(store.plan().legs).toBeUndefined();
+    });
   });
 });

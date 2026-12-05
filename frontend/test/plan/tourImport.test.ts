@@ -72,7 +72,7 @@ describe('importTour', () => {
   it('rejects a too-new file without asking', async () => {
     const open = steps({ start: thun, stops: [] });
 
-    await importTour(JSON.stringify({ version: 2, plan: { stops: [] } }), open);
+    await importTour(JSON.stringify({ version: 3, plan: { stops: [] } }), open);
 
     expect(open.reject).toHaveBeenCalledWith(TOO_NEW_MESSAGE);
     expect(TOO_NEW_MESSAGE).toBe('This tour was saved by a newer version of TourPlaner.');

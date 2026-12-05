@@ -139,14 +139,14 @@
   - `PlanStore` gains `addSection(from: string, to: string, section: Section): void` (ignored if `from`/`to` are not neighbours); every publish passes the next plan through `keepNeighbourLegs`. `replace` and `update` keep the id, so they keep the sections.
   - `planFormat.ts`: `PLAN_FORMAT_VERSION = 2`; `readPlan` reads `legs` (validated: ids strings, level known, `line` ≥ 2 finite pairs, `ref` optional string), returns it through `keepNeighbourLegs`; a version 1 document → no legs; invalid legs → `unreadable`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `legs.test.ts`: `keeps legs of neighbours`; `drops a leg when a stop comes between its waypoints`; `drops a reversed leg` (S3.3 changes this later); `returns the same plan when nothing is dropped`.
   - `planStore.test.ts`: `adds a section to a leg`; `ignores a section for waypoints that are not neighbours`; `keeps sections when a waypoint is moved on the map` (`update(id, { position })`); `removes sections when a stop is added in the leg`; `keeps sections when an end gets another place` (`replace(endId, …)`); `removes sections when the waypoints are reordered` (`move`).
   - `planFormat.test.ts`: `reads back sections`; `reads a version 1 document without sections`; `writes version 2`; `drops legs whose waypoints are not neighbours`; `rejects a section with an unknown level as unreadable`. Existing tests that build documents with `stored(plan)` keep version 1 and still pass; the existing too-new test (`stored({ stops: [] }, 2)`) changes to version 3.
-- [ ] **Step 2: Run** `npm test` in `frontend/` → new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: sections per leg in the plan`.
+- [x] **Step 2: Run** `npm test` in `frontend/` → new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: sections per leg in the plan`.
 
 ### Task 5: Notice when the tour cannot be kept (frontend)
 
