@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMapNavigator, tourFit, type MapNavigator, type NavigableMap } from '../../src/map/mapNavigator';
+import { INITIAL_VIEW } from '../../src/map/mapConfig';
 import type { Position } from '../../src/plan/waypoint';
 
 const zurich: Position = { latitude: 47.37, longitude: 8.54 };
@@ -45,6 +46,21 @@ describe('createMapNavigator', () => {
       padding: { top: 90, right: 100, bottom: 60, left: 60 },
       maxZoom: 11,
     });
+    expect(navigator.canGoBack()).toBe(true);
+  });
+
+  it('shows a tour by fitting it', () => {
+    navigator.showTour([zurich, bern]);
+
+    expect(map.fitBounds).toHaveBeenCalledWith([[7.45, 46.95], [8.54, 47.37]], expect.objectContaining({ maxZoom: 11 }));
+    expect(navigator.canGoBack()).toBe(true);
+  });
+
+  it('shows the start view for an empty tour', () => {
+    navigator.showTour([]);
+
+    expect(map.easeTo).toHaveBeenCalledWith(INITIAL_VIEW);
+    expect(map.fitBounds).not.toHaveBeenCalled();
     expect(navigator.canGoBack()).toBe(true);
   });
 

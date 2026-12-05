@@ -87,11 +87,11 @@
 - Consumes: `INITIAL_VIEW` (`mapConfig.ts`).
 - Produces: `MapNavigator.showTour(positions: Position[]): void` — remembers the current view, then fits the positions like `zoomToTour`, or eases to `INITIAL_VIEW` without positions.
 
-- [ ] **Step 1: Write the failing tests:** "shows a tour by fitting it" (`fitBounds` called with the bounds of two positions, `canGoBack()` true); "shows the start view for an empty tour" (`easeTo` called with `INITIAL_VIEW`, `canGoBack()` true).
-- [ ] **Step 2: Run** `npm test -- mapNavigator` → fails.
-- [ ] **Step 3: Implement** `showTour`.
-- [ ] **Step 4: Run** `npm test` → all pass.
-- [ ] **Step 5: Commit** `feat: map navigator shows a loaded tour`.
+- [x] **Step 1: Write the failing tests:** "shows a tour by fitting it" (`fitBounds` called with the bounds of two positions, `canGoBack()` true); "shows the start view for an empty tour" (`easeTo` called with `INITIAL_VIEW`, `canGoBack()` true).
+- [x] **Step 2: Run** `npm test -- mapNavigator` → fails.
+- [x] **Step 3: Implement** `showTour`.
+- [x] **Step 4: Run** `npm test` → all pass.
+- [x] **Step 5: Commit** `feat: map navigator shows a loaded tour`.
 
 ### Task 4: Dialog and file opener
 

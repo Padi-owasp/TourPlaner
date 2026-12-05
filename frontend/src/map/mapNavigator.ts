@@ -1,5 +1,6 @@
 import type { FitBoundsOptions, LngLatBoundsLike, Map as MapLibreMap, PaddingOptions } from 'maplibre-gl';
 import type { Position } from '../plan/waypoint';
+import { INITIAL_VIEW } from './mapConfig';
 
 /** Zoom level used when centring the map on a chosen place. */
 const PLACE_ZOOM = 11;
@@ -21,6 +22,8 @@ export interface MapNavigator {
   centerOn(position: Position): void;
   /** Fits the map to all given positions with a margin; does nothing without positions. */
   zoomToTour(positions: Position[]): void;
+  /** Shows a newly loaded tour: fits the map to its positions, or shows the start view without any. */
+  showTour(positions: Position[]): void;
   /** Returns to the view remembered before the last move, if any. */
   back(): void;
   /** Tells whether there is a remembered view to go back to. */
@@ -45,6 +48,10 @@ export function createMapNavigator(map: NavigableMap): MapNavigator {
     const { lng, lat } = map.getCenter();
     setPrevious({ center: [lng, lat], zoom: map.getZoom() });
   };
+  const fitTo = (positions: Position[]): void => {
+    const { bounds, fitBoundsOptions } = tourFit(positions);
+    map.fitBounds(bounds, fitBoundsOptions);
+  };
 
   return {
     centerOn: (position) => {
@@ -56,8 +63,15 @@ export function createMapNavigator(map: NavigableMap): MapNavigator {
         return;
       }
       rememberCurrentView();
-      const { bounds, fitBoundsOptions } = tourFit(positions);
-      map.fitBounds(bounds, fitBoundsOptions);
+      fitTo(positions);
+    },
+    showTour: (positions) => {
+      rememberCurrentView();
+      if (positions.length === 0) {
+        map.easeTo(INITIAL_VIEW);
+      } else {
+        fitTo(positions);
+      }
     },
     back: () => {
       if (previous) {
