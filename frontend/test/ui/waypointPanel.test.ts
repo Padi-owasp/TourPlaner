@@ -226,11 +226,13 @@ describe('renderWaypointPanel sections', () => {
     store.addSection(from, to, aare);
     panel.querySelector('.leg-sections__entry')!.dispatchEvent(new MouseEvent('mouseenter'));
 
-    store.addStop(0, waypointFromPlace(thun));
+    store.remove(to);
     expect(lists()).toHaveLength(0);
     expect(highlight).toHaveBeenLastCalledWith(undefined);
 
-    store.addSection(from, store.plan().stops[0].id, jura);
+    const stop = waypointFromPlace(thun);
+    store.setEnd('destination', stop);
+    store.addSection(from, stop.id, jura);
     expect(lists()).toHaveLength(1);
     expect(list().hidden).toBe(false);
   });

@@ -310,6 +310,47 @@ describe('legMode', () => {
     expect(mode.state()).toEqual({ kind: 'off' });
   });
 
+  const addSections = (...legs: [Waypoint, Waypoint][]) =>
+    legs.forEach(([a, b]) =>
+      store.addSection(a.id, b.id, { routeId: 'relation/1', name: 'Aare', level: 'national', line: [at(0, 0), at(1000, 0)] }),
+    );
+  const endsAndAddsNothing = () => {
+    expect(mode.state().kind).toBe('off');
+    const before = store.plan();
+    mode.apply();
+    expect(store.plan()).toBe(before);
+  };
+
+  it('ends when its leg is joined', async () => {
+    const thun = pendingWaypoint(position(500, 0));
+    store.addStop(0, thun);
+    addSections([from, thun], [thun, to]);
+    mode.start(from.id, thun.id);
+    await mode.click(box, point);
+
+    store.remove(thun.id);
+
+    endsAndAddsNothing();
+  });
+
+  it('ends when its leg is reversed', async () => {
+    addSections([from, to]);
+    await mode.click(box, point);
+
+    store.move(from.id, 2);
+
+    endsAndAddsNothing();
+  });
+
+  it('ends when the tour is turned around', async () => {
+    addSections([from, to]);
+    await mode.click(box, point);
+
+    store.turnAround();
+
+    endsAndAddsNothing();
+  });
+
   it('stays on when the plan changes elsewhere', async () => {
     await mode.click(box, point);
 

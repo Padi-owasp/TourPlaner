@@ -114,7 +114,7 @@
   - `turnAround(): void` — `withReversedLegs(reversedTour(plan))`; notifies nobody with fewer than two waypoints.
   - `moveSection(ref: SectionRef, gap: number): void` — via `withMovedSection`.
 
-- [ ] **Step 1: Write the failing tests** (in `describe('sections')`):
+- [x] **Step 1: Write the failing tests** (in `describe('sections')`):
   - Replace `removes sections when a stop is added in the leg` by `splits the sections when a stop is added in the leg` (leg Zürich→Bern with two sections, stop between them → both new legs hold one each).
   - `restores the leg when an added stop is removed`: start, stop Thun, destination; legs Zürich→Thun (section cut in the middle by the new stop) and Thun→Bern (untouched); add the stop into the first leg, then `remove(stop.id)` → `store.plan().legs` `toEqual` the original legs (content and order).
   - `drops the leg of a removed end`: start a, stop b, destination c, legs a→b and b→c; `remove(a.id)` → only b→c left.
@@ -125,10 +125,10 @@
   - `moves a section and notifies once`; `ignores a move to its own place without notifying`.
   - `legMode.test.ts` (the split case is covered by `ends when its leg disappears`): `ends when its leg is joined` (Zürich, Thun, Bern, sections on both legs, mode on Zürich→Thun, `remove(thun.id)`), `ends when its leg is reversed` (mode on Zürich→Bern with a section, `move(zurich.id, 2)`) and `ends when the tour is turned around` (`turnAround()`); each: `state().kind === 'off'` and a following `apply()` adds nothing.
   - Split `describe('sections')` out of `planStore.test.ts` into `frontend/test/plan/planStore.sections.test.ts` when adding these tests (the file is already ~380 lines).
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: sections follow waypoint changes`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: sections follow waypoint changes`.
 
 ### Task 4: Reorder sections by dragging
 
