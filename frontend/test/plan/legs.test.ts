@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepNeighbourLegs, withSection, withoutSection } from '../../src/plan/legs';
+import { keepNeighbourLegs, withMovedSection, withSection, withoutSection } from '../../src/plan/legs';
 import type { Plan } from '../../src/plan/plan';
 import type { Section } from '../../src/plan/section';
 import type { Waypoint } from '../../src/plan/waypoint';
@@ -72,5 +72,28 @@ describe('legs', () => {
 
     expect(withoutSection(plan, { from: 'a', to: 'b', index: 5 })).toBe(plan);
     expect(withoutSection(plan, { from: 'x', to: 'b', index: 0 })).toBe(plan);
+  });
+
+  describe('withMovedSection', () => {
+    const x = { ...section, routeId: 'x' };
+    const y = { ...section, routeId: 'y' };
+    const z = { ...section, routeId: 'z' };
+    const plan: Plan = { start: a, stops: [], destination: b, legs: [{ from: 'a', to: 'b', sections: [x, y, z] }] };
+    const ids = (moved: Plan) => moved.legs![0].sections.map((s) => s.routeId);
+
+    it('moves a section in front of another', () => {
+      expect(ids(withMovedSection(plan, { from: 'a', to: 'b', index: 2 }, 0))).toEqual(['z', 'x', 'y']);
+      expect(ids(withMovedSection(plan, { from: 'a', to: 'b', index: 0 }, 3))).toEqual(['y', 'z', 'x']);
+    });
+
+    it('returns the same plan for a move to its own place', () => {
+      expect(withMovedSection(plan, { from: 'a', to: 'b', index: 1 }, 1)).toBe(plan);
+      expect(withMovedSection(plan, { from: 'a', to: 'b', index: 1 }, 2)).toBe(plan);
+    });
+
+    it('returns the same plan for an unknown section', () => {
+      expect(withMovedSection(plan, { from: 'a', to: 'b', index: 5 }, 0)).toBe(plan);
+      expect(withMovedSection(plan, { from: 'x', to: 'b', index: 0 }, 1)).toBe(plan);
+    });
   });
 });

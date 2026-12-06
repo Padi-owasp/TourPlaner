@@ -92,14 +92,14 @@
   - `legs.ts`: `withMovedSection(plan: Plan, ref: SectionRef, gap: number): Plan` — moves the section in front of the section at `gap` (`gap` = number of sections moves it to the end), same semantics as `moveWaypoint`; same plan for an unknown ref or a move to its own place.
   - `waypointOrder.ts`: `reversedTour(plan: Plan): Plan` — the set waypoints in reverse order distributed into the plan's slots (reuse `distributed`); same plan with fewer than two waypoints. Legs untouched.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `legChanges.test.ts`: `splits the leg at an added stop` (a, b, c, d with stop b just added, legs `[a→c, c→d]`, `a→c` with the three sections of Task 1's first test, b at `[8.1, 47.01]` → legs `[a→b, b→c, c→d]` in this order with the cut lists); `keeps the leg order when joining` (legs `[a→b, b→c, c→d]`, join at b → `[a→c, c→d]`); `leaves a plan without that leg as it is` (`toBe`); `joins the legs of a removed stop` (`a→b` `[x]`, `b→c` `[y]` → added `a→c` `[x, y]`); `joins when only one leg has sections`; `does not join at an end` (id = start → `toBe`); `reverses legs of swapped neighbours` (order b, a; leg `a→b` `[x, y]` → leg `b→a` `[rev(y), rev(x)]`); `keeps other legs as they are` (`toBe` on the untouched leg object).
   - `legs.test.ts`: `moves a section in front of another` (`[x, y, z]`, move index 2 to gap 0 → `[z, x, y]`; index 0 to gap 3 → `[y, z, x]`); `returns the same plan for a move to its own place` (gap = index and gap = index + 1).
   - `waypointOrder.test.ts`: `turns the tour around` (start a, stops b, c, destination d → start d, stops c, b, destination a); `turns a tour without destination around` (start a, stops b, c → start c, stops b, a, no destination); `turns a tour without start around` (stops b, c, destination d → stops d, c, destination b, no start); `returns the same plan with fewer than two waypoints`.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: split, join and reverse legs`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: split, join and reverse legs`.
 
 ### Task 3: Store operations
 

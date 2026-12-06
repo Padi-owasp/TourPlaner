@@ -40,3 +40,16 @@ export function withoutSection(plan: Plan, { from, to, index }: SectionRef): Pla
   const shortened: Leg = { ...leg, sections: leg.sections.toSpliced(index, 1) };
   return { ...plan, legs: plan.legs!.map((candidate) => (candidate === leg ? shortened : candidate)) };
 }
+
+/**
+ * Moves the section in front of the section at `gap` (`gap` equal to the number of sections moves it
+ * to the end). Returns the same plan if there is no such section or it stays where it is.
+ */
+export function withMovedSection(plan: Plan, { from, to, index }: SectionRef, gap: number): Plan {
+  const leg = plan.legs?.find((candidate) => candidate.from === from && candidate.to === to);
+  if (!leg || index < 0 || index >= leg.sections.length || gap === index || gap === index + 1) {
+    return plan;
+  }
+  const sections = leg.sections.toSpliced(index, 1).toSpliced(gap > index ? gap - 1 : gap, 0, leg.sections[index]!);
+  return { ...plan, legs: plan.legs!.map((candidate) => (candidate === leg ? { ...leg, sections } : candidate)) };
+}

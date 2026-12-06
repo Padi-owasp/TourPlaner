@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Place } from '../../src/plan/place';
 import { waypointsInOrder, type Plan } from '../../src/plan/planStore';
 import { waypointFromPlace, type Waypoint } from '../../src/plan/waypoint';
-import { moveWaypoint, withoutWaypoint } from '../../src/plan/waypointOrder';
+import { moveWaypoint, reversedTour, withoutWaypoint } from '../../src/plan/waypointOrder';
 
 const place = (name: string, latitude: number, longitude: number): Place => ({
   name,
@@ -95,5 +95,35 @@ describe('waypointOrder', () => {
     it('returns the same plan for an unknown waypoint', () => {
       expect(withoutWaypoint(plan, 'wp-unknown')).toBe(plan);
     });
+  });
+});
+
+describe('reversedTour', () => {
+  const wp = (id: string): Waypoint => ({ id, position: { latitude: 47, longitude: 8 }, name: id, nameSource: 'rider' });
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map(wp) as [Waypoint, Waypoint, Waypoint, Waypoint];
+
+  it('turns the tour around', () => {
+    expect(reversedTour({ start: a, stops: [b, c], destination: d })).toEqual({ start: d, stops: [c, b], destination: a });
+  });
+
+  it('turns a tour without destination around', () => {
+    const turned = reversedTour({ start: a, stops: [b, c] });
+
+    expect(turned).toEqual({ start: c, stops: [b, a] });
+    expect('destination' in turned).toBe(false);
+  });
+
+  it('turns a tour without start around', () => {
+    const turned = reversedTour({ stops: [b, c], destination: d });
+
+    expect(turned).toEqual({ stops: [d, c], destination: b });
+    expect('start' in turned).toBe(false);
+  });
+
+  it('returns the same plan with fewer than two waypoints', () => {
+    const plan: Plan = { start: a, stops: [] };
+
+    expect(reversedTour(plan)).toBe(plan);
+    expect(reversedTour({ stops: [] })).toEqual({ stops: [] });
   });
 });
