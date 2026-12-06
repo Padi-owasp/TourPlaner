@@ -68,6 +68,27 @@ public class FakeWaymarkedTrails implements QuarkusTestResourceLifecycleManager 
         return get(urlPathEqualTo("/details/relation/" + id)).atPriority(1).willReturn(json(read(file)));
     }
 
+    /**
+     * Stub answering the area list with the single route "8 Aare-Route" under the relation id.
+     *
+     * @param id relation id of the listed route
+     * @return the stub
+     */
+    public static MappingBuilder listAareRoute(long id) {
+        return get(urlPathEqualTo("/list/by_area")).atPriority(1).willReturn(json(
+                "{\"results\":[{\"type\":\"relation\",\"id\":" + id
+                        + ",\"ref\":\"8\",\"name\":\"Aare-Route\",\"group\":\"NAT\"}]}"));
+    }
+
+    /**
+     * Stub failing the area list with a server error.
+     *
+     * @return the stub
+     */
+    public static MappingBuilder listFailure() {
+        return get(urlPathEqualTo("/list/by_area")).atPriority(1).willReturn(aResponse().withStatus(500));
+    }
+
     private static ResponseDefinitionBuilder json(String body) {
         return aResponse().withHeader("Content-Type", "application/json").withBody(body);
     }

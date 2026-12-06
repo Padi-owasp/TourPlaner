@@ -83,7 +83,7 @@ class ExportIT {
 
         assertEquals("Zürich-Bern_" + today + ".TourPlaner", download.suggestedFilename());
         JsonPath file = JsonPath.from(Files.readString(download.path()));
-        assertEquals(1, file.getInt("version"));
+        assertEquals(2, file.getInt("version"));
         assertEquals("Zürich", file.getString("plan.start.name"));
         assertEquals("Bern", file.getString("plan.destination.name"));
     }
@@ -96,7 +96,7 @@ class ExportIT {
 
         assertEquals("tour_" + today + ".TourPlaner", download.suggestedFilename());
         JsonPath file = JsonPath.from(Files.readString(download.path()));
-        assertEquals(1, file.getInt("version"));
+        assertEquals(2, file.getInt("version"));
         assertTrue(file.getList("plan.stops").isEmpty());
     }
 

@@ -157,7 +157,7 @@ class ImportIT {
     @Test
     void rejectsTooNewFile() throws IOException {
         map.choosePlace("Start", "Thun");
-        importFile(ZURICH_BERN.replace("\"version\":1", "\"version\":2"));
+        importFile(ZURICH_BERN.replace("\"version\":1", "\"version\":3"));
 
         assertThat(dialog()).containsText("This tour was saved by a newer version of TourPlaner.");
         dialog().getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("OK")).click();

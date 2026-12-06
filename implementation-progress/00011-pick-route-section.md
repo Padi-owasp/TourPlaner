@@ -265,7 +265,7 @@
 
 `@BeforeEach` calls `FakeWaymarkedTrails.reset`. Every test starts with start Zürich, destination Bern, `Define leg`, and clicks an empty spot of the map (the fake list answers any box). Each test that loads a route uses its own relation id. Drags start from the handle locator's bounding box centre.
 
-- [ ] **Step 1: Write the tests:**
+- [x] **Step 1: Write the tests:**
   - `picksTheOnlyRoute`: list stub with one route, details → bar shows `Define leg Zürich → Bern` and `8 Aare-Route`; two `.section-handle` markers visible; `Apply` → stored plan has one leg with the route id; bar back to `Click a route on the map.`; `Done` → bar hidden.
   - `choosesAmongSeveralRoutes`: `list-two.json` → menu items `EV6 EuroVelo 6`, `8 Aare-Route` in this order; choose `8 Aare-Route` → editing it; `Escape` closes nothing else: still editing (the menu is gone, handles shown).
   - `dragsAHandleAlongTheRoute`: drag `Section end` 100 px towards the start pin → `Apply` → stored line's last point differs from the fixture's end by more than 0.05°; the Bern pin did not move.
@@ -278,8 +278,9 @@
   - `addingAStopRemovesTheSection`: apply, `map.addStop("Thun")` → stored plan has no legs.
   - `reorderingRemovesTheSection`: add stop Thun first, define leg Zürich → Thun, apply; drag Thun below Bern (handle `⠿`, as in `WaypointOrderIT`) → stored plan has no legs.
   - `StorageNoticeIT.showsNoticeWhenTheTourCannotBeKept`: `page.addInitScript` makes `Storage.prototype.setItem` throw; choose start Zürich → notice text visible.
-- [ ] **Step 2: Run** `./gradlew build` in `backend/` → all pass (fix the code, not the tests, where they fail).
-- [ ] **Step 3: Commit** `test: define leg in the browser`.
+- Notes: `FakeWaymarkedTrails` gained `listAareRoute(id)` and `listFailure()`; `ExportIT`/`ImportIT` now expect format version 2 (a version-3 file is the too-new one).
+- [x] **Step 2: Run** `./gradlew build` in `backend/` → all pass (fix the code, not the tests, where they fail).
+- [x] **Step 3: Commit** `test: define leg in the browser`.
 
 ### Task 10: Handbook and documentation
 
