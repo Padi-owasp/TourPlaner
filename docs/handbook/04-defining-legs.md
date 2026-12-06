@@ -49,7 +49,7 @@ Applied sections are part of your tour: they are saved in the browser and in the
 
 ## See, reorder and remove sections
 
-A leg can follow several routes one after the other. Below **Define leg**, the waypoint list shows how many sections the leg has, for example *▸ 2 sections*. Click it to show the sections in the order you applied them, each with a dot in the color of its route level; click it again to hide them. The lists are hidden when you open TourPlaner, and a leg's list opens by itself when you apply a section to it.
+A leg can follow several routes one after the other. Below **Define leg**, the waypoint list shows how many sections the leg has, for example *▸ 2 sections*. Click it to show the sections in the order you ride them, each with a dot in the color of its route level; click it again to hide them. The lists are hidden when you open TourPlaner, and a leg's list opens by itself when it gets new sections, for example when you apply one or add a stop.
 
 ![The leg Zürich → Bern with its list of sections open and the Aare-Route highlighted on the map](images/legs-section-list.png)
 
@@ -64,8 +64,9 @@ A leg can follow several routes one after the other. Below **Define leg**, the w
 Your sections follow the changes you make to the waypoints:
 
 - Moving a waypoint, by dragging its pin or by choosing another place in its field, keeps the sections of its legs.
-- Adding a stop inside a leg splits its sections between the two new legs. The section that passes the stop is cut at its point nearest to the stop.
+- Adding a stop inside a leg splits its sections between the two new legs. The section that passes the stop is cut at its point nearest to the stop. Put a leg's sections in riding order before adding a stop to it.
 - Removing a stop joins the sections of its two legs again; pieces of the same route that touch merge into one section.
+- Removing the start or destination removes the sections of its leg.
 - Turning the tour around or swapping two neighbouring waypoints keeps the sections, reversed.
 - Other moves that separate a leg's two waypoints remove its sections.
 

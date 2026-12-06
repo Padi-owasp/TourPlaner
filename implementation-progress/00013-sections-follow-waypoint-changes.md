@@ -191,13 +191,13 @@
 - Fake route `details-zurich-bern.json` has about five points: (8.58,47.48), (8.20,47.55), (7.90,47.46), (7.70,47.16), (7.41,46.99). Thun is nearest the last point, so a Thun stop keeps the section whole on Zürich→Thun.
 - New helper `String legsJson()` = `page.evaluate("() => JSON.stringify(JSON.parse(localStorage.getItem('tourplaner.plan')).legs)")` (adapt to the stored format), and a panel button lookup via `page.getByRole(BUTTON, name, exact)`.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
   - Replace `addingAStopRemovesTheSection` by `addingAStopNearTheEndKeepsTheSection`: `editAareRoute(9106)`, Apply, Done; `map.addStop("Thun")` → `#map` has `data-sections="1"` and `legsJson()` holds one leg ending at the Thun stop.
   - `addingAndRemovingAStopOnTheRouteRestoresTheLeg`: `editAareRoute(9114)`, Apply, Done; remember `legsJson()`; add a stop through the map menu at the screen point of (7.70, 47.16) (the route's middle point; `stopInsertionIndex` puts it into the leg) → `data-sections="2"`; remove the stop with its field's exact-named `Remove` button (as `PlanStorageIT` does) → `data-sections="1"` and `legsJson()` equals the remembered value.
   - `turnsTheTourAroundWithItsSections`: `editAareRoute(9111)`, Apply, Done; click the panel button `Turn tour around` → Start field `Bern`, Destination field `Zürich`, `data-sections="1"`, stored plan contains `"legs"`.
   - `reordersSections`: `editAareRoute(9112)`, Apply, `editAareRoute(9113)`, Apply, Done → drag `getByLabel("Move 8 Aare-Route").nth(1)` onto the top half of `.first()` → in the stored plan `relation/9113` comes before `relation/9112`.
   - `reorderingRemovesTheSection` stays (moving a stop elsewhere still drops the leg).
-- [ ] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (a failure is a bug in Tasks 1–5, fixed there with a unit test first).
+- [x] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (a failure is a bug in Tasks 1–5, fixed there with a unit test first).
 - [x] **Step 3: Commit** `test: sections follow waypoint changes in the browser`.
 
 ### Task 7: Handbook and documentation
