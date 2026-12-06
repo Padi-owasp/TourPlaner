@@ -4,7 +4,7 @@ TourPlaner is one application: a Quarkus backend serves a TypeScript map fronten
 
 ## Modules
 
-- `frontend/` — map UI (MapLibre GL). Owns the plan, editing, saving and loading. The plan is kept in the browser storage after every change, in the same versioned plan format that the plan file uses.
+- `frontend/` — map UI (MapLibre GL). Owns the plan, editing, saving and loading. The plan is kept in the browser storage after every change, in the same versioned plan format that the plan file uses. Format version 2 adds the legs with their sections; version 1 files are read as tours without sections.
 - `backend/` — REST API that wraps external services. Contains no plan state.
 
 The frontend is built into the backend, so one process serves everything.
@@ -15,10 +15,14 @@ The frontend is built into the backend, so one process serves everything.
 flowchart LR
     api["place.api<br/>REST resource"] --> domain["place.domain<br/>Place, PlaceSearch, Geocoder"]
     nominatim["place.nominatim<br/>adapter"] --> domain
+    rapi["route.api<br/>REST resource"] --> rdomain["route.domain<br/>Route, RouteFinder, RouteCatalog"]
+    waymarked["route.waymarked<br/>adapter"] --> rdomain
+    nominatim --> throttle["throttle<br/>request throttle"]
+    waymarked --> throttle
     info["info<br/>app name and version"]
 ```
 
-Dependencies point towards the domain. The domain knows neither HTTP nor Quarkus; the external service is reached through the `Geocoder` interface, which tests replace with a fake.
+Dependencies point towards the domain. The domains know neither HTTP nor Quarkus; the external services are reached through the `Geocoder` and `RouteCatalog` interfaces, which tests replace with fakes. Both adapters share the request throttle.
 
 ## Place search
 
@@ -47,6 +51,29 @@ Besides searching by name, the frontend asks for the place near a position (`GET
 - Answers are cached per normalised query, and per position rounded to about 100 m for reverse lookups.
 - Searches are limited to Europe.
 
+## Route lookup
+
+```mermaid
+sequenceDiagram
+    participant UI as Frontend
+    participant API as route.api
+    participant F as RouteFinder
+    participant W as Waymarked Trails adapter
+    UI->>API: GET /api/routes?west=…&south=…&east=…&north=…
+    API->>F: routes in the box
+    F->>W: RouteCatalog.within(box)
+    W-->>F: routes (throttled)
+    F-->>API: ordered by level, ref, name
+    API-->>UI: id, ref, name, level
+    UI->>API: GET /api/routes/relation/2938
+    API->>F: route(id)
+    F->>W: RouteCatalog.route(id)
+    W-->>F: route with lines (cached, throttled)
+    API-->>UI: route with its lines (404 = unknown)
+```
+
+A map click asks for the routes in a small box around the clicked point. Picking one loads the route once with its way as lines. The adapter joins the route's ways into as few lines as possible, simplifies them (about 10 m) and converts them from Web Mercator to longitude/latitude. Loaded routes are cached while the application runs; a failing service is reported as "unavailable" (503). Answers to the browser are compressed.
+
 ## Frontend data flow
 
 Data flows one way. A small plan store holds the waypoints: start, stops and destination, each with a name and where the name came from (search, lookup or rider). A map-editing module turns map clicks, pin drags and lookups into plan changes; a lookup result never overwrites a name the rider typed. The rules for the order of the waypoints also live in the plan: the sidebar only reports that a waypoint was dragged to a new place, and the plan decides the new roles (the first waypoint is the start, the last the destination; removing an end lets the neighbouring stop take its place). Components, the pins and the map never change each other directly: they send changes to the store and redraw from its state when notified. Automatic map movements go through one map navigator: the pins ask it to centre on a newly chosen place, and the tour view control (the map buttons "Zoom to whole tour" and "Back to previous view") asks it to fit the tour or go back. The navigator tells the control whether there is a view to go back to.
@@ -68,6 +95,28 @@ flowchart LR
     Nav -->|moves| Map[Map]
     Store -->|notifies| Storage[Plan storage]
 ```
+
+### Defining legs
+
+The plan also holds the legs that have sections: each leg names its two waypoints and lists the sections chosen for it (route id, ref, name, level and the section's line). A leg's sections stay when one of its waypoints moves and are dropped as soon as its two waypoints no longer follow each other.
+
+A leg mode controller decides what a map click means while a leg is defined: it asks the backend for the routes at the click, lets the rider choose among several, loads the chosen route and hands it to a section editor; the latest click wins. The section editor joins the route's lines into a route network (line ends within about 20 m count as connected) and keeps the two handles on it: dragging snaps a handle to the nearest point of the route, and the section is the shortest way along the network between the handles. Everything that follows the pointer runs in the browser. Route layers on the map draw the applied sections in the color of their route level, the edited route and section, and the leg's straight line; they redraw from the store and the leg mode.
+
+```mermaid
+flowchart LR
+    Panel[Define leg] -->|start| Mode[Leg mode]
+    Map -->|clicks| Mode
+    Mode -->|routes, route| API[Backend API]
+    Mode -->|edits| Editor[Section editor]
+    Handles[Section handles] -->|drags| Editor
+    Mode -->|apply| Store[Plan store]
+    Store -->|leg gone| Mode
+    Store -->|notifies| Layers[Route layers]
+    Mode -->|notifies| Layers
+    Mode -->|notifies| Bar[Leg mode bar]
+```
+
+If the browser refuses to keep the plan (for example because it is too large), a notice asks the rider to export the tour; it disappears with the next successful save.
 
 At start-up the plan storage reads the kept plan before anything is drawn: the store starts with it, the map opens on the whole tour, and the pins are drawn without moving the map. Unreadable kept data, or data of a newer format version, is ignored and only replaced by the next change. Waypoint ids combine the time the page was loaded with a counter, so ids made now never clash with kept ones.
 

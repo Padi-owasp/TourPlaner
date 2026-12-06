@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** finished
 
 **Goal:** Between two set waypoints, **Define leg** lets the rider click an official cycle route on the map, mark a section of it with two handles that slide along the route, and **Apply** it; sections are kept per leg in the plan, in browser storage and in the tour file.
 
@@ -288,9 +288,9 @@
 - Create: `docs/handbook/04-defining-legs.md`
 - Modify: `backend/src/integration-test/java/ch/tourplaner/handbook/HandbookScreenshots.java`, `docs/handbook/README.md`, `docs/glossary.md`, `docs/architecture.md`, `docs/superpowers/specs/2026-11-26-tour-planner-design.md`, `docs/epics/E3-define-leg.md`, this plan
 
-- [ ] **Step 1: Handbook pictures** (live map and services): `legs-define-button` (panel Zürich–Bern with `Define leg`), `legs-section-handles` (Aare-Route picked near Bern, handles visible), `legs-route-choice` (menu where several routes meet, e.g. Basel: EV5/EV6/EV15). Run `./gradlew handbookScreenshots`.
-- [ ] **Step 2: Handbook chapter** `04-defining-legs.md`: what a leg is; `Define leg`; clicking a route and the choice menu; dragging the handles; Apply, Cancel, Done, Escape; sections disappear when a stop is added in the leg or waypoints are reordered (for now); the storage notice and what to do. Rider-relevant only (no sources, services or technical details). Link it from `README.md`.
-- [ ] **Step 3: Docs:** glossary — add **Section** (the part of a route chosen for a leg), remove **Suggested route**; architecture — `route` packages in the backend diagram, route lookup sequence (click → `/api/routes` → Waymarked Trails, cached route lines), frontend leg mode, route network and section editor, plan format 2 with sections per leg, the storage notice; overall design — user flow steps 2–3 (pick sections on the map instead of suggestions), route discovery decision, external services table (Waymarked Trails for route lookup and lines; Overpass no longer for route candidates); epic S3.1 `Status: done`.
-- [ ] **Step 4: Run** `./gradlew build` → passes.
-- [ ] **Step 5: Mark this plan `Status: finished`.**
-- [ ] **Step 6: Commit** `docs: S3.1 handbook and documentation`.
+- [x] **Step 1: Handbook pictures** (live map and services): `legs-define-button` (panel Zürich–Bern with `Define leg`), `legs-section-handles` (Aare-Route picked near Bern, handles visible), `legs-route-choice` (menu where several routes meet, e.g. Basel: EV5/EV6/EV15). Run `./gradlew handbookScreenshots`.
+- [x] **Step 2: Handbook chapter** `04-defining-legs.md`: what a leg is; `Define leg`; clicking a route and the choice menu; dragging the handles; Apply, Cancel, Done, Escape; sections disappear when a stop is added in the leg or waypoints are reordered (for now); the storage notice and what to do. Rider-relevant only (no sources, services or technical details). Link it from `README.md`.
+- [x] **Step 3: Docs:** glossary — add **Section** (the part of a route chosen for a leg), remove **Suggested route**; architecture — `route` packages in the backend diagram, route lookup sequence (click → `/api/routes` → Waymarked Trails, cached route lines), frontend leg mode, route network and section editor, plan format 2 with sections per leg, the storage notice; overall design — user flow steps 2–3 (pick sections on the map instead of suggestions), route discovery decision, external services table (Waymarked Trails for route lookup and lines; Overpass no longer for route candidates); epic S3.1 `Status: done`.
+- [x] **Step 4: Run** `./gradlew build` → passes.
+- [x] **Step 5: Mark this plan `Status: finished`.**
+- [x] **Step 6: Commit** `docs: S3.1 handbook and documentation`.

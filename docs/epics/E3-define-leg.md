@@ -4,7 +4,7 @@ Build each leg from sections of official cycle routes picked directly on the map
 
 ## S3.1 Pick a route section
 
-Status: open
+Status: done
 
 As a rider I want to pick a section of an official route on the map so that my leg follows signposted routes.
 
