@@ -110,6 +110,30 @@ describe('planStore sections', () => {
 
     expect(listener).not.toHaveBeenCalled();
   });
+
+  it('replaces a section and notifies once', () => {
+    const other: Section = { ...section, routeId: 'relation/2' };
+    store.addSection(zurich.id, bern.id, section);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.replaceSection({ from: zurich.id, to: bern.id, index: 0 }, other);
+
+    expect(sectionsOf(zurich.id, bern.id)).toEqual([other]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith(store.plan(), 'edit');
+  });
+
+  it('ignores replacing an unknown section without notifying', () => {
+    store.addSection(zurich.id, bern.id, section);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.replaceSection({ from: zurich.id, to: bern.id, index: 1 }, section);
+    store.replaceSection({ from: bern.id, to: zurich.id, index: 0 }, section);
+
+    expect(listener).not.toHaveBeenCalled();
+  });
 });
 
 const along = (routeId: string, from: number, to: number): Section => ({

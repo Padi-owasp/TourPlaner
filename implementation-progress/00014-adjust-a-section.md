@@ -50,14 +50,14 @@
   - `legs.ts`: `withReplacedSection(plan: Plan, ref: SectionRef, section: Section): Plan` — same plan for an unknown ref; otherwise the leg with the section at `index` replaced, other legs and sections keep their identity. Extract the leg lookup and index guard shared with `withoutSection` and `withMovedSection` into one private helper.
   - `PlanStore.replaceSection(ref: SectionRef, section: Section): void` — notifies once as an edit; unknown ref notifies nobody.
 
-- [ ] **Step 0:** Commit the design doc and this plan on the branch.
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 0:** Commit the design doc and this plan on the branch.
+- [x] **Step 1: Write the failing tests**
   - `legs.test.ts` `replaces only the section at the index` (`[x, y, z]`, replace index 1 by `w` → `[x, w, z]`, items 0 and 2 `toBe` the originals); `returns the same plan for an unknown section ref` (index 5; unknown `from`).
   - `planStore.sections.test.ts` `replaces a section and notifies once`; `ignores replacing an unknown section without notifying`.
-- [ ] **Step 2: Run** `npm test` in `frontend/` → the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: replace a section of a leg`.
+- [x] **Step 2: Run** `npm test` in `frontend/` → the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: replace a section of a leg`.
 
 ### Task 2: Edit an applied section in the leg mode
 
