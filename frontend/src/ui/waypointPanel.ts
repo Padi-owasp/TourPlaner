@@ -202,7 +202,14 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   };
 
   redraw();
-  store.subscribe((_, cause) => redraw(cause === 'edit'));
+  store.subscribe((_, cause) => {
+    if (cause === 'load') {
+      // A loaded tour starts with collapsed lists, also for legs it shares with the previous tour.
+      legLists.clear();
+      legs?.highlight(undefined);
+    }
+    redraw(cause === 'edit');
+  });
   return panel;
 }
 

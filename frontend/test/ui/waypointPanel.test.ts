@@ -166,6 +166,15 @@ describe('renderWaypointPanel sections', () => {
     expect(list().hidden).toBe(true);
   });
 
+  it('collapses open lists when a tour with the same legs is loaded', () => {
+    store.addSection(from, to, aare);
+    expect(list().hidden).toBe(false);
+
+    store.load({ ...store.plan(), legs: [{ from, to, sections: [aare, jura] }] });
+
+    expect(list().hidden).toBe(true);
+  });
+
   it('stays collapsed on later edits after a load', () => {
     store.load({ ...store.plan(), legs: [{ from, to, sections: [aare] }] });
 
