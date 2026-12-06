@@ -160,12 +160,12 @@
 **Interfaces:**
 - Consumes: the page as built in Tasks 1–4; helpers `editAareRoute(id)`, `button(label)` (leg mode bar), `bar()`, `handles()`, `detailsRequests()`, the drag in `dragsAHandleAlongTheRoute`.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
   - `adjustsAnAppliedSection`: `editAareRoute(9120)`, Apply, Done; remember the stored section line's last point; click `Edit 8 Aare-Route` (exact) → `bar()` contains `Edit section 8 Aare-Route`, `handles()` has count 2, `#map` `data-sections="0"` and `data-highlighted="0"`; drag `Section end` 100 px towards the start pin (as in `dragsAHandleAlongTheRoute`); Apply → bar hidden, `data-sections="1"`, the stored section's last point differs from the remembered one, still one section in the leg.
   - `cancelKeepsTheSection`: `editAareRoute(9121)`, Apply, Done; remember `legsJson()`; click `Edit 8 Aare-Route`, wait for the handles, press Escape → bar hidden, `data-sections="1"`, `legsJson()` unchanged.
   - Notes: the backend caches loaded routes, so do not assert `detailsRequests()` growth on edit. The failure path is covered by unit tests only (the cache makes it impractical in the browser). "Beyond the ends" is covered by the unit test; dragging the end towards the start only shortens the section here.
-- [ ] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (a failure is a bug in Tasks 1–4, fixed there with a unit test first).
-- [ ] **Step 3: Commit** `test: adjust a section in the browser`.
+- [x] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (a failure is a bug in Tasks 1–4, fixed there with a unit test first).
+- [x] **Step 3: Commit** `test: adjust a section in the browser`.
 
 ### Task 6: Handbook and documentation
 

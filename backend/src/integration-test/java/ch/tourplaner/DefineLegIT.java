@@ -27,6 +27,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -372,6 +373,54 @@ class DefineLegIT {
         map.awaitCondition(() -> !map.storedPlan().contains("\"legs\""), "the leg to be removed");
     }
 
+    /** ✎ reopens an applied section with its handles; Apply keeps the moved end in place of the old section. */
+    @Test
+    void adjustsAnAppliedSection() {
+        editAareRoute(9120);
+        button("Apply").click();
+        button("Done").click();
+        String endBefore = lastSectionPoint();
+
+        editButton().click();
+        assertThat(bar()).containsText("Edit section 8 Aare-Route");
+        assertThat(handles()).hasCount(2);
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "0");
+        assertThat(page.locator("#map")).hasAttribute("data-highlighted", "0");
+        Locator end = page.getByLabel("Section end");
+        double[] from = centre(end);
+        double[] towards = MapPage.tip(startPin());
+        double length = Math.hypot(towards[0] - from[0], towards[1] - from[1]);
+        page.mouse().move(from[0], from[1]);
+        page.mouse().down();
+        page.mouse().move(from[0] + (towards[0] - from[0]) * 100 / length,
+                from[1] + (towards[1] - from[1]) * 100 / length, new Mouse.MoveOptions().setSteps(10));
+        page.mouse().up();
+        button("Apply").click();
+
+        assertThat(bar()).isHidden();
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
+        assertNotEquals(endBefore, lastSectionPoint());
+        assertEquals(1, ((Number) page.evaluate(
+                "() => JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs[0].sections.length")).intValue());
+    }
+
+    /** Escape during an edit leaves the section as it was and ends the mode it started. */
+    @Test
+    void cancelKeepsTheSection() {
+        editAareRoute(9121);
+        button("Apply").click();
+        button("Done").click();
+        String before = legsJson();
+
+        editButton().click();
+        assertThat(handles()).hasCount(2);
+        page.keyboard().press("Escape");
+
+        assertThat(bar()).isHidden();
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
+        assertEquals(before, legsJson());
+    }
+
     /** Defines the first leg and picks the Aare-Route, listed and loaded under the relation id. */
     private void editAareRoute(long id) {
         waymarked.stubFor(FakeWaymarkedTrails.listAareRoute(id));
@@ -383,6 +432,16 @@ class DefineLegIT {
     }
 
     /** The legs of the stored plan as JSON text. */
+    /** The last point of the first leg's first section in the stored plan, as JSON. */
+    private String lastSectionPoint() {
+        return (String) page.evaluate(
+                "() => JSON.stringify(JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs[0].sections[0].line.at(-1))");
+    }
+
+    private Locator editButton() {
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit 8 Aare-Route").setExact(true));
+    }
+
     private String legsJson() {
         return (String) page.evaluate(
                 "() => JSON.stringify(JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs)");
