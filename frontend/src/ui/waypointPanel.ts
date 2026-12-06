@@ -1,5 +1,5 @@
 import type { Place } from '../plan/place';
-import { sectionsOf } from '../plan/plan';
+import { sectionsOf, waypointsInOrder } from '../plan/plan';
 import type { EndRole, Plan, PlanStore } from '../plan/planStore';
 import { waypointFromPlace } from '../plan/waypoint';
 import { createPlaceSearchField, type PlaceSearchField, type WaypointSlot } from './placeSearchField';
@@ -16,9 +16,10 @@ type Row = { slot: WaypointSlot; stopIndex: number };
  * field, with a "+ Add stop" button between neighbours. The button opens an empty stop field that
  * exists only on the page until a place is chosen in it; it disappears when the focus leaves it.
  * When `legs` is given, a "Define leg" button is offered between two set waypoints, and below it the
- * collapsible list of the leg's sections, if it has any (see {@link createLegSections}); a list
+ * collapsible list of the leg's sections, if it has any (see {@link createLegLists}); a list
  * expands by itself when the rider's edit adds a section. Set waypoints can be dragged by their
- * handle to another place in the tour; starting a drag closes the empty stop field.
+ * handle to another place in the tour; starting a drag closes the empty stop field. Below the fields,
+ * "Turn tour around" reverses the whole tour once two waypoints are set.
  */
 export function renderWaypointPanel(store: PlanStore, search: (query: string) => Promise<Place[]>, legs?: LegActions): HTMLElement {
   const panel = document.createElement('section');
@@ -30,7 +31,8 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   const dropLine = document.createElement('div');
   dropLine.className = 'waypoint-panel__drop-line';
   dropLine.hidden = true;
-  panel.append(title, list, dropLine);
+  const turnAround = createTurnAround(store);
+  panel.append(title, list, dropLine, turnAround);
   enableDragReorder(list, dropLine, { handle: '.place-search__handle', row: 'fieldset' }, store.move);
 
   const fields = new Map<string, PlaceSearchField>();
@@ -130,14 +132,14 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     gap.add.onclick = () => openEmptyStop(row.stopIndex);
     const from = previous.slot.current(plan);
     const to = row.slot.current(plan);
-    if (!legs || !from || !to) {
+    if (!legs || !legLists || !from || !to) {
       gap.define.remove();
       return [gap.element];
     }
     gap.define.onclick = () => legs.define(from.id, to.id);
     gap.element.append(gap.define);
     return sectionsOf(plan, from.id, to.id).length > 0
-      ? [gap.element, legLists!.listFor(from.id, to.id, plan, expand)]
+      ? [gap.element, legLists.listFor(from.id, to.id, plan, expand)]
       : [gap.element];
   };
 
@@ -145,6 +147,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   const redraw = (expand = false): void => {
     const plan = store.plan();
     legLists?.dropEmpty(plan);
+    turnAround.hidden = waypointsInOrder(plan).length < 2;
     const wanted = rows(plan);
     const keys = new Set(wanted.map((row) => row.slot.key));
     for (const [key, field] of fields) {
@@ -208,6 +211,17 @@ function endSlot(store: PlanStore, role: EndRole, label: string): WaypointSlot {
       }
     },
   };
+}
+
+/** The "Turn tour around" button; it keeps the focus where it is when pressed, like "+ Add stop". */
+function createTurnAround(store: PlanStore): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'add-stop turn-around';
+  button.textContent = 'Turn tour around';
+  button.addEventListener('mousedown', (event) => event.preventDefault());
+  button.addEventListener('click', () => store.turnAround());
+  return button;
 }
 
 /** The buttons between two rows of the panel. */

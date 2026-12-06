@@ -531,4 +531,37 @@ describe('renderWaypointPanel', () => {
 
     expect(groupNames()).toEqual(['Start', 'Destination']);
   });
+
+  describe('Turn tour around', () => {
+    const turnButton = () => panel.querySelector<HTMLButtonElement>('button.add-stop.turn-around')!;
+
+    it('offers Turn tour around with two waypoints', () => {
+      expect(turnButton().textContent).toBe('Turn tour around');
+      expect(turnButton().hidden).toBe(true);
+      store.setEnd('start', waypointFromPlace(zurich));
+      expect(turnButton().hidden).toBe(true);
+      store.setEnd('destination', waypointFromPlace(bern));
+      expect(turnButton().hidden).toBe(false);
+      store.remove(store.plan().destination!.id);
+      expect(turnButton().hidden).toBe(true);
+    });
+
+    it('turns the tour around', () => {
+      store.setEnd('start', waypointFromPlace(zurich));
+      store.setEnd('destination', waypointFromPlace(bern));
+      store.addStop(0, waypointFromPlace(thun));
+
+      turnButton().click();
+
+      expect(input('Start').value).toBe('Bern');
+      expect(input('Stop 1').value).toBe('Thun');
+      expect(input('Destination').value).toBe('Zürich');
+    });
+
+    it('keeps the focus when Turn tour around is pressed', () => {
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      turnButton().dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    });
+  });
 });

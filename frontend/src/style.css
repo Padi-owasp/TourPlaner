@@ -634,3 +634,11 @@ button:focus-visible {
   white-space: nowrap;
   pointer-events: none;
 }
+
+.waypoint-panel .turn-around {
+  margin-top: 0.5rem;
+}
+
+.turn-around[hidden] {
+  display: none;
+}

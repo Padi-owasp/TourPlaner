@@ -172,14 +172,14 @@
 - Consumes: `PlanStore.turnAround` (Task 3).
 - Produces: `button.add-stop.turn-around` with text `Turn tour around`, appended after the field list in the panel; `hidden` while fewer than two waypoints are set (updated on every redraw); `mousedown` → `preventDefault`; click → `store.turnAround()`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `offers Turn tour around with two waypoints`: empty plan → button hidden; start set → hidden; destination set → visible; destination removed → hidden.
   - `turns the tour around`: Zürich → Thun → Bern, click → Start field shows Bern, Stop 1 Thun, Destination Zürich.
   - `keeps the focus when Turn tour around is pressed`: `mousedown` event on the button is `defaultPrevented`.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → both pass.
-- [ ] **Step 5: Commit** `feat: turn the tour around`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → both pass.
+- [x] **Step 5: Commit** `feat: turn the tour around`.
 
 ### Task 6: Browser tests
 
