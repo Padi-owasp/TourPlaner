@@ -3,7 +3,8 @@ import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
 import { pendingWaypoint, type Waypoint } from '../../src/plan/waypoint';
 import { createLegMode, type LegMode, type LegModeSteps } from '../../src/route/legMode';
 import { RoutesUnavailableError, type RouteData, type RouteSummary } from '../../src/route/routeData';
-import { at, position } from './geometry';
+import type { Section } from '../../src/plan/section';
+import { at, metres, position } from './geometry';
 
 const box = { west: 7.9, south: 46.9, east: 8.1, north: 47.1 };
 const point = { x: 120, y: 80 };
@@ -370,5 +371,231 @@ describe('legMode', () => {
 
     expect(mode.state()).toEqual({ kind: 'picking', from: to.id, to: stop.id });
     expect(store.plan().legs).toBeUndefined();
+  });
+
+  describe('edit', () => {
+    const applied = (x1: number, x2: number, name = 'Aare Route'): Section => ({
+      routeId: aare.id,
+      name,
+      level: 'national',
+      line: [at(x1, 0), at((x1 + x2) / 2, 0), at(x2, 0)],
+    });
+    let first: Section;
+    let second: Section;
+    const ref = (index: number) => ({ from: from.id, to: to.id, index });
+    const editor = () => {
+      const state = mode.state();
+      if (state.kind !== 'editing') throw new Error(`not editing but ${state.kind}`);
+      return state.editor;
+    };
+
+    beforeEach(() => {
+      first = applied(200, 600);
+      second = applied(600, 800, 'Second Route');
+      store.addSection(from.id, to.id, first);
+      store.addSection(from.id, to.id, second);
+      mode.done();
+    });
+
+    it('opens the section with the handles at its ends', async () => {
+      const load = deferred<RouteData>();
+      steps.loadRoute.mockReturnValue(load.promise);
+
+      mode.edit(ref(0));
+
+      const state = mode.state();
+      expect(state.kind).toBe('loading');
+      expect(state.kind === 'loading' && state.replacing).toEqual({ index: 0, section: first, back: 'off' });
+      expect(steps.loadRoute).toHaveBeenCalledWith(aare.id);
+      load.resolve(data(aare));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      expect(metres(editor().start().at, first.line[0])).toBeLessThan(1);
+      expect(metres(editor().end().at, first.line.at(-1)!)).toBeLessThan(1);
+    });
+
+    it('moves the handles beyond the section\'s ends', async () => {
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+
+      editor().moveEnd(position(950, 0));
+      editor().moveStart(position(50, 0));
+
+      expect(metres(editor().end().at, at(950, 0))).toBeLessThan(1);
+      expect(metres(editor().start().at, at(50, 0))).toBeLessThan(1);
+    });
+
+    it('apply replaces the section and ends when started off', async () => {
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      editor().moveEnd(position(950, 0));
+
+      mode.apply();
+
+      const sections = store.plan().legs![0].sections;
+      expect(sections).toHaveLength(2);
+      expect(metres(sections[0].line.at(-1)!, at(950, 0))).toBeLessThan(1);
+      expect(sections[1]).toBe(second);
+      expect(mode.state().kind).toBe('off');
+    });
+
+    it('apply returns to picking when started on', async () => {
+      mode.start(from.id, to.id);
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+
+      mode.apply();
+
+      expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+    });
+
+    it('cancel and escape keep the section', async () => {
+      const before = store.plan();
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      mode.cancel();
+      expect(mode.state().kind).toBe('off');
+
+      mode.start(from.id, to.id);
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      mode.escape();
+
+      expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+      expect(store.plan()).toBe(before);
+    });
+
+    it('escape while the edit is loading returns and ignores the load', async () => {
+      const load = deferred<RouteData>();
+      steps.loadRoute.mockReturnValue(load.promise);
+      mode.start(from.id, to.id);
+      mode.edit(ref(0));
+
+      mode.escape();
+      load.resolve(data(aare));
+      await load.promise;
+      await Promise.resolve();
+
+      expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+    });
+
+    it('a second edit while the first is loading wins', async () => {
+      const firstLoad = deferred<RouteData>();
+      const secondLoad = deferred<RouteData>();
+      steps.loadRoute.mockReturnValueOnce(firstLoad.promise).mockReturnValueOnce(secondLoad.promise);
+      mode.edit(ref(0));
+
+      mode.edit(ref(1));
+      firstLoad.resolve(data(aare));
+      await firstLoad.promise;
+      await Promise.resolve();
+
+      const loading = mode.state();
+      expect(loading.kind === 'loading' && loading.replacing).toEqual({ index: 1, section: second, back: 'off' });
+      secondLoad.resolve(data(aare));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      const editing = mode.state();
+      expect(editing.kind === 'editing' && editing.replacing?.index).toBe(1);
+    });
+
+    it('a second edit while editing keeps the first edit\'s return state', async () => {
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+
+      mode.edit(ref(1));
+
+      const state = mode.state();
+      expect(state.kind === 'loading' && state.replacing?.back).toBe('off');
+    });
+
+    it('a click on a route while editing picks a new section', async () => {
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+
+      await mode.click(box, point);
+
+      const state = mode.state();
+      expect(state.kind === 'editing' && state.replacing).toBeUndefined();
+      mode.apply();
+      expect(store.plan().legs![0].sections).toHaveLength(3);
+    });
+
+    it('drops the edit when the section changes', async () => {
+      mode.edit(ref(1));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+
+      store.removeSection(ref(0));
+
+      expect(mode.state().kind).toBe('off');
+      const plan = store.plan();
+      mode.apply();
+      expect(store.plan()).toBe(plan);
+
+      store.addSection(from.id, to.id, first);
+      mode.start(from.id, to.id);
+      mode.edit(ref(1));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      store.moveSection(ref(1), 0);
+      expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+    });
+
+    it('drops the edit when a waypoint change cuts the section', async () => {
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+
+      store.addStop(0, pendingWaypoint(position(400, 0)));
+
+      expect(mode.state().kind).toBe('off');
+    });
+
+    it('edit drops an unapplied section', async () => {
+      const stop = pendingWaypoint(position(1500, 0));
+      store.setEnd('destination', stop);
+      store.addStop(0, to);
+      store.addSection(from.id, to.id, first);
+      store.addSection(from.id, to.id, second);
+      store.addSection(to.id, stop.id, applied(950, 1000));
+      mode.start(from.id, to.id);
+      await mode.click(box, point);
+
+      mode.edit({ from: to.id, to: stop.id, index: 0 });
+
+      const state = mode.state();
+      expect(state.kind === 'loading' && [state.from, state.to]).toEqual([to.id, stop.id]);
+      expect(state.kind === 'loading' && state.replacing?.back).toBe('picking');
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      mode.cancel();
+      expect(store.plan().legs!.find((leg) => leg.from === from.id)!.sections).toEqual([first, second]);
+    });
+
+    it('edit drops an unapplied section of its own leg', async () => {
+      mode.start(from.id, to.id);
+      await mode.click(box, point);
+
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      mode.apply();
+
+      expect(store.plan().legs![0].sections).toHaveLength(2);
+    });
+
+    it('goes back when the route cannot be loaded', async () => {
+      mode.start(from.id, to.id);
+      await mode.click(box, point);
+      const before = mode.state();
+      steps.loadRoute.mockRejectedValue(new RoutesUnavailableError());
+
+      mode.edit(ref(0));
+
+      await vi.waitFor(() => expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.'));
+      expect(steps.hint.mock.lastCall).toHaveLength(1);
+      expect(mode.state()).toBe(before);
+    });
+
+    it('ignores an edit of an unknown section', () => {
+      mode.edit(ref(5));
+
+      expect(mode.state().kind).toBe('off');
+      expect(steps.loadRoute).not.toHaveBeenCalled();
+    });
   });
 });

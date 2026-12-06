@@ -82,7 +82,7 @@
   - Small private helpers keep `legMode.ts` short: generalise `editor(...)` to take two `Position`s; `backState(leg, replacing)` used by apply, cancel, escape, the subscription and `settled`.
   - `mapHint.ts`: `showMapHint(container, text, at?)` per Global Constraints.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `opens the section with the handles at its ends`: section applied from x=200 to x=600 on the test line (0..1000), mode off; `edit(ref)` → `loading` with `replacing.back === 'off'`, `loadRoute` called with the section's `routeId`; after it resolves → `editing`, `editor.start().at` within 1 m of `section.line[0]` and `editor.end().at` within 1 m of its last point (points are rounded to 5 decimals, so no exact equality).
   - `moves the handles beyond the section's ends`: same section, edit, `moveEnd(position(950, 0))` → end near x=950; `moveStart(position(50, 0))` → start near x=50.
   - `apply replaces the section and ends when started off`: edit, `moveEnd`, `apply()` → leg still has one section, the new line at index 0; `state().kind === 'off'`.
@@ -98,10 +98,10 @@
   - `goes back when the route cannot be loaded`: from `editing` an unapplied section on another leg, `edit` with `loadRoute` rejecting → `hint` called with exactly `('Routes are unavailable right now.')` (one argument), state `toBe` the state before.
   - `ignores an edit of an unknown section`.
   - `mapHint.test.ts` `shows a hint without position in the middle`: container 400×300 → hint `left` `200px`, `top` `150px`.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement**; update the TSDoc of `apply`, `cancel`, `escape` for replacements.
-- [ ] **Step 4: Run** `npm test` and `npx tsc --noEmit` → pass.
-- [ ] **Step 5: Commit** `feat: edit an applied section in the leg mode`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement**; update the TSDoc of `apply`, `cancel`, `escape` for replacements.
+- [x] **Step 4: Run** `npm test` and `npx tsc --noEmit` → pass.
+- [x] **Step 5: Commit** `feat: edit an applied section in the leg mode`.
 
 ### Task 3: Show the edit in the bar and on the map
 
