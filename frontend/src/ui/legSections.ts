@@ -43,7 +43,7 @@ export function createLegSections(
     toggle.setAttribute('aria-expanded', String(expanded));
     arrow.textContent = expanded ? '▾ ' : '▸ ';
   };
-  toggle.addEventListener('click', () => setExpanded(list.hidden));
+  toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
   setExpanded(false);
 
   const entry = (section: Section, index: number): HTMLLIElement => {

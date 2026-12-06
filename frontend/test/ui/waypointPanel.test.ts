@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Place } from '../../src/plan/place';
 import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
 import { waypointFromPlace } from '../../src/plan/waypoint';
-import { renderWaypointPanel } from '../../src/ui/waypointPanel';
+import type { Section } from '../../src/plan/section';
+import { renderWaypointPanel, type LegActions } from '../../src/ui/waypointPanel';
 
 const place = (name: string, latitude: number, longitude: number): Place => ({
   name,
@@ -37,7 +38,10 @@ describe('renderWaypointPanel Define leg', () => {
   beforeEach(() => {
     store = createPlanStore();
     onDefineLeg = vi.fn();
-    panel = renderWaypointPanel(store, async (query) => [zurich, bern].filter((p) => p.name === query), onDefineLeg);
+    panel = renderWaypointPanel(store, async (query) => [zurich, bern].filter((p) => p.name === query), {
+      define: onDefineLeg,
+      highlight: () => {},
+    });
     document.body.replaceChildren(panel);
   });
 
@@ -91,6 +95,135 @@ describe('renderWaypointPanel Define leg', () => {
     store.setEnd('destination', waypointFromPlace(bern));
 
     expect([...plain.querySelectorAll('button')].some((b) => b.textContent === 'Define leg')).toBe(false);
+  });
+});
+
+describe('renderWaypointPanel sections', () => {
+  const section = (routeId: string, name: string, ref?: string): Section => ({
+    routeId,
+    name,
+    level: 'national',
+    ...(ref && { ref }),
+    line: [
+      [8, 47],
+      [7, 46],
+    ],
+  });
+  const aare = section('relation/1', 'Aare-Route', '8');
+  const jura = section('relation/2', 'Jura-Route');
+  let store: PlanStore;
+  let highlight: ReturnType<typeof vi.fn<LegActions['highlight']>>;
+  let panel: HTMLElement;
+  let from: string;
+  let to: string;
+  const lists = () => [...panel.querySelectorAll<HTMLElement>('.leg-sections')];
+  const toggle = () => panel.querySelector<HTMLButtonElement>('.leg-sections__toggle')!;
+  const list = () => panel.querySelector<HTMLElement>('.leg-sections__list')!;
+  const removeButton = (name: string) => panel.querySelector<HTMLButtonElement>(`[aria-label="Remove ${name}"]`)!;
+  const render = () => {
+    panel = renderWaypointPanel(store, async () => [], { define: () => {}, highlight });
+    const elsewhere = document.createElement('button');
+    elsewhere.id = 'outside';
+    document.body.replaceChildren(panel, elsewhere);
+  };
+
+  beforeEach(() => {
+    store = createPlanStore();
+    store.setEnd('start', waypointFromPlace(zurich));
+    store.setEnd('destination', waypointFromPlace(bern));
+    from = store.plan().start!.id;
+    to = store.plan().destination!.id;
+    highlight = vi.fn();
+    render();
+  });
+
+  it('has no list for a leg without sections', () => {
+    expect(lists()).toHaveLength(0);
+  });
+
+  it('lists the sections of a leg below its buttons', () => {
+    store.addSection(from, to, aare);
+    store.addSection(from, to, jura);
+
+    expect(lists()).toHaveLength(1);
+    expect(lists()[0].previousElementSibling!.textContent).toContain('Define leg');
+    expect(toggle().textContent).toContain('2 sections');
+  });
+
+  it('expands the list when a section is applied', () => {
+    store.addSection(from, to, aare);
+
+    expect(list().hidden).toBe(false);
+  });
+
+  it('starts collapsed after a load', () => {
+    const plan = { ...store.plan(), legs: [{ from, to, sections: [aare] }] };
+    store.load(plan);
+    expect(list().hidden).toBe(true);
+
+    store = createPlanStore(plan);
+    render();
+    expect(list().hidden).toBe(true);
+  });
+
+  it('stays collapsed on later edits after a load', () => {
+    store.load({ ...store.plan(), legs: [{ from, to, sections: [aare] }] });
+
+    store.update(from, { name: 'Zurich' });
+
+    expect(list().hidden).toBe(true);
+  });
+
+  it('removes a section with ×', () => {
+    store.addSection(from, to, aare);
+    store.addSection(from, to, jura);
+
+    removeButton('8 Aare-Route').click();
+    expect(store.plan().legs![0].sections).toEqual([jura]);
+
+    removeButton('Jura-Route').click();
+    expect(lists()).toHaveLength(0);
+  });
+
+  it('moves the focus to Define leg after the last section is removed', () => {
+    store.addSection(from, to, aare);
+
+    removeButton('8 Aare-Route').click();
+
+    expect(document.activeElement!.textContent).toBe('Define leg');
+  });
+
+  it('tells the highlighted section', () => {
+    store.addSection(from, to, aare);
+    store.addSection(from, to, jura);
+
+    panel.querySelectorAll('.leg-sections__entry')[1].dispatchEvent(new MouseEvent('mouseenter'));
+
+    expect(highlight).toHaveBeenLastCalledWith({ from, to, index: 1 });
+  });
+
+  it('hides the list while an empty stop field is open', () => {
+    store.addSection(from, to, aare);
+    panel.querySelector<HTMLButtonElement>('.add-stop')!.click();
+    expect(lists().filter((element) => element.isConnected)).toHaveLength(0);
+
+    document.getElementById('outside')!.focus();
+
+    expect(lists()).toHaveLength(1);
+    expect(list().hidden).toBe(false);
+  });
+
+  it('drops the list of a disappeared leg', () => {
+    store.addSection(from, to, aare);
+    panel.querySelector('.leg-sections__entry')!.dispatchEvent(new MouseEvent('mouseenter'));
+
+    store.addStop(0, waypointFromPlace(thun));
+    expect(lists()).toHaveLength(0);
+    expect(highlight).toHaveBeenLastCalledWith(undefined);
+
+    store.addSection(from, store.plan().stops[0].id, jura);
+    expect(lists()).toHaveLength(1);
+    expect(list().hidden).toBe(false);
   });
 });
 

@@ -88,7 +88,11 @@ const legModeBar = createLegModeBar(legMode, (id) => findWaypoint(store.plan(), 
 store.subscribe(() => legModeBar.refresh());
 shell.sidebarContent.append(
   storageNotice.element,
-  renderWaypointPanel(store, (query) => searchPlaces(query), (from, to) => legMode.start(from, to)),
+  renderWaypointPanel(store, (query) => searchPlaces(query), {
+    define: (from, to) => legMode.start(from, to),
+    // Called only after start-up, when the route layers exist.
+    highlight: (ref) => routeLayers.highlight(ref),
+  }),
 );
 const map = createMap(
   shell.map,

@@ -134,7 +134,7 @@
   - `renderWaypointPanel(store, search, legs?: LegActions)` — replaces the `onDefineLeg` parameter; Define leg calls `legs.define`. For each pair of neighbouring set waypoints whose leg has sections, a `LegSections` (kept in a `Map` keyed by `` `${from}>${to}` ``, dropped when the leg has no sections any more) is placed directly after that leg's gap; `onRemove(i)` → `store.removeSection({ from, to, index: i })`, `onHighlight(i)` → `legs.highlight(i === undefined ? undefined : { from, to, index: i })`. Change detection: `redraw(expand = false)`; `store.subscribe((_, cause) => redraw(cause === 'edit'))`; the first render and the empty-stop redraws (`openEmptyStop`, `closeEmptyStop`) use the default `false`. A list is shown only while its leg's two waypoint rows are directly neighbours in the drawn rows (not while the empty stop field stands between them); its `LegSections` is kept, not dropped, while hidden. When a `LegSections` is dropped, the panel calls `legs.highlight(undefined)`. After removing a leg's last section, focus moves to that leg's `Define leg` button. Keep the leg wiring in a small helper (e.g. `legSectionsFor(from, to, plan, expand)`) so `waypointPanel.ts` stays short.
   - `main.ts`: `renderWaypointPanel(store, search, { define: (from, to) => legMode.start(from, to), highlight: (ref) => routeLayers.highlight(ref) })` — `routeLayers` is created after the panel today, the arrow `(ref) => routeLayers.highlight(ref)` still works since it runs only after start-up; keep the append order.
 
-- [ ] **Step 1: Write the failing tests** (update the existing `Define leg` tests to pass `{ define: onDefineLeg, highlight }`):
+- [x] **Step 1: Write the failing tests** (update the existing `Define leg` tests to pass `{ define: onDefineLeg, highlight }`):
   - `lists the sections of a leg below its buttons`: Zürich → Bern with two sections → one `.leg-sections` right after the gap holding `Define leg`, toggle text `2 sections`.
   - `has no list for a leg without sections`.
   - `expands the list when a section is applied`: `store.addSection(...)` → list visible.
@@ -145,10 +145,10 @@
   - `removes a section with ×`: click `Remove 8 Aare-Route` → `store.plan()` leg has one section left; removing the last → no `.leg-sections`.
   - `tells the highlighted section`: `mouseenter` on entry 1 → `highlight` called with `{ from: zurich.id, to: bern.id, index: 1 }`.
   - `drops the list of a disappeared leg`: expanded list with entry hovered, `store.addStop(0, thun)` → no `.leg-sections` and `highlight` last called with `undefined`; `addSection` on Zürich → Thun → its list is expanded.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement** in the panel and wire `main.ts`.
-- [ ] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → both pass.
-- [ ] **Step 5: Commit** `feat: section lists in the waypoint panel`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement** in the panel and wire `main.ts`.
+- [x] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → both pass.
+- [x] **Step 5: Commit** `feat: section lists in the waypoint panel`.
 
 ### Task 5: Browser tests
 
