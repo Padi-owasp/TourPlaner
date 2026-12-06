@@ -1,0 +1,138 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LEVEL_COLORS, type Section } from '../../src/plan/section';
+import { createLegSections, type LegSections } from '../../src/ui/legSections';
+
+const section = (routeId: string, name: string, ref?: string): Section => ({
+  routeId,
+  name,
+  level: ref ? 'national' : 'regional',
+  ...(ref && { ref }),
+  line: [
+    [8, 47],
+    [7, 46],
+  ],
+});
+const aare = section('relation/1', 'Aare-Route', '8');
+const jura = section('relation/2', 'Jura-Route');
+const rhone = section('relation/3', 'Rhone-Route', '1');
+
+/** The text of an element without the parts hidden from assistive technology. */
+function accessibleText(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+  return copy.textContent!.trim();
+}
+
+describe('createLegSections', () => {
+  let onRemove: ReturnType<typeof vi.fn<(index: number) => void>>;
+  let onHighlight: ReturnType<typeof vi.fn<(index: number | undefined) => void>>;
+  let sections: LegSections;
+  const toggle = () => sections.element.querySelector<HTMLButtonElement>('.leg-sections__toggle')!;
+  const list = () => sections.element.querySelector<HTMLElement>('.leg-sections__list')!;
+  const entries = () => [...sections.element.querySelectorAll<HTMLElement>('.leg-sections__entry')];
+  const removeButton = (name: string) =>
+    [...sections.element.querySelectorAll<HTMLButtonElement>('.leg-sections__remove')].find(
+      (button) => button.getAttribute('aria-label') === `Remove ${name}`,
+    )!;
+
+  beforeEach(() => {
+    onRemove = vi.fn();
+    onHighlight = vi.fn();
+    sections = createLegSections(onRemove, onHighlight);
+    document.body.replaceChildren(sections.element);
+  });
+
+  it('names the number of sections', () => {
+    sections.show([aare], false);
+    expect(accessibleText(toggle())).toBe('1 section');
+
+    sections.show([aare, jura], false);
+    expect(accessibleText(toggle())).toBe('2 sections');
+  });
+
+  it('starts collapsed and toggles', () => {
+    sections.show([aare], false);
+    expect(list().hidden).toBe(true);
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(toggle().textContent).toContain('▸');
+
+    toggle().click();
+    expect(list().hidden).toBe(false);
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(toggle().textContent).toContain('▾');
+
+    toggle().click();
+    expect(list().hidden).toBe(true);
+  });
+
+  it('lists the sections in order', () => {
+    sections.show([aare, jura], false);
+
+    expect(entries().map((entry) => entry.querySelector('.leg-sections__label')!.textContent)).toEqual([
+      '8 Aare-Route',
+      'Jura-Route',
+    ]);
+    const expected = document.createElement('span');
+    expected.style.backgroundColor = LEVEL_COLORS.national;
+    expect(entries()[0].querySelector<HTMLElement>('.leg-sections__dot')!.style.backgroundColor).toBe(
+      expected.style.backgroundColor,
+    );
+    expect(removeButton('Jura-Route').textContent).toBe('×');
+  });
+
+  it('expands when sections grow', () => {
+    sections.show([aare], true);
+    expect(list().hidden).toBe(false);
+    toggle().click();
+
+    sections.show([aare], true);
+    expect(list().hidden).toBe(true);
+    sections.show([aare, jura], true);
+    expect(list().hidden).toBe(false);
+    toggle().click();
+    sections.show([aare, jura, rhone], false);
+    expect(list().hidden).toBe(true);
+    sections.show([aare, jura, rhone], true);
+    expect(list().hidden).toBe(true);
+  });
+
+  it('highlights on hover and focus', () => {
+    sections.show([aare, jura], true);
+
+    entries()[1].dispatchEvent(new MouseEvent('mouseenter'));
+    expect(onHighlight).toHaveBeenLastCalledWith(1);
+    entries()[1].dispatchEvent(new MouseEvent('mouseleave'));
+    expect(onHighlight).toHaveBeenLastCalledWith(undefined);
+    removeButton('8 Aare-Route').focus();
+    expect(onHighlight).toHaveBeenLastCalledWith(0);
+  });
+
+  it('keeps entries for the same sections', () => {
+    const shown = [aare, jura];
+    sections.show(shown, true);
+    const button = removeButton('Jura-Route');
+    button.focus();
+    onHighlight.mockClear();
+
+    sections.show(shown, true);
+    expect(document.activeElement).toBe(button);
+    expect(onHighlight).not.toHaveBeenCalled();
+
+    sections.show([aare, jura], true);
+    expect(button.isConnected).toBe(false);
+    expect(onHighlight).toHaveBeenCalledWith(undefined);
+  });
+
+  it('ends the highlight when an entry is removed', () => {
+    sections.show([aare, jura], true);
+    const calls: string[] = [];
+    onHighlight.mockImplementation((index) => void calls.push(`highlight ${index}`));
+    onRemove.mockImplementation((index) => void calls.push(`remove ${index}`));
+
+    removeButton('8 Aare-Route').click();
+
+    expect(calls.at(-2)).toBe('highlight undefined');
+    expect(calls.at(-1)).toBe('remove 0');
+    expect(document.activeElement).toBe(toggle());
+  });
+});

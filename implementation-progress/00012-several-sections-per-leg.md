@@ -108,7 +108,7 @@
   ```
   Starts collapsed with a remembered count of 0. Structure: `div.leg-sections` > `button.leg-sections__toggle[aria-expanded]` + `ol.leg-sections__list[hidden]` > `li.leg-sections__entry` (dot `span.leg-sections__dot` with `style.backgroundColor` = level color, label text, `button.leg-sections__remove`). `mouseenter`/`focusin` on an entry → `onHighlight(index)`; `mouseleave`/`focusout` (focus not moving within the entry) → `onHighlight(undefined)`. Rebuilding entries calls `onHighlight(undefined)` first. `×` → `onHighlight(undefined)`, then focus to the toggle, then `onRemove(index)` (the panel may remove the whole element synchronously; Task 4 then moves the focus on).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `names the number of sections`: 1 → toggle text (without `aria-hidden` parts) `1 section`; 2 → `2 sections`.
   - `starts collapsed and toggles`: list `hidden`, `aria-expanded="false"`, arrow `▸`; click → visible, `"true"`, `▾`; click → hidden again.
   - `lists the sections in order`: labels `8 Aare-Route`, `Jura-Route` (no ref); dot `style.backgroundColor` equals that of a test element given `LEVEL_COLORS[level]` (both normalized by jsdom).
@@ -116,10 +116,10 @@
   - `highlights on hover and focus`: `mouseenter` entry 1 → `onHighlight(1)`; `mouseleave` → `onHighlight(undefined)`; focus the remove button of entry 0 → `onHighlight(0)`.
   - `keeps entries for the same sections`: focus a remove button, `show(sameArray, true)` → the same button element still has focus and `onHighlight` was not called with `undefined`; `show(newArray, true)` → entries rebuilt and `onHighlight(undefined)` called.
   - `ends the highlight when an entry is removed`: click `Remove 8 Aare-Route` → `onHighlight` last called with `undefined` before `onRemove(0)`; focus is on the toggle.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement** the component and its styles.
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: section list of a leg`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement** the component and its styles.
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: section list of a leg`.
 
 ### Task 4: Section lists in the waypoint panel
 

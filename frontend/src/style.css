@@ -471,6 +471,80 @@ button:focus-visible {
   align-items: baseline;
 }
 
+.leg-sections {
+  margin: 0 0 0.25rem 1rem;
+  font-size: 0.8rem;
+}
+
+.leg-sections__toggle {
+  padding: 0.1rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--forest-green);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.leg-sections__toggle:hover {
+  text-decoration: underline;
+}
+
+.leg-sections__list {
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leg-sections__list[hidden] {
+  display: none;
+}
+
+.leg-sections__entry {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.1rem 0.25rem;
+  border-radius: 4px;
+}
+
+.leg-sections__entry:hover,
+.leg-sections__entry:focus-within {
+  background: var(--paper);
+}
+
+.leg-sections__dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.leg-sections__label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leg-sections__remove {
+  flex: none;
+  padding: 0 0.3rem;
+  border: 0;
+  background: transparent;
+  color: var(--night-blue);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.leg-sections__remove:hover {
+  color: #c1121f;
+}
+
 .leg-mode-bar {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
