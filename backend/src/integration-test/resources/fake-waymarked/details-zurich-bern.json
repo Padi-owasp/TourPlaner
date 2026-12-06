@@ -1,0 +1,106 @@
+{
+ "type": "relation",
+ "id": 9001,
+ "ref": "8",
+ "name": "Aare-Route",
+ "group": "NAT",
+ "route": {
+  "route_type": "route",
+  "main": [
+   {
+    "route_type": "linear",
+    "start": 0,
+    "length": 2000,
+    "ways": [
+     {
+      "route_type": "base",
+      "start": 0,
+      "id": 1,
+      "tags": {
+       "highway": "cycleway"
+      },
+      "length": 1000,
+      "direction": 0,
+      "role": "",
+      "geometry": {
+       "type": "LineString",
+       "coordinates": [
+        [
+         955209.7,
+         6003401.2
+        ],
+        [
+         912819.8,
+         6015837.4
+        ],
+        [
+         879424.0,
+         5999391.3
+        ]
+       ]
+      }
+     },
+     {
+      "route_type": "base",
+      "start": 0,
+      "id": 2,
+      "tags": {
+       "highway": "cycleway"
+      },
+      "length": 1000,
+      "direction": 0,
+      "role": "",
+      "geometry": {
+       "type": "LineString",
+       "coordinates": [
+        [
+         879424.0,
+         5999391.3
+        ],
+        [
+         857160.1,
+         5958411.9
+        ],
+        [
+         825180.5,
+         5933672.0
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "route_type": "linear",
+    "start": 0,
+    "length": 2000,
+    "ways": [
+     {
+      "route_type": "base",
+      "start": 0,
+      "id": 3,
+      "tags": {
+       "highway": "cycleway"
+      },
+      "length": 1000,
+      "direction": 0,
+      "role": "",
+      "geometry": {
+       "type": "LineString",
+       "coordinates": [
+        [
+         829575.1,
+         5941013.2
+        ],
+        [
+         831556.6,
+         5941339.6
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

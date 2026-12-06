@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -51,6 +52,8 @@ class HandbookScreenshots {
     private static final double FIRST_TILE_TIMEOUT_MILLIS = 20_000;
     private static final double QUIET_TIMEOUT_MILLIS = 30_000;
     private static final double SUGGESTION_TIMEOUT_MILLIS = 10_000;
+    private static final double ROUTE_TIMEOUT_MILLIS = 20_000;
+    private static final String AARE_ROUTE = "relation/12931";
 
     private static Playwright playwright;
     private static Browser browser;
@@ -220,6 +223,111 @@ class HandbookScreenshots {
         page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("New tour")).click();
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export first")).waitFor();
         capture("saving-new-tour-question");
+    }
+
+    /** Chapter "Defining legs": the tour from Zürich to Bern with "Define leg" in the waypoint list. */
+    @Test
+    void legsDefineButton() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        defineLegButton().waitFor();
+        capture("legs-define-button");
+    }
+
+    /** Chapter "Defining legs": the Aare-Route picked for the leg from Zürich to Bern, its handles shown. */
+    @Test
+    void legsSectionHandles() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        pickAareRoute();
+        capture("legs-section-handles");
+    }
+
+    /** Chapter "Defining legs": the Aare-Route applied, its leg's list expanded and the section highlighted. */
+    @Test
+    void legsSectionList() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        pickAareRoute();
+        legModeButton("Apply").click();
+        legModeButton("Done").click();
+        page.locator(".leg-sections__entry").first().hover();
+        page.locator("#map[data-highlighted='1']").waitFor();
+        waitUntilNetworkQuiet();
+        capture("legs-section-list");
+    }
+
+    /** Chapter "Defining legs": a click where several routes meet, the menu to choose one open. */
+    @Test
+    void legsRouteChoice() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        defineLegButton().click();
+        clickOnRoute(AARE_ROUTE, 47.207, 7.537);
+        page.locator("#map").getByRole(AriaRole.MENU)
+                .waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
+        waitUntilNetworkQuiet();
+        capture("legs-route-choice");
+    }
+
+    /** Defines the leg Zürich → Bern and picks the Aare-Route, its handles shown. */
+    private void pickAareRoute() {
+        defineLegButton().click();
+        clickOnRoute(AARE_ROUTE, 47.235, 7.65);
+        Locator menu = page.locator("#map").getByRole(AriaRole.MENU);
+        Locator handle = page.locator(".section-handle").first();
+        menu.or(handle).first().waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
+        if (menu.isVisible()) {
+            menu.getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("8 Aare-Route")).click();
+        }
+        handle.waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
+        waitUntilNetworkQuiet();
+    }
+
+    private Locator legModeButton(String name) {
+        return page.locator(".leg-mode-bar").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(name).setExact(true));
+    }
+
+    private Locator defineLegButton() {
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Define leg").setExact(true));
+    }
+
+    /**
+     * Clicks the map on the point of the route's line nearest to the given place. The pixel is found
+     * from the start and destination pins, as the map shows Web Mercator without rotation.
+     */
+    private void clickOnRoute(String routeId, double latitude, double longitude) {
+        @SuppressWarnings("unchecked")
+        List<Number> point = (List<Number>) page.evaluate("""
+                async ([id, lat, lng]) => {
+                  const route = await (await fetch('/api/routes/' + id)).json();
+                  const near = (p) => (p[0] - lng) ** 2 + (p[1] - lat) ** 2;
+                  const points = route.lines.flat();
+                  return points.reduce((best, p) => (near(p) < near(best) ? p : best), points[0]);
+                }""", List.of(routeId, latitude, longitude));
+        @SuppressWarnings("unchecked")
+        List<Number> ends = (List<Number>) page.evaluate("""
+                () => {
+                  const { plan } = JSON.parse(localStorage.getItem('tourplaner.plan'));
+                  return [plan.start.position.longitude, plan.start.position.latitude,
+                          plan.destination.position.longitude, plan.destination.position.latitude];
+                }""");
+        double[] a = tip(page.locator(".waypoint-pin--start"));
+        double[] b = tip(page.locator(".waypoint-pin--destination"));
+        double[] ma = mercator(ends.get(0).doubleValue(), ends.get(1).doubleValue());
+        double[] mb = mercator(ends.get(2).doubleValue(), ends.get(3).doubleValue());
+        double[] mp = mercator(point.get(0).doubleValue(), point.get(1).doubleValue());
+        page.mouse().click(a[0] + (mp[0] - ma[0]) / (mb[0] - ma[0]) * (b[0] - a[0]),
+                a[1] + (mp[1] - ma[1]) / (mb[1] - ma[1]) * (b[1] - a[1]));
+    }
+
+    private static double[] mercator(double longitude, double latitude) {
+        return new double[] {longitude, Math.log(Math.tan(Math.PI / 4 + Math.toRadians(latitude) / 2))};
+    }
+
+    private static double[] tip(Locator pin) {
+        var box = pin.boundingBox();
+        return new double[] {box.x + box.width / 2, box.y + box.height};
     }
 
     private void addStop(String label, String place) {

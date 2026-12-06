@@ -84,6 +84,16 @@ final class MapPage {
         assertThat(stop).hasValue(place);
     }
 
+    /** Clicks the n-th "Define leg" button of the waypoint list, counted from 0. */
+    void defineLeg(int index) {
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Define leg").setExact(true)).nth(index).click();
+    }
+
+    /** The plan kept in the browser storage, as text; null if none is kept. */
+    String storedPlan() {
+        return (String) page.evaluate("() => localStorage.getItem('tourplaner.plan')");
+    }
+
     /** Centre of the map on the page. */
     double[] mapCentre() {
         var box = page.locator("#map").boundingBox();

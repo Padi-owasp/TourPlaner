@@ -1,8 +1,10 @@
-import { withEnds, type Plan } from './plan';
+import { keepNeighbourLegs } from './legs';
+import { withEnds, type Leg, type Plan } from './plan';
+import { ROUTE_LEVELS, type LngLat, type RouteLevel, type Section } from './section';
 import { nameFor, type NameSource, type Position, type Waypoint } from './waypoint';
 
 /** Version of the plan format written by this tool; documents of a newer version are not read. */
-export const PLAN_FORMAT_VERSION = 1;
+export const PLAN_FORMAT_VERSION = 2;
 
 const NAME_SOURCES: readonly NameSource[] = ['search', 'lookup', 'rider', 'pending'];
 
@@ -37,16 +39,17 @@ export function readPlan(text: string): PlanReading {
   if (!isRecord(document.plan)) {
     return UNREADABLE;
   }
-  const { start, stops, destination } = document.plan;
+  const { start, stops, destination, legs } = document.plan;
   const ends = [start, destination].filter((end) => end !== undefined);
   if (!Array.isArray(stops) || ![...ends, ...stops].every(isWaypoint) || !haveDistinctIds([...ends, ...stops])) {
     return UNREADABLE;
   }
+  if (legs !== undefined && !(Array.isArray(legs) && legs.every(isLeg))) {
+    return UNREADABLE;
+  }
   const loaded = (waypoint: unknown) => (waypoint === undefined ? undefined : named(waypoint as Waypoint));
-  return {
-    kind: 'plan',
-    plan: withEnds({ stops: stops.map((stop) => named(stop as Waypoint)) }, loaded(start), loaded(destination)),
-  };
+  const base = withEnds({ stops: stops.map((stop) => named(stop as Waypoint)) }, loaded(start), loaded(destination));
+  return { kind: 'plan', plan: keepNeighbourLegs(legs ? { ...base, legs: legs as Leg[] } : base) };
 }
 
 /** Reads a plan from a versioned JSON document; `undefined` if it cannot be read (see {@link readPlan}). */
@@ -85,6 +88,33 @@ function isPosition(value: unknown): value is Position {
     Number.isFinite(value.latitude) &&
     Math.abs(value.latitude as number) <= 90
   );
+}
+
+function isLeg(value: unknown): value is Leg {
+  return (
+    isRecord(value) &&
+    isFilledString(value.from) &&
+    isFilledString(value.to) &&
+    Array.isArray(value.sections) &&
+    value.sections.every(isSection)
+  );
+}
+
+function isSection(value: unknown): value is Section {
+  return (
+    isRecord(value) &&
+    isFilledString(value.routeId) &&
+    typeof value.name === 'string' &&
+    ROUTE_LEVELS.includes(value.level as RouteLevel) &&
+    (value.ref === undefined || typeof value.ref === 'string') &&
+    Array.isArray(value.line) &&
+    value.line.length >= 2 &&
+    value.line.every(isLngLat)
+  );
+}
+
+function isLngLat(value: unknown): value is LngLat {
+  return Array.isArray(value) && value.length === 2 && value.every((coordinate) => Number.isFinite(coordinate));
 }
 
 function isFilledString(value: unknown): boolean {

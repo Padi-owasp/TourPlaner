@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Plan } from '../../src/plan/plan';
 import { parsePlan, readPlan, serializePlan } from '../../src/plan/planFormat';
+import type { Section } from '../../src/plan/section';
 import type { Waypoint } from '../../src/plan/waypoint';
 
 const zurich: Waypoint = {
@@ -32,7 +33,7 @@ describe('planFormat', () => {
   });
 
   it('writes the format version', () => {
-    expect(JSON.parse(serializePlan({ stops: [] })).version).toBe(1);
+    expect(JSON.parse(serializePlan({ stops: [] })).version).toBe(2);
   });
 
   it('names a waypoint by its coordinates when its lookup was still running', () => {
@@ -48,7 +49,7 @@ describe('planFormat', () => {
   });
 
   it('rejects a newer format version', () => {
-    expect(parsePlan(stored({ stops: [] }, 2))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [] }, 3))).toBeUndefined();
   });
 
   it('rejects a document without version', () => {
@@ -113,13 +114,58 @@ describe('readPlan', () => {
   });
 
   it('reports a newer version as too new', () => {
-    expect(readPlan(stored({ stops: [] }, 2))).toEqual({ kind: 'too-new' });
-    expect(readPlan(stored('broken', 2))).toEqual({ kind: 'too-new' });
+    expect(readPlan(stored({ stops: [] }, 3))).toEqual({ kind: 'too-new' });
+    expect(readPlan(stored('broken', 3))).toEqual({ kind: 'too-new' });
     expect(readPlan(stored({ stops: [] }, 2.5))).toEqual({ kind: 'unreadable' });
   });
 
   it('reports waypoints sharing an id as unreadable', () => {
     expect(readPlan(stored({ start: zurich, stops: [{ ...thun, id: zurich.id }] }))).toEqual({ kind: 'unreadable' });
     expect(readPlan(stored({ stops: [thun, { ...home, id: thun.id }] }))).toEqual({ kind: 'unreadable' });
+  });
+
+  describe('sections', () => {
+    const section: Section = {
+      routeId: 'relation/2938',
+      ref: '8',
+      name: 'Aare Route',
+      level: 'national',
+      line: [
+        [8.54, 47.37],
+        [7.45, 46.95],
+      ],
+    };
+    const leg = { from: 'a-1', to: 'a-4', sections: [section] };
+    const ends = { start: zurich, stops: [], destination: bern };
+
+    it('reads back sections', () => {
+      const plan: Plan = { ...ends, legs: [leg] };
+
+      expect(parsePlan(serializePlan(plan))).toEqual(plan);
+    });
+
+    it('reads a version 1 document without sections', () => {
+      expect(parsePlan(stored(ends, 1))).toEqual(ends);
+    });
+
+    it('drops legs whose waypoints are not neighbours', () => {
+      const plan = parsePlan(stored({ ...ends, stops: [thun], legs: [leg] }, 2));
+
+      expect(plan?.legs).toBeUndefined();
+    });
+
+    it('rejects a section with an unknown level as unreadable', () => {
+      const legs = [{ ...leg, sections: [{ ...section, level: 'galactic' }] }];
+
+      expect(readPlan(stored({ ...ends, legs }, 2))).toEqual({ kind: 'unreadable' });
+    });
+
+    it('rejects a section line with fewer than two finite points as unreadable', () => {
+      const short = [{ ...leg, sections: [{ ...section, line: [[8, 47]] }] }];
+      const infinite = [{ ...leg, sections: [{ ...section, line: [[8, 47], [null, 46]] }] }];
+
+      expect(readPlan(stored({ ...ends, legs: short }, 2))).toEqual({ kind: 'unreadable' });
+      expect(readPlan(stored({ ...ends, legs: infinite }, 2))).toEqual({ kind: 'unreadable' });
+    });
   });
 });

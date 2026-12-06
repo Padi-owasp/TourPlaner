@@ -1,10 +1,30 @@
+import type { Section } from './section';
 import type { Waypoint } from './waypoint';
 
 /** The role of a waypoint at one end of the tour. */
 export type EndRole = 'start' | 'destination';
 
-/** Immutable snapshot of the tour plan: the ends, absent while not set, and the stops in tour order. */
-export type Plan = Readonly<{ start?: Waypoint; stops: readonly Waypoint[]; destination?: Waypoint }>;
+/** The route sections chosen between two waypoints that follow each other in the tour; ids in tour order. */
+export type Leg = Readonly<{ from: string; to: string; sections: readonly Section[] }>;
+
+/** Points to the section at `index` of the leg from `from` to `to`. */
+export type SectionRef = Readonly<{ from: string; to: string; index: number }>;
+
+/**
+ * Immutable snapshot of the tour plan: the ends, absent while not set, the stops in tour order, and
+ * the legs with chosen sections (absent while there are none).
+ */
+export type Plan = Readonly<{
+  start?: Waypoint;
+  stops: readonly Waypoint[];
+  destination?: Waypoint;
+  legs?: readonly Leg[];
+}>;
+
+/** Returns the sections chosen for the leg from `from` to `to`; empty if there are none. */
+export function sectionsOf(plan: Plan, from: string, to: string): readonly Section[] {
+  return plan.legs?.find((leg) => leg.from === from && leg.to === to)?.sections ?? [];
+}
 
 /** Returns all set waypoints in tour order: start, stops, destination. */
 export function waypointsInOrder(plan: Plan): Waypoint[] {

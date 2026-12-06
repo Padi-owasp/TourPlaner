@@ -12,7 +12,7 @@
 | Leg | The part of the tour between two consecutive waypoints. |
 | Route | An official, signposted cycle route as recorded in OpenStreetMap. |
 | Route level | Importance of a route: international (e.g. EuroVelo), national, regional or local. |
-| Suggested route | A route found along a leg that the rider can choose for the tour. |
+| Section | The part of a route the rider chose for a leg; a leg can have several sections. |
 | Gap | A stretch between chosen routes (or waypoints) that no chosen route covers; it is filled by bike routing. |
 | Segment | A continuous piece of the tour, either part of a route or a filled gap. |
 | Stage | One day's ride. |

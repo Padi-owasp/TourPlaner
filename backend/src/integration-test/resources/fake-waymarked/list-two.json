@@ -1,0 +1,18 @@
+{
+ "results": [
+  {
+   "type": "relation",
+   "id": 9001,
+   "ref": "8",
+   "name": "Aare-Route",
+   "group": "NAT"
+  },
+  {
+   "type": "relation",
+   "id": 9002,
+   "ref": "EV6",
+   "name": "EuroVelo 6",
+   "group": "INT"
+  }
+ ]
+}

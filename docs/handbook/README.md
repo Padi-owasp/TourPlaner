@@ -9,7 +9,7 @@ All pictures in this handbook are taken automatically from the current version o
 1. [Getting started](01-getting-started.md)
 2. [Waypoints](02-waypoints.md): start and destination
 3. [Saving and loading a tour](03-saving-and-loading.md)
-4. Finding routes
+4. [Defining legs](04-defining-legs.md): sections of official routes
 5. Building the tour
 6. Stages
 7. Accommodation

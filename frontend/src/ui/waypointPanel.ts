@@ -1,10 +1,20 @@
 import type { Place } from '../plan/place';
-import type { EndRole, Plan, PlanStore } from '../plan/planStore';
+import { sectionsOf } from '../plan/plan';
+import type { EndRole, Plan, PlanStore, SectionRef } from '../plan/planStore';
 import { waypointFromPlace } from '../plan/waypoint';
 import { createPlaceSearchField, type PlaceSearchField, type WaypointSlot } from './placeSearchField';
+import { createLegSections, type LegSections } from './legSections';
 import { enableWaypointReorder } from './waypointReorder';
 
 const HANDLE = '.place-search__handle';
+
+/** What the panel can do with a leg: start defining it, and highlight one of its sections on the map. */
+export type LegActions = {
+  /** Starts defining the leg from `from` to `to`. */
+  define(from: string, to: string): void;
+  /** Highlights the section the ref points to; `undefined` ends the highlight. */
+  highlight(ref: SectionRef | undefined): void;
+};
 
 /** A field of the panel with the place among the stops where a stop added in front of it goes. */
 type Row = { slot: WaypointSlot; stopIndex: number };
@@ -13,10 +23,12 @@ type Row = { slot: WaypointSlot; stopIndex: number };
  * Builds the sidebar section "Waypoints": Start, the numbered stops and Destination, each a search
  * field, with a "+ Add stop" button between neighbours. The button opens an empty stop field that
  * exists only on the page until a place is chosen in it; it disappears when the focus leaves it.
- * Set waypoints can be dragged by their handle to another place in the tour; starting a drag closes
- * the empty stop field.
+ * When `legs` is given, a "Define leg" button is offered between two set waypoints, and below it the
+ * collapsible list of the leg's sections, if it has any (see {@link createLegSections}); a list
+ * expands by itself when the rider's edit adds a section. Set waypoints can be dragged by their
+ * handle to another place in the tour; starting a drag closes the empty stop field.
  */
-export function renderWaypointPanel(store: PlanStore, search: (query: string) => Promise<Place[]>): HTMLElement {
+export function renderWaypointPanel(store: PlanStore, search: (query: string) => Promise<Place[]>, legs?: LegActions): HTMLElement {
   const panel = document.createElement('section');
   panel.className = 'waypoint-panel';
   const title = document.createElement('h2');
@@ -30,7 +42,8 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   enableWaypointReorder(list, dropLine, store.move);
 
   const fields = new Map<string, PlaceSearchField>();
-  const addButtons = new Map<string, HTMLButtonElement>();
+  const gaps = new Map<string, Gap>();
+  const legLists = new Map<string, LegSections>();
   let emptyStop: { key: string; index: number } | undefined;
   let lastEmptyStop = 0;
 
@@ -104,7 +117,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
         if (field.element.contains(target) || target?.closest(HANDLE)) {
           return;
         }
-        const buttonAfter = field.element.nextElementSibling as HTMLElement;
+        const buttonAfter = field.element.nextElementSibling!.querySelector<HTMLElement>('.add-stop')!;
         closeEmptyStop(slot.key);
         // The "+ Add stop" in front of the empty field goes with it; the one after it takes its place.
         if (target && !target.isConnected) {
@@ -115,31 +128,88 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     return field.element;
   };
 
-  const addButtonBefore = ({ slot, stopIndex }: Row): HTMLButtonElement => {
-    const button = addButtons.get(slot.key) ?? addStopButton();
-    addButtons.set(slot.key, button);
-    button.onclick = () => openEmptyStop(stopIndex);
-    return button;
+  /** The list of the leg's sections, created when needed and shown with the plan's sections. */
+  const legListFor = (actions: LegActions, from: string, to: string, plan: Plan, expand: boolean): HTMLElement => {
+    const key = `${from}>${to}`;
+    let list = legLists.get(key);
+    if (!list) {
+      const created = createLegSections(
+        (index) => {
+          const define = created.element.previousElementSibling?.querySelector<HTMLElement>('.define-leg');
+          store.removeSection({ from, to, index });
+          if (!legLists.has(key)) define?.focus();
+        },
+        (index) => actions.highlight(index === undefined ? undefined : { from, to, index }),
+      );
+      legLists.set(key, created);
+      list = created;
+    }
+    list.show(sectionsOf(plan, from, to), expand);
+    return list.element;
   };
 
-  const redraw = (): void => {
-    const wanted = rows(store.plan());
+  /** Drops the lists of legs that have no sections any more; that ends any highlight. */
+  const dropEmptyLegLists = (plan: Plan): void => {
+    for (const key of legLists.keys()) {
+      const [from, to] = key.split('>');
+      if (sectionsOf(plan, from, to).length === 0) {
+        legLists.delete(key);
+        legs?.highlight(undefined);
+      }
+    }
+  };
+
+  /**
+   * The gap in front of the row: "+ Add stop" and, between two set waypoints, "Define leg" followed
+   * by the leg's list of sections, if it has any.
+   */
+  const gapBefore = (row: Row, previous: Row, plan: Plan, expand: boolean): HTMLElement[] => {
+    const gap = gaps.get(row.slot.key) ?? createGap();
+    gaps.set(row.slot.key, gap);
+    gap.add.onclick = () => openEmptyStop(row.stopIndex);
+    const from = previous.slot.current(plan);
+    const to = row.slot.current(plan);
+    if (!legs || !from || !to) {
+      gap.define.remove();
+      return [gap.element];
+    }
+    gap.define.onclick = () => legs.define(from.id, to.id);
+    gap.element.append(gap.define);
+    return sectionsOf(plan, from.id, to.id).length > 0
+      ? [gap.element, legListFor(legs, from.id, to.id, plan, expand)]
+      : [gap.element];
+  };
+
+  /** Draws the panel for the current plan; with `expand`, lists of legs that got sections expand. */
+  const redraw = (expand = false): void => {
+    const plan = store.plan();
+    dropEmptyLegLists(plan);
+    const wanted = rows(plan);
     const keys = new Set(wanted.map((row) => row.slot.key));
     for (const [key, field] of fields) {
       if (!keys.has(key)) {
         field.dispose();
         fields.delete(key);
-        addButtons.delete(key);
+        gaps.delete(key);
       }
     }
     arrange(
       list,
-      wanted.flatMap((row, position) => (position === 0 ? [fieldFor(row)] : [addButtonBefore(row), fieldFor(row)])),
+      wanted.flatMap((row, position) =>
+        position === 0 ? [fieldFor(row)] : [...gapBefore(row, wanted[position - 1], plan, expand), fieldFor(row)],
+      ),
     );
   };
 
   redraw();
-  store.subscribe(redraw);
+  store.subscribe((_, cause) => {
+    if (cause === 'load') {
+      // A loaded tour starts with collapsed lists, also for legs it shares with the previous tour.
+      legLists.clear();
+      legs?.highlight(undefined);
+    }
+    redraw(cause === 'edit');
+  });
   return panel;
 }
 
@@ -166,7 +236,11 @@ function endSlot(store: PlanStore, role: EndRole, label: string): WaypointSlot {
     label,
     pin: { kind: role },
     current: (plan) => plan[role],
-    choose: (place) => store.setEnd(role, waypointFromPlace(place)),
+    choose: (place) => {
+      const current = store.plan()[role];
+      if (current) store.replace(current.id, waypointFromPlace(place));
+      else store.setEnd(role, waypointFromPlace(place));
+    },
     clear: () => {
       const waypoint = store.plan()[role];
       if (waypoint) {
@@ -176,14 +250,25 @@ function endSlot(store: PlanStore, role: EndRole, label: string): WaypointSlot {
   };
 }
 
-/** A "+ Add stop" button; it keeps the focus where it is when clicked, so an open empty stop field is replaced. */
-function addStopButton(): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'add-stop';
-  button.textContent = '+ Add stop';
-  button.addEventListener('mousedown', (event) => event.preventDefault());
-  return button;
+/** The buttons between two rows of the panel. */
+type Gap = { element: HTMLElement; add: HTMLButtonElement; define: HTMLButtonElement };
+
+/** A gap holding a "+ Add stop" button; the "Define leg" button is added only when it applies. */
+function createGap(): Gap {
+  const element = document.createElement('div');
+  element.className = 'waypoint-panel__gap';
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'add-stop';
+  add.textContent = '+ Add stop';
+  // It keeps the focus where it is when clicked, so an open empty stop field is replaced.
+  add.addEventListener('mousedown', (event) => event.preventDefault());
+  const define = document.createElement('button');
+  define.type = 'button';
+  define.className = 'add-stop define-leg';
+  define.textContent = 'Define leg';
+  element.append(add);
+  return { element, add, define };
 }
 
 /**

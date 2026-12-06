@@ -78,4 +78,30 @@ describe('planStorage', () => {
     expect(() => store.setEnd('start', bern)).not.toThrow();
     expect(store.plan().start).toBe(bern);
   });
+
+  it('reports a failed keep', () => {
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('quota exceeded');
+      },
+    } as unknown as Storage;
+    const store = createPlanStore();
+    const kept: boolean[] = [];
+    createPlanStorage(() => full).keep(store, (result) => kept.push(result));
+
+    store.setEnd('start', bern);
+
+    expect(kept).toEqual([false]);
+  });
+
+  it('reports a successful keep', () => {
+    const store = createPlanStore();
+    const kept: boolean[] = [];
+    storage.keep(store, (result) => kept.push(result));
+
+    store.setEnd('start', bern);
+
+    expect(kept).toEqual([true]);
+  });
 });

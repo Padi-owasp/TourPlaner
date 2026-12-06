@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchAppInfo, PlaceSearchUnavailableError, reversePlace, searchPlaces } from '../../src/api/backendApi';
+import {
+  fetchAppInfo,
+  loadRoute,
+  PlaceSearchUnavailableError,
+  reversePlace,
+  routesIn,
+  searchPlaces,
+} from '../../src/api/backendApi';
+import { RoutesUnavailableError } from '../../src/route/routeData';
 
 const bern = { name: 'Bern', type: 'city', area: 'Bern, Switzerland', latitude: 46.95, longitude: 7.45 };
 
@@ -75,5 +83,58 @@ describe('reversePlace', () => {
     await expect(reversePlace({ latitude: 0, longitude: 0 }, fetchFn)).rejects.toBeInstanceOf(
       PlaceSearchUnavailableError,
     );
+  });
+});
+
+describe('routesIn', () => {
+  const box = { west: 7.4, south: 46.9, east: 7.5, north: 47 };
+  const aare = { id: 'relation/2938', ref: '8', name: 'Aare Route', level: 'national' };
+
+  it('sends the four query parameters and returns the list', async () => {
+    const fetchFn = answering(JSON.stringify([aare]));
+
+    expect(await routesIn(box, fetchFn)).toEqual([aare]);
+    expect(fetchFn).toHaveBeenCalledWith('/api/routes?west=7.4&south=46.9&east=7.5&north=47');
+  });
+
+  it.each([503, 400])('rejects with status %i as unavailable', async (status) => {
+    await expect(routesIn(box, answering('', status))).rejects.toBeInstanceOf(RoutesUnavailableError);
+  });
+
+  it('rejects a body that is not a list as unavailable', async () => {
+    await expect(routesIn(box, answering('{}'))).rejects.toBeInstanceOf(RoutesUnavailableError);
+  });
+
+  it('rejects a failed request as unavailable', async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError('network down');
+    });
+    await expect(routesIn(box, fetchFn)).rejects.toBeInstanceOf(RoutesUnavailableError);
+  });
+});
+
+describe('loadRoute', () => {
+  const route = { id: 'relation/9001', name: 'Rhone Route', level: 'national', lines: [[[7, 46], [7.1, 46.1]]] };
+
+  it('fetches the route by its id', async () => {
+    const fetchFn = answering(JSON.stringify(route));
+
+    expect(await loadRoute('relation/9001', fetchFn)).toEqual(route);
+    expect(fetchFn).toHaveBeenCalledWith('/api/routes/relation/9001');
+  });
+
+  it.each([503, 404, 400])('rejects with status %i as unavailable', async (status) => {
+    await expect(loadRoute('relation/9001', answering('', status))).rejects.toBeInstanceOf(RoutesUnavailableError);
+  });
+
+  it('rejects a body without lines as unavailable', async () => {
+    await expect(loadRoute('relation/9001', answering('{}'))).rejects.toBeInstanceOf(RoutesUnavailableError);
+  });
+
+  it('rejects a failed request as unavailable', async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError('network down');
+    });
+    await expect(loadRoute('relation/9001', fetchFn)).rejects.toBeInstanceOf(RoutesUnavailableError);
   });
 });

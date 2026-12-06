@@ -18,7 +18,7 @@ The value lies in combining what is otherwise done by hand: finding which offici
 ## Non-goals
 
 - User accounts, multi-user use, sharing, server-side storage.
-- Fully automatic route selection (the tool suggests, the user chooses).
+- Fully automatic route selection (the user picks the routes on the map).
 - Booking integration beyond opening a search (no prices, availability or reservations in the app).
 - Turn-by-turn navigation or a mobile app.
 - Routes outside Europe.
@@ -34,7 +34,7 @@ The value lies in combining what is otherwise done by hand: finding which offici
 
 - No state on the server. The plan lives entirely in the client; the backend only computes.
 - Free, keyless data sources wherever possible (OpenStreetMap ecosystem).
-- Public services have usage policies (Nominatim: max. 1 request/s and an identifying User-Agent; Overpass and BRouter: fair use). The backend must respect them.
+- Public services have usage policies (Nominatim: max. 1 request/s and an identifying User-Agent; Waymarked Trails: an identifying User-Agent; Overpass and BRouter: fair use). The backend must respect them.
 - Booking.com offers no public API; only search links are possible.
 - Runs on the author's machine or in a GitHub Codespace only. The Codespaces port stays private (the default), so no own authentication is needed.
 - Project rules from `.claude/CLAUDE.md` apply: TDD, unit tests in `test`, integration tests in `integration-test`, small documented iterations, no commits to `main`.
@@ -51,7 +51,7 @@ Chosen: **A**, with client-side storage taken from B, so the backend is stateles
 
 Backend framework: **Quarkus** (chosen over Spring Boot as lighter, over Javalin for built-in dependency injection and test support).
 
-Route discovery: **suggest, user chooses** (chosen over fully automatic, which needs many heuristics to choose between overlapping routes).
+Route discovery: **the user picks routes on the map** (chosen over fully automatic, which needs many heuristics to choose between overlapping routes, and over suggesting candidates per leg, which needs costly corridor searches and still leaves the choice to the user). The cycle route overlay already shows every route; a click selects one, and two handles mark the section used.
 
 ## Architecture
 
@@ -70,8 +70,8 @@ flowchart LR
     end
     UI <-->|JSON| API
     Adapters --> Nominatim[Nominatim<br/>geocoding]
-    Adapters --> Overpass[Overpass API<br/>route relations, accommodations]
-    Adapters --> WMT[Waymarked Trails<br/>route geometry]
+    Adapters --> Overpass[Overpass API<br/>accommodations]
+    Adapters --> WMT[Waymarked Trails<br/>route lookup and lines]
     Adapters --> BRouter[BRouter<br/>bike routing]
     UI --> Tiles[OpenFreeMap tiles<br/>+ Waymarked Trails cycling overlay]
     UI --> Booking[Booking.com search link]
@@ -89,8 +89,8 @@ The current structure of the implemented system is described in [architecture](.
 The tool opens with a map of Switzerland showing the base map and the cycle route overlay.
 
 1. **Waypoints**: the user enters start, destination and optional intermediate points in order (type a place, geocoded via the backend, or click on the map). Consecutive waypoints form a *leg*.
-2. **Route candidates**: for each leg the backend searches a corridor along the leg (a strip around the straight line, split into tiles so long legs of 1000+ km stay within Overpass fair use) for cycle route relations in OpenStreetMap (`network` = `icn`, `ncn`, `rcn`; `lcn` optionally). The map shows them colored by level, the side panel lists them sorted international → national → regional, then by how well they run in the leg's direction.
-3. **Select routes**: the user clicks candidates to add them to a leg. The tool orders them along the leg's direction; the user can reorder.
+2. **Pick routes**: for a leg the user clicks an official route on the map (the overlay shows them all); where several routes meet, a menu ordered international → national → regional → local lets the user choose. The route is loaded once with its lines.
+3. **Mark sections**: two handles on the picked route, placed nearest to the leg's waypoints and dragged along the route, mark the section used; the section is the shortest way along the route between them. Applied sections are kept per leg in order, shown in the color of their route level and listed per leg in the waypoint panel, where they can be highlighted and removed.
 4. **Build tour**: per leg, the backend loads each route's geometry, cuts each route to the section actually used (from the point nearest the previous element to the point nearest the next element), and connects consecutive parts, starting and ending at the leg's waypoints. Where the gap between two parts exceeds a threshold, BRouter computes a bike-optimized connection (profile `trekking`). The tour shows which segments are official route and which are gap fill.
 5. **Stages**: the user enters a target per day: distance (km) or riding duration (h) with an average speed. The tool proposes stage ends; the user can drag a stage end along the track. Optional tour start date gives each stage a date; rest days after a stage shift the following dates. A stop can be marked as overnight stop, which always ends a stage.
 6. **Accommodation**: for each stage end the map shows nearby accommodations from OpenStreetMap (hotel, guest house, hostel, campsite) and a link that opens a Booking.com search for that location (with dates if known). The user keeps a shortlist of candidate accommodations per stage end (from OSM or by clicking the map and entering a name/link/note). Candidates sit beside the tour; their detour is not counted. One candidate can be marked as the selected overnight accommodation: it then becomes an overnight stop of the tour and the affected legs are rebuilt; deselecting restores the original tour.
@@ -101,7 +101,7 @@ The tool opens with a map of Switzerland showing the base map and the cycle rout
 The plan is a single versioned JSON document owned by the client, containing:
 
 - the waypoints in order (start, intermediate points, destination)
-- per leg, the selected routes in order (OSM relation id, name, level)
+- per leg, the chosen sections in order (route id, ref, name, level and the section's line)
 - the computed tour as ordered segments (geometry, kind: official route or gap fill, source route)
 - stage settings (mode, target, average speed, start date) and stage ends (position along the tour)
 - overnight flags on stops and rest days per stage
@@ -114,8 +114,8 @@ The file format carries a `version` field so older files can be migrated when th
 | Purpose | Service | Notes |
 |---|---|---|
 | Geocoding | Nominatim (OSM) | ≤ 1 req/s, identifying User-Agent |
-| Route candidates, accommodations | Overpass API | tags-only queries for candidates; geometry fetched separately |
-| Route geometry | Waymarked Trails API (GPX/GeoJSON per relation) | fallback: Overpass with geometry |
+| Accommodations | Overpass API | fair use |
+| Route lookup and route lines | Waymarked Trails API (routes in an area, details per relation) | identifying User-Agent, throttled, route lines cached |
 | Gap routing | BRouter (public brouter.de first; own Docker instance if limits bite) | profile `trekking` |
 | Base map | OpenFreeMap vector tiles, Positron style | free, no key |
 | Cycle route overlay | Waymarked Trails cycling tiles | shows all official routes visually |

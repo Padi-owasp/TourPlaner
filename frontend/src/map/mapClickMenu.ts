@@ -1,5 +1,6 @@
 import type { PointKind } from '../plan/mapEditing';
 import type { Position } from '../plan/waypoint';
+import { moveFocusWithKeys, placed } from './menuKeys';
 
 /** A pixel point inside the map container. */
 export type ScreenPoint = { x: number; y: number };
@@ -64,23 +65,11 @@ export function createMapClickMenu(
     element.append(item);
   }
 
-  element.addEventListener('keydown', (event) => {
-    const entries = [...element.querySelectorAll<HTMLElement>('[role="menuitem"]')];
-    const current = entries.indexOf(document.activeElement as HTMLElement);
-    const target = {
-      ArrowDown: (current + 1) % entries.length,
-      ArrowUp: (current - 1 + entries.length) % entries.length,
-      Home: 0,
-      End: entries.length - 1,
-    }[event.key];
-    if (target !== undefined) {
-      event.preventDefault();
-      entries[target].focus();
-    }
-  });
+  moveFocusWithKeys(element);
 
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
+      event.preventDefault();
       close();
     }
   };
@@ -136,7 +125,3 @@ export function createMapClickMenu(
   return { element, open, handleMapClick, close, isOpen: () => position !== undefined };
 }
 
-/** Returns the start of a box of the size at the wanted start, moved back so it stays inside the room. */
-function placed(wanted: number, size: number, room: number): number {
-  return Math.max(0, Math.min(wanted, room - size));
-}

@@ -1,11 +1,10 @@
-package ch.tourplaner.place.nominatim;
+package ch.tourplaner.throttle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ch.tourplaner.place.domain.GeocoderUnavailableException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +16,13 @@ class RequestThrottleTest {
 
     private static final long MS = 1_000_000L;
 
+    /** Exception the throttle under test throws when its wait is interrupted. */
+    private static final class Interrupted extends RuntimeException {
+        Interrupted(InterruptedException cause) {
+            super(cause);
+        }
+    }
+
     private final AtomicLong clockMs = new AtomicLong();
     private final List<Long> sleepsMs = new ArrayList<>();
     private final RequestThrottle throttle = new RequestThrottle(
@@ -25,7 +31,8 @@ class RequestThrottleTest {
             nanos -> {
                 sleepsMs.add(nanos / MS);
                 clockMs.addAndGet(nanos / MS);
-            });
+            },
+            Interrupted::new);
 
     @Test
     void firstCallDoesNotWait() {
@@ -75,12 +82,14 @@ class RequestThrottleTest {
                 () -> clockMs.get() * MS,
                 nanos -> {
                     throw new InterruptedException();
-                });
+                },
+                Interrupted::new);
         interrupted.run(() -> "first");
         boolean[] called = {false};
 
         try {
-            assertThrows(GeocoderUnavailableException.class, () -> interrupted.run(() -> called[0] = true));
+            Interrupted thrown = assertThrows(Interrupted.class, () -> interrupted.run(() -> called[0] = true));
+            assertTrue(thrown.getCause() instanceof InterruptedException);
             assertTrue(Thread.currentThread().isInterrupted());
             assertFalse(called[0]);
         } finally {

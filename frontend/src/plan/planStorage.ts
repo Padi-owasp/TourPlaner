@@ -8,8 +8,11 @@ export const PLAN_STORAGE_KEY = 'tourplaner.plan';
 export interface PlanStorage {
   /** Returns the stored plan, or `undefined` if none is stored or it cannot be read. */
   load(): Plan | undefined;
-  /** Stores the plan of the store after each of its changes. */
-  keep(store: PlanStore): void;
+  /**
+   * Stores the plan of the store after each of its changes. `onKept` is told after each attempt
+   * whether the plan could be stored.
+   */
+  keep(store: PlanStore, onKept?: (kept: boolean) => void): void;
 }
 
 /**
@@ -26,12 +29,14 @@ export function createPlanStorage(storage: () => Storage): PlanStorage {
         return undefined;
       }
     },
-    keep: (store) => {
+    keep: (store, onKept) => {
       store.subscribe((plan) => {
         try {
           storage().setItem(PLAN_STORAGE_KEY, serializePlan(plan));
+          onKept?.(true);
         } catch {
           // Blocked or full storage: the tour stays usable, it is just not kept.
+          onKept?.(false);
         }
       });
     },
