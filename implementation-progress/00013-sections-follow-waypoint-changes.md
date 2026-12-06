@@ -198,7 +198,7 @@
   - `reordersSections`: `editAareRoute(9112)`, Apply, `editAareRoute(9113)`, Apply, Done → drag `getByLabel("Move 8 Aare-Route").nth(1)` onto the top half of `.first()` → in the stored plan `relation/9113` comes before `relation/9112`.
   - `reorderingRemovesTheSection` stays (moving a stop elsewhere still drops the leg).
 - [ ] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (a failure is a bug in Tasks 1–5, fixed there with a unit test first).
-- [ ] **Step 3: Commit** `test: sections follow waypoint changes in the browser`.
+- [x] **Step 3: Commit** `test: sections follow waypoint changes in the browser`.
 
 ### Task 7: Handbook and documentation
 

@@ -233,16 +233,75 @@ class DefineLegIT {
         assertEquals(details, detailsRequests());
     }
 
-    /** A stop added within the leg removes its sections. */
+    /** A stop added near the section's end keeps the section whole on the shortened leg. */
     @Test
-    void addingAStopRemovesTheSection() {
+    void addingAStopNearTheEndKeepsTheSection() {
         editAareRoute(9106);
         button("Apply").click();
-        assertTrue(map.storedPlan().contains("\"legs\""), map.storedPlan());
+        button("Done").click();
 
         map.addStop("Thun");
 
-        map.awaitCondition(() -> !map.storedPlan().contains("\"legs\""), "the section to be removed");
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
+        assertEquals(Boolean.TRUE, page.evaluate("""
+                () => {
+                  const { plan } = JSON.parse(localStorage.getItem('tourplaner.plan'));
+                  return plan.legs.length === 1 && plan.legs[0].to === plan.stops[0].id;
+                }"""));
+    }
+
+    /** A stop added on the route splits the section; removing the stop joins the sections again. */
+    @Test
+    void addingAndRemovingAStopOnTheRouteRestoresTheLeg() {
+        editAareRoute(9114);
+        button("Apply").click();
+        button("Done").click();
+        String before = legsJson();
+
+        clickMap();
+        page.locator("#map").getByRole(AriaRole.MENU)
+                .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Add as stop")).click();
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "2");
+
+        map.group("Stop 1").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Remove").setExact(true))
+                .click();
+
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
+        assertEquals(before, legsJson());
+    }
+
+    /** Turning the tour around swaps start and destination and keeps the sections. */
+    @Test
+    void turnsTheTourAroundWithItsSections() {
+        editAareRoute(9111);
+        button("Apply").click();
+        button("Done").click();
+
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Turn tour around")).click();
+
+        assertThat(map.field("Start")).hasValue("Bern");
+        assertThat(map.field("Destination")).hasValue("Zürich");
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
+        map.awaitCondition(() -> map.storedPlan().contains("\"legs\""), "the leg to be kept");
+    }
+
+    /** Dragging a section above another reorders them in the stored plan. */
+    @Test
+    void reordersSections() {
+        editAareRoute(9112);
+        button("Apply").click();
+        editAareRoute(9113);
+        button("Apply").click();
+        button("Done").click();
+
+        Locator moves = page.getByLabel("Move 8 Aare-Route", new Page.GetByLabelOptions().setExact(true));
+        moves.nth(1).dragTo(page.locator(".leg-sections__entry").first(),
+                new Locator.DragToOptions().setTargetPosition(10, 2));
+
+        map.awaitCondition(() -> {
+            String plan = map.storedPlan();
+            return plan.indexOf("relation/9113") >= 0 && plan.indexOf("relation/9113") < plan.indexOf("relation/9112");
+        }, "the sections to be reordered");
     }
 
     /** Reordering waypoints so that the leg's ends are no longer neighbours removes its sections. */
@@ -321,6 +380,12 @@ class DefineLegIT {
         assertThat(bar()).containsText("Click a route on the map.");
         clickMap();
         assertThat(handles()).hasCount(2);
+    }
+
+    /** The legs of the stored plan as JSON text. */
+    private String legsJson() {
+        return (String) page.evaluate(
+                "() => JSON.stringify(JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs)");
     }
 
     private void showWholeTour() {
