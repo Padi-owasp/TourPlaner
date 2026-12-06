@@ -37,7 +37,7 @@ As a rider I want my sections kept when I change waypoints so that I do not lose
 
 ## S3.4 Adjust a section
 
-Status: open
+Status: done
 
 As a rider I want to move the start and end of an applied section so that I can fine-tune a leg without picking the route again.
 

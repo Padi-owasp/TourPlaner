@@ -4,6 +4,7 @@ import ch.tourplaner.FakeNominatim;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
@@ -255,6 +256,31 @@ class HandbookScreenshots {
         page.locator("#map[data-highlighted='1']").waitFor();
         waitUntilNetworkQuiet();
         capture("legs-section-list");
+    }
+
+    /** Chapter "Defining legs": the applied Aare-Route opened again with ✎, its end handle moved a little. */
+    @Test
+    void legsSectionEdit() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        pickAareRoute();
+        legModeButton("Apply").click();
+        legModeButton("Done").click();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit 8 Aare-Route").setExact(true)).click();
+        page.locator(".leg-mode-bar").getByText("Edit section 8 Aare-Route").waitFor();
+        Locator start = page.getByLabel("Section start");
+        Locator end = page.getByLabel("Section end");
+        end.waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
+        var from = end.boundingBox();
+        var towards = start.boundingBox();
+        double x = from.x + from.width / 2;
+        double y = from.y + from.height / 2;
+        page.mouse().move(x, y);
+        page.mouse().down();
+        page.mouse().move(x + (towards.x - from.x) * 0.3, y + (towards.y - from.y) * 0.3, new Mouse.MoveOptions().setSteps(10));
+        page.mouse().up();
+        waitUntilNetworkQuiet();
+        capture("legs-section-edit");
     }
 
     /** Chapter "Defining legs": a click where several routes meet, the menu to choose one open. */

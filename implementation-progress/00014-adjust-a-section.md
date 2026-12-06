@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** finished
 
 **Goal:** An edit button on each entry of a leg's section list reopens that section in the section editor (route reloaded, handles at its ends); Apply replaces it in place, Cancel/Escape keeps it.
 
@@ -173,10 +173,10 @@
 - Modify: `backend/src/integration-test/java/ch/tourplaner/handbook/HandbookScreenshots.java`, `docs/handbook/04-defining-legs.md`, `docs/architecture.md`, `docs/epics/E3-define-leg.md`, `docs/glossary.md` (only if a term is missing)
 - Create: `docs/handbook/images/legs-section-edit.png` (generated)
 
-- [ ] **Step 1:** Add `legsSectionEdit()` to `HandbookScreenshots`: like `legsSectionList` up to Done, then click the entry's `Edit 8 Aare-Route`, wait for the bar text `Edit section 8 Aare-Route` and the two handles, drag the end handle a little towards the start (so the picture differs from `legs-section-handles.png`), `waitUntilNetworkQuiet()`, `capture("legs-section-edit")`.
-- [ ] **Step 2:** Handbook chapter 4: new section "Adjust a section" after "See, reorder and remove sections": **✎** opens the section with its two handles; drag them along the route, also past the current ends; **Apply** keeps the change at the same place in the list, **Cancel** or **Escape** leaves the section as it was; afterwards you are back where you were. Add the bullet `Click ✎ next to a section to adjust its start and end.` to the list in "See, reorder and remove sections". Screenshot with caption.
-- [ ] **Step 3:** `architecture.md` "Defining legs": one sentence: the leg mode can also open an applied section from the panel; it reloads the route and replaces the section on Apply. Add `Panel -->|edit section| Mode` to the mermaid diagram (merge with the existing `define leg` arrow).
-- [ ] **Step 4:** E3: S3.4 `Status: done`.
-- [ ] **Step 5:** Run `./gradlew handbookScreenshots` in `backend/` → `legs-section-edit.png` is written; look at it: handles visible, bar shows `Edit section 8 Aare-Route`.
-- [ ] **Step 6:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
-- [ ] **Step 7: Commit** `docs: S3.4 handbook and documentation`.
+- [x] **Step 1:** Add `legsSectionEdit()` to `HandbookScreenshots`: like `legsSectionList` up to Done, then click the entry's `Edit 8 Aare-Route`, wait for the bar text `Edit section 8 Aare-Route` and the two handles, drag the end handle a little towards the start (so the picture differs from `legs-section-handles.png`), `waitUntilNetworkQuiet()`, `capture("legs-section-edit")`.
+- [x] **Step 2:** Handbook chapter 4: new section "Adjust a section" after "See, reorder and remove sections": **✎** opens the section with its two handles; drag them along the route, also past the current ends; **Apply** keeps the change at the same place in the list, **Cancel** or **Escape** leaves the section as it was; afterwards you are back where you were. Add the bullet `Click ✎ next to a section to adjust its start and end.` to the list in "See, reorder and remove sections". Screenshot with caption.
+- [x] **Step 3:** `architecture.md` "Defining legs": one sentence: the leg mode can also open an applied section from the panel; it reloads the route and replaces the section on Apply. Add `Panel -->|edit section| Mode` to the mermaid diagram (merge with the existing `define leg` arrow).
+- [x] **Step 4:** E3: S3.4 `Status: done`.
+- [x] **Step 5:** Run `./gradlew handbookScreenshots` in `backend/` → `legs-section-edit.png` is written; look at it: handles visible, bar shows `Edit section 8 Aare-Route`.
+- [x] **Step 6:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
+- [x] **Step 7: Commit** `docs: S3.4 handbook and documentation`.

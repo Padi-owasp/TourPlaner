@@ -57,7 +57,22 @@ A leg can follow several routes one after the other. Below **Define leg**, the w
 
 - Point at a section in the list to highlight it on the map.
 - Drag a section by its handle **⠿** to change the order. The order of the list is the order you ride the sections.
+- Click **✎** next to a section to adjust its start and end (see below).
 - Click **×** next to a section to remove it from the leg. When the last section is removed, the list disappears.
+
+## Adjust a section
+
+Click **✎** next to a section in the list to change where it starts or ends. The section opens on the map with its two handles at its current start and end, and the bar above the map shows *Edit section* with the route's name.
+
+![The Aare-Route opened again with its two handles, the end moved a little towards Zürich](images/legs-section-edit.png)
+
+*The section's end handle is dragged a little; Apply keeps the new end.*
+
+- Drag a handle along the route to move the start or end, also past where the section ends now.
+- **Apply** keeps the change; the section stays at its place in the list.
+- **Cancel** or **Escape** leaves the section as it was.
+- Afterwards you are back where you were: still defining the leg if you were, otherwise the bar closes.
+- Clicking another route on the map instead picks that route as a new section and leaves the edited one unchanged.
 
 ## When waypoints change
 
