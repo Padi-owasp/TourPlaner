@@ -7,6 +7,9 @@ export type EndRole = 'start' | 'destination';
 /** The route sections chosen between two waypoints that follow each other in the tour; ids in tour order. */
 export type Leg = Readonly<{ from: string; to: string; sections: readonly Section[] }>;
 
+/** Points to the section at `index` of the leg from `from` to `to`. */
+export type SectionRef = Readonly<{ from: string; to: string; index: number }>;
+
 /**
  * Immutable snapshot of the tour plan: the ends, absent while not set, the stops in tour order, and
  * the legs with chosen sections (absent while there are none).

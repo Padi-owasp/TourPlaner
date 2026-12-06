@@ -1,4 +1,4 @@
-import { waypointsInOrder, type Leg, type Plan } from './plan';
+import { waypointsInOrder, type Leg, type Plan, type SectionRef } from './plan';
 import type { Section } from './section';
 
 /**
@@ -26,4 +26,17 @@ export function withSection(plan: Plan, from: string, to: string, section: Secti
   const known = legs.some((leg) => leg.from === from && leg.to === to);
   const extend = (leg: Leg): Leg => (leg.from === from && leg.to === to ? { ...leg, sections: [...leg.sections, section] } : leg);
   return { ...plan, legs: known ? legs.map(extend) : [...legs, { from, to, sections: [section] }] };
+}
+
+/**
+ * Returns the plan without the section the ref points to; the same plan if there is no such section.
+ * An emptied leg stays until {@link keepNeighbourLegs} drops it.
+ */
+export function withoutSection(plan: Plan, { from, to, index }: SectionRef): Plan {
+  const leg = plan.legs?.find((candidate) => candidate.from === from && candidate.to === to);
+  if (!leg || index < 0 || index >= leg.sections.length) {
+    return plan;
+  }
+  const shortened: Leg = { ...leg, sections: leg.sections.toSpliced(index, 1) };
+  return { ...plan, legs: plan.legs!.map((candidate) => (candidate === leg ? shortened : candidate)) };
 }

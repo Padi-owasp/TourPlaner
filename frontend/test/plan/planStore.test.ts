@@ -335,6 +335,39 @@ describe('planStore', () => {
       expect(sectionsOf(zurich.id, bern.id)).toEqual([section]);
     });
 
+    it('removes a section and notifies once', () => {
+      const other: Section = { ...section, routeId: 'relation/2' };
+      store.addSection(zurich.id, bern.id, section);
+      store.addSection(zurich.id, bern.id, other);
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      store.removeSection({ from: zurich.id, to: bern.id, index: 0 });
+
+      expect(sectionsOf(zurich.id, bern.id)).toEqual([other]);
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener).toHaveBeenCalledWith(store.plan(), 'edit');
+    });
+
+    it('removes the leg with its last section', () => {
+      store.addSection(zurich.id, bern.id, section);
+
+      store.removeSection({ from: zurich.id, to: bern.id, index: 0 });
+
+      expect(store.plan().legs).toBeUndefined();
+    });
+
+    it('ignores an unknown section without notifying', () => {
+      store.addSection(zurich.id, bern.id, section);
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      store.removeSection({ from: zurich.id, to: bern.id, index: 1 });
+      store.removeSection({ from: bern.id, to: zurich.id, index: 0 });
+
+      expect(listener).not.toHaveBeenCalled();
+    });
+
     it('removes sections when the waypoints are reordered', () => {
       store.addSection(zurich.id, bern.id, section);
 

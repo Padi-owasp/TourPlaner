@@ -1,10 +1,10 @@
-import { findWaypoint, sectionsOf, withEnds, type EndRole, type Plan } from './plan';
+import { findWaypoint, sectionsOf, withEnds, type EndRole, type Plan, type SectionRef } from './plan';
 import type { Waypoint } from './waypoint';
-import { keepNeighbourLegs, withSection } from './legs';
+import { keepNeighbourLegs, withSection, withoutSection } from './legs';
 import type { Section } from './section';
 import { moveWaypoint, withoutWaypoint } from './waypointOrder';
 
-export { findWaypoint, waypointsInOrder, type EndRole, type Leg, type Plan } from './plan';
+export { findWaypoint, waypointsInOrder, type EndRole, type Leg, type Plan, type SectionRef } from './plan';
 
 /** Why the plan changed: an edit of the rider, or a whole plan loaded, e.g. from a tour file. */
 export type ChangeCause = 'edit' | 'load';
@@ -34,6 +34,8 @@ export interface PlanStore {
   move(id: string, gap: number): void;
   /** Appends the section to the leg between the two waypoints; ignored unless `to` directly follows `from`. */
   addSection(from: string, to: string, section: Section): void;
+  /** Removes the section the ref points to; an unknown section is ignored. */
+  removeSection(ref: SectionRef): void;
   /** Removes the waypoint; a removed start or destination is replaced by the first or last stop. */
   remove(id: string): void;
   /** Replaces the whole plan, e.g. with one read from a tour file; tells it as a load. */
@@ -79,6 +81,7 @@ export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
         publish(next);
       }
     },
+    removeSection: (ref) => publish(withoutSection(plan, ref)),
     remove: (id) => publish(withoutWaypoint(plan, id)),
     load: (next) => publish(next, 'load'),
     subscribe: (listener) => {

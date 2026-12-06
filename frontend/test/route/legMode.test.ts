@@ -243,6 +243,17 @@ describe('legMode', () => {
     expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
   });
 
+  it('stays on when a section of its leg is removed', async () => {
+    await mode.click(box, point);
+    mode.apply();
+    await mode.click(box, point);
+
+    store.removeSection({ from: from.id, to: to.id, index: 0 });
+
+    expect(store.plan().legs).toBeUndefined();
+    expect(mode.state().kind).toBe('editing');
+  });
+
   it('cancel drops the edit and picks again', async () => {
     await mode.click(box, point);
 
