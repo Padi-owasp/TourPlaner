@@ -158,12 +158,12 @@
 **Interfaces:**
 - Consumes: the page as built in Tasks 1–4; existing helpers `editAareRoute(id)`, `button(label)`, `map.storedPlan()`.
 
-- [ ] **Step 1: Write the tests** (helper `Locator sectionsToggle()` = `page.locator(".leg-sections__toggle")`):
+- [x] **Step 1: Write the tests** (helper `Locator sectionsToggle()` = `page.locator(".leg-sections__toggle")`):
   - `listsAppliedSectionsCollapsible`: `editAareRoute(9108)`, Apply → toggle has text `1 section`, `aria-expanded="true"`, list contains `8 Aare-Route`; click toggle → list hidden; `page.reload()` → toggle visible, list hidden.
   - `hoverHighlightsTheSection`: `editAareRoute(9109)`, Apply, Done → hover the entry → `#map` has `data-highlighted="1"`; move the mouse to the map title area (outside the panel) → `"0"`.
   - `removesSections`: `editAareRoute(9110)`, Apply, `editAareRoute(9110)`, Apply → toggle `2 sections`, `#map` `data-sections="2"`; click the first `Remove 8 Aare-Route` → `1 section`, `data-sections="1"`; click it again → no toggle, stored plan contains no `"legs"`.
-- [ ] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (the browser tests run against the already implemented page; a failure here is a bug in Tasks 1–4, fixed there with a unit test first).
-- [ ] **Step 3: Commit** `test: section lists in the browser`.
+- [x] **Step 2: Run** `./gradlew build` in `backend/` → all tests pass (the browser tests run against the already implemented page; a failure here is a bug in Tasks 1–4, fixed there with a unit test first).
+- [x] **Step 3: Commit** `test: section lists in the browser`.
 
 ### Task 6: Handbook and documentation
 

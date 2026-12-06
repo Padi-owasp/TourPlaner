@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Verifies defining a leg in a real browser against the packaged application: picking a route on the
  * map, choosing among several, dragging the section handles, applying, cancelling and keeping the
- * section. Tile servers, Nominatim and Waymarked Trails are replaced by local fakes.
+ * section, and listing, highlighting and removing a leg's sections. Tile servers, Nominatim and Waymarked Trails are replaced by local fakes.
  */
 @QuarkusIntegrationTest
 @WithTestResource(FakeNominatim.class)
@@ -263,6 +263,56 @@ class DefineLegIT {
         map.awaitCondition(() -> !map.storedPlan().contains("\"legs\""), "the section to be removed");
     }
 
+    /** An applied section is listed under its leg, expanded; the list collapses and starts collapsed after a reload. */
+    @Test
+    void listsAppliedSectionsCollapsible() {
+        editAareRoute(9108);
+        button("Apply").click();
+
+        assertThat(sectionsToggle()).hasText("▾ 1 section");
+        assertThat(sectionsToggle()).hasAttribute("aria-expanded", "true");
+        assertThat(sectionsList()).containsText("8 Aare-Route");
+        sectionsToggle().click();
+        assertThat(sectionsList()).isHidden();
+
+        page.reload();
+
+        assertThat(sectionsToggle()).isVisible();
+        assertThat(sectionsList()).isHidden();
+    }
+
+    /** Pointing at a listed section highlights it on the map; leaving the entry ends the highlight. */
+    @Test
+    void hoverHighlightsTheSection() {
+        editAareRoute(9109);
+        button("Apply").click();
+        button("Done").click();
+
+        sectionsList().getByText("8 Aare-Route").hover();
+        assertThat(page.locator("#map")).hasAttribute("data-highlighted", "1");
+        page.locator(".waypoint-panel h2").hover();
+        assertThat(page.locator("#map")).hasAttribute("data-highlighted", "0");
+    }
+
+    /** × removes one section at a time; with the last one the leg's list disappears. */
+    @Test
+    void removesSections() {
+        editAareRoute(9110);
+        button("Apply").click();
+        editAareRoute(9110);
+        button("Apply").click();
+        assertThat(sectionsToggle()).hasText("▾ 2 sections");
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "2");
+
+        removeButton().first().click();
+        assertThat(sectionsToggle()).hasText("▾ 1 section");
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
+        removeButton().click();
+
+        assertThat(sectionsToggle()).hasCount(0);
+        map.awaitCondition(() -> !map.storedPlan().contains("\"legs\""), "the leg to be removed");
+    }
+
     /** Defines the first leg and picks the Aare-Route, listed and loaded under the relation id. */
     private void editAareRoute(long id) {
         waymarked.stubFor(FakeWaymarkedTrails.listAareRoute(id));
@@ -302,6 +352,18 @@ class DefineLegIT {
 
     private Locator button(String name) {
         return bar().getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(name).setExact(true));
+    }
+
+    private Locator sectionsToggle() {
+        return page.locator(".leg-sections__toggle");
+    }
+
+    private Locator sectionsList() {
+        return page.locator(".leg-sections__list");
+    }
+
+    private Locator removeButton() {
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Remove 8 Aare-Route"));
     }
 
     private Locator handles() {
