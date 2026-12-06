@@ -70,16 +70,16 @@
   - `routeFeatures(plan: Plan, state: LegModeState, highlighted?: SectionRef): RouteFeatures` — `highlight` holds the referenced section's line with its `level`, or nothing if the ref is absent or points nowhere.
   - `syncRouteLayers(...)` returns `{ refresh(): void; highlight(ref: SectionRef | undefined): void }`; `highlight` stores the ref and redraws; a redraw whose stored ref resolves to no section clears the ref, so it cannot come back when a section is later applied at that place. New source `route-highlight`, layers `route-highlight-casing` and `route-highlight` inserted right after `route-sections`. Sets `data-highlighted` on the map container on every redraw.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `routeFeatures` `draws the highlighted section`: `routeFeatures(plan, OFF, { from: zurich.id, to: bern.id, index: 1 }).highlight.features` has one feature with properties `{ level: 'regional' }`.
   - `routeFeatures` `draws no highlight for a ref that points nowhere`: index 7 and no ref → empty.
   - `syncRouteLayers` `highlights and ends the highlight`: store with one section; `layers.highlight({..., index: 0})` → `data.get('route-highlight')!.features` length 1, `container.dataset.highlighted === '1'`; `layers.highlight(undefined)` → 0 and `'0'`.
   - `syncRouteLayers` `clears a highlight whose section is gone`: highlight index 0, then `store.removeSection(...)` → `container.dataset.highlighted === '0'`; then `store.addSection(...)` again → still `'0'`.
   - Update `adds the sources and layers once the map is loaded` to expect `route-highlight` among the sources and the layer ids in order `..., 'route-sections', 'route-highlight-casing', 'route-highlight', 'route-edited', ...`.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: highlight a section on the map`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: highlight a section on the map`.
 
 ### Task 3: Section list of one leg
 

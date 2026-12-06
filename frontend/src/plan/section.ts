@@ -4,6 +4,14 @@ export type RouteLevel = 'international' | 'national' | 'regional' | 'local';
 /** All route levels, from the most to the least widely known. */
 export const ROUTE_LEVELS: readonly RouteLevel[] = ['international', 'national', 'regional', 'local'];
 
+/** Color of each route level, clearly distinct from the pin colors. */
+export const LEVEL_COLORS: Readonly<Record<RouteLevel, string>> = {
+  international: '#7b2cbf',
+  national: '#c1121f',
+  regional: '#8d6e00',
+  local: '#6c757d',
+};
+
 /** A point as `[longitude, latitude]` in degrees. */
 export type LngLat = readonly [number, number];
 

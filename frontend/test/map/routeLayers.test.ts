@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { FeatureCollection } from 'geojson';
-import { LEVEL_COLORS, routeFeatures, syncRouteLayers, type RouteLayerMap } from '../../src/map/routeLayers';
+import { routeFeatures, syncRouteLayers, type RouteLayerMap } from '../../src/map/routeLayers';
 import { createPlanStore, type Plan, type PlanStore } from '../../src/plan/planStore';
 import type { Section } from '../../src/plan/section';
 import { pendingWaypoint, type Waypoint } from '../../src/plan/waypoint';
@@ -21,12 +21,6 @@ const route: RouteData = {
 const section: Section = { routeId: route.id, name: route.name, level: 'regional', line: [at(0, 0), at(100, 0)] };
 const plan: Plan = { start: zurich, destination: bern, stops: [], legs: [{ from: zurich.id, to: bern.id, sections: [section, section] }] };
 
-describe('LEVEL_COLORS', () => {
-  it('has a distinct color per level', () => {
-    expect(new Set(Object.values(LEVEL_COLORS)).size).toBe(4);
-  });
-});
-
 describe('routeFeatures', () => {
   const editing: LegModeState = {
     kind: 'editing',
@@ -41,6 +35,18 @@ describe('routeFeatures', () => {
     expect(sections.features).toHaveLength(2);
     expect(sections.features[0].properties).toEqual({ level: 'regional' });
     expect(sections.features[0].geometry).toEqual({ type: 'LineString', coordinates: [[...at(0, 0)], [...at(100, 0)]] });
+  });
+
+  it('draws the highlighted section', () => {
+    const { highlight } = routeFeatures(plan, { kind: 'off' }, { from: zurich.id, to: bern.id, index: 1 });
+
+    expect(highlight.features).toHaveLength(1);
+    expect(highlight.features[0].properties).toEqual({ level: 'regional' });
+  });
+
+  it('draws no highlight for a ref that points nowhere', () => {
+    expect(routeFeatures(plan, { kind: 'off' }, { from: zurich.id, to: bern.id, index: 7 }).highlight.features).toEqual([]);
+    expect(routeFeatures(plan, { kind: 'off' }).highlight.features).toEqual([]);
   });
 
   it('draws no sections for a plan without legs', () => {
@@ -115,8 +121,9 @@ describe('syncRouteLayers', () => {
 
     onLoad!();
 
-    expect([...data.keys()].sort()).toEqual(['route-edited', 'route-leg', 'route-section', 'route-sections']);
-    expect(layers.length).toBeGreaterThanOrEqual(4);
+    expect([...data.keys()].sort()).toEqual(['route-edited', 'route-highlight', 'route-leg', 'route-section', 'route-sections']);
+    const sections = layers.indexOf('route-sections');
+    expect(layers.slice(sections, sections + 4)).toEqual(['route-sections', 'route-highlight-casing', 'route-highlight', 'route-edited']);
   });
 
   it('redraws the sections when the plan changes', () => {
@@ -127,6 +134,31 @@ describe('syncRouteLayers', () => {
 
     expect(data.get('route-sections')!.features).toHaveLength(1);
     expect(container.dataset.sections).toBe('1');
+  });
+
+  it('highlights and ends the highlight', () => {
+    store.addSection(zurich.id, bern.id, section);
+    const routeLayers = syncRouteLayers(fakeMap(), store, mode);
+
+    routeLayers.highlight({ from: zurich.id, to: bern.id, index: 0 });
+    expect(data.get('route-highlight')!.features).toHaveLength(1);
+    expect(container.dataset.highlighted).toBe('1');
+
+    routeLayers.highlight(undefined);
+    expect(data.get('route-highlight')!.features).toHaveLength(0);
+    expect(container.dataset.highlighted).toBe('0');
+  });
+
+  it('clears a highlight whose section is gone', () => {
+    store.addSection(zurich.id, bern.id, section);
+    const routeLayers = syncRouteLayers(fakeMap(), store, mode);
+    routeLayers.highlight({ from: zurich.id, to: bern.id, index: 0 });
+
+    store.removeSection({ from: zurich.id, to: bern.id, index: 0 });
+    expect(container.dataset.highlighted).toBe('0');
+
+    store.addSection(zurich.id, bern.id, section);
+    expect(container.dataset.highlighted).toBe('0');
   });
 
   it('redraws the leg when the mode changes', () => {
