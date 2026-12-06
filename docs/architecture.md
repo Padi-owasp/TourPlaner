@@ -98,11 +98,11 @@ flowchart LR
 
 ### Defining legs
 
-The plan also holds the legs that have sections: each leg names its two waypoints and lists the sections chosen for it (route id, ref, name, level and the section's line). A leg's sections stay when one of its waypoints moves and are dropped as soon as its two waypoints no longer follow each other.
+The plan also holds the legs that have sections: each leg names its two waypoints and lists the sections chosen for it (route id, ref, name, level and the section's line). A leg's sections stay when one of its waypoints moves. Adding a stop splits them at the route point nearest to the stop, removing a stop joins them again (touching pieces of one route merge), and swapping neighbours or turning the tour around keeps them reversed; any other change that separates a leg's two waypoints drops them.
 
 A leg mode controller decides what a map click means while a leg is defined: it asks the backend for the routes at the click, lets the rider choose among several, loads the chosen route and hands it to a section editor; the latest click wins. The section editor joins the route's lines into a route network (line ends within about 20 m count as connected) and keeps the two handles on it: dragging snaps a handle to the nearest point of the route, and the section is the shortest way along the network between the handles. Everything that follows the pointer runs in the browser. Route layers on the map draw the applied sections in the color of their route level, a highlighted section, the edited route and section, and the leg's straight line; they redraw from the store and the leg mode.
 
-The waypoint panel lists each leg's sections below its Define leg button, collapsible per leg. Removing an entry goes through the plan store; pointing at an entry tells the route layers which section to highlight.
+The waypoint panel lists each leg's sections below its Define leg button, collapsible per leg. Removing or reordering entries goes through the plan store, as does the button that turns the tour around; pointing at an entry tells the route layers which section to highlight.
 
 ```mermaid
 flowchart LR
@@ -116,7 +116,7 @@ flowchart LR
     Store -->|notifies| Layers[Route layers]
     Mode -->|notifies| Layers
     Mode -->|notifies| Bar[Leg mode bar]
-    Panel -->|remove section| Store
+    Panel -->|remove, reorder, turn around| Store
     Panel -->|highlight| Layers
 ```
 

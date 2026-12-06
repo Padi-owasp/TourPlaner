@@ -54,7 +54,11 @@ The order of the fields is the order of the tour. Drag a point by its handle **â
 - A point keeps its name when it moves, also a name you gave it yourself.
 - An empty start or destination field stays where it is. A point dropped next to it becomes the first or last stop.
 
-Dragging the start to the bottom, for example, turns the tour around.
+Swapping two neighbouring points keeps the sections of the leg between them, reversed. Other moves that separate the two points of a leg remove its sections (see [Defining legs](04-defining-legs.md)).
+
+### Turning the tour around
+
+Click **Turn tour around** below the fields (shown with at least two points). The order of all points is reversed: the start becomes the destination and the other way round. The sections of the legs are kept and ride in the opposite direction.
 
 ## Round trips
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** finished
 
 **Goal:** Sections survive waypoint changes: adding a stop splits a leg's sections, removing a stop joins them, swapped neighbours and a new "Turn tour around" button keep legs reversed; and a leg's sections can be reordered by dragging.
 
@@ -206,10 +206,10 @@
 - Modify: `docs/handbook/02-waypoints.md`, `docs/handbook/04-defining-legs.md`, `docs/architecture.md`, `docs/epics/E3-define-leg.md`, `docs/epics/E4-tour-building.md`, `docs/glossary.md` (only if a term is missing), `docs/superpowers/specs/2026-11-26-tour-planner-design.md` (only if its user flow contradicts)
 - Regenerated: `docs/handbook/images/*.png`
 
-- [ ] **Step 1:** Handbook chapter 2 "Changing the order": replace "Dragging the start to the bottom … turns the tour around" by a paragraph on **Turn tour around** (reverses all waypoints; the legs' sections are kept, reversed); keep the drag rules correct: swapping two neighbours keeps their leg reversed, other moves that separate a leg's waypoints remove its sections.
-- [ ] **Step 2:** Handbook chapter 4: "See and remove sections" → "See, reorder and remove sections": drag a section by its handle **⠿** to change the order; the order is the order you ride them. Rewrite "When sections are removed" as "When waypoints change": adding a stop splits the sections (the section passing the stop is cut at its point nearest the stop), removing a stop joins them, turning the tour around or swapping two neighbouring waypoints keeps them reversed; other moves that separate a leg's waypoints remove its sections.
-- [ ] **Step 3:** `architecture.md` "Defining legs": replace the sentence on dropping sections with the split/join/reverse rules in one or two sentences; mention reordering in the panel paragraph; add `Panel -->|reorder, turn around| Store` to the mermaid diagram (merge with the existing remove arrow).
-- [ ] **Step 4:** E3: S3.3 gets the criterion "The sections of a leg can be reordered" and `Status: done`; also fix S3.1's last criterion if it now contradicts (moving keeps swapped neighbours' sections reversed). E4: remove S4.4 "Reorder routes" and renumber S4.5 to S4.4 (grep `docs/` for `S4.5` first).
-- [ ] **Step 5:** Run `./gradlew handbookScreenshots` in `backend/` → images are written; look at `legs-section-list.png` (handles visible) and check that a picture shows the waypoint panel with the `Turn tour around` button (e.g. `waypoints-with-stops.png`); if none frames it, adjust that scenario's framing.
-- [ ] **Step 6:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
-- [ ] **Step 7: Commit** `docs: S3.3 handbook and documentation`.
+- [x] **Step 1:** Handbook chapter 2 "Changing the order": replace "Dragging the start to the bottom … turns the tour around" by a paragraph on **Turn tour around** (reverses all waypoints; the legs' sections are kept, reversed); keep the drag rules correct: swapping two neighbours keeps their leg reversed, other moves that separate a leg's waypoints remove its sections.
+- [x] **Step 2:** Handbook chapter 4: "See and remove sections" → "See, reorder and remove sections": drag a section by its handle **⠿** to change the order; the order is the order you ride them. Rewrite "When sections are removed" as "When waypoints change": adding a stop splits the sections (the section passing the stop is cut at its point nearest the stop), removing a stop joins them, turning the tour around or swapping two neighbouring waypoints keeps them reversed; other moves that separate a leg's waypoints remove its sections.
+- [x] **Step 3:** `architecture.md` "Defining legs": replace the sentence on dropping sections with the split/join/reverse rules in one or two sentences; mention reordering in the panel paragraph; add `Panel -->|reorder, turn around| Store` to the mermaid diagram (merge with the existing remove arrow).
+- [x] **Step 4:** E3: S3.3 gets the criterion "The sections of a leg can be reordered" and `Status: done`; also fix S3.1's last criterion if it now contradicts (moving keeps swapped neighbours' sections reversed). E4: remove S4.4 "Reorder routes" and renumber S4.5 to S4.4 (grep `docs/` for `S4.5` first).
+- [x] **Step 5:** Run `./gradlew handbookScreenshots` in `backend/` → images are written; look at `legs-section-list.png` (handles visible) and check that a picture shows the waypoint panel with the `Turn tour around` button (e.g. `waypoints-with-stops.png`); if none frames it, adjust that scenario's framing.
+- [x] **Step 6:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
+- [x] **Step 7: Commit** `docs: S3.3 handbook and documentation`.

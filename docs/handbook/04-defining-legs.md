@@ -47,7 +47,7 @@ Clicking another route while marking a section drops the unapplied section and p
 
 Applied sections are part of your tour: they are saved in the browser and in the tour file, and they are shown again when you open TourPlaner or import the tour.
 
-## See and remove sections
+## See, reorder and remove sections
 
 A leg can follow several routes one after the other. Below **Define leg**, the waypoint list shows how many sections the leg has, for example *▸ 2 sections*. Click it to show the sections in the order you applied them, each with a dot in the color of its route level; click it again to hide them. The lists are hidden when you open TourPlaner, and a leg's list opens by itself when you apply a section to it.
 
@@ -56,11 +56,18 @@ A leg can follow several routes one after the other. Below **Define leg**, the w
 *Pointing at the Aare-Route in the list highlights it on the map.*
 
 - Point at a section in the list to highlight it on the map.
+- Drag a section by its handle **⠿** to change the order. The order of the list is the order you ride the sections.
 - Click **×** next to a section to remove it from the leg. When the last section is removed, the list disappears.
 
-## When sections are removed
+## When waypoints change
 
-Moving a waypoint, by dragging its pin or by choosing another place in its field, keeps the sections of its legs. The sections of a leg are removed when its two waypoints no longer follow each other, for example when you add a stop between them, remove one of them or change the order of the waypoints.
+Your sections follow the changes you make to the waypoints:
+
+- Moving a waypoint, by dragging its pin or by choosing another place in its field, keeps the sections of its legs.
+- Adding a stop inside a leg splits its sections between the two new legs. The section that passes the stop is cut at its point nearest to the stop.
+- Removing a stop joins the sections of its two legs again; pieces of the same route that touch merge into one section.
+- Turning the tour around or swapping two neighbouring waypoints keeps the sections, reversed.
+- Other moves that separate a leg's two waypoints remove its sections.
 
 ## When the tour cannot be kept in the browser
 
