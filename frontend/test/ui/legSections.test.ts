@@ -65,13 +65,33 @@ describe('createLegSections', () => {
     expect(onEdit).toHaveBeenCalledWith(1);
   });
 
-  it('keeps the focus on the edited entry after a rebuild', () => {
+  it('gives the focus back to the edited entry when the edit took it away', () => {
     sections.show([aare, jura], true);
-    editButtons()[1].focus();
+    editButtons()[1].click();
+    const bar = document.createElement('div');
+    const apply = document.createElement('button');
+    bar.append(apply);
+    document.body.append(bar);
+    apply.focus();
+    bar.hidden = true;
 
     sections.show([aare, { ...jura }], true);
 
     expect(document.activeElement).toBe(editButtons()[1]);
+  });
+
+  it('leaves the focus alone on other rebuilds', () => {
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    sections.show([aare, jura], true);
+    editButtons()[1].click();
+    outside.focus();
+    sections.show([aare, { ...jura }], true);
+    expect(document.activeElement).toBe(outside);
+
+    sections.element.querySelectorAll<HTMLElement>('.leg-sections__handle')[0].focus();
+    sections.show([{ ...jura }, aare], true);
+    expect(editButtons()).not.toContain(document.activeElement);
   });
 
   it('names the number of sections', () => {

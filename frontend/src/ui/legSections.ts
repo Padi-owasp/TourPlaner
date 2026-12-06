@@ -25,8 +25,8 @@ export type LegSectionActions = Readonly<{
 
 /**
  * Creates the collapsible list of a leg's sections, collapsed, reporting what the rider does with an
- * entry to `actions`. When the entries are rebuilt while the focus is inside the list, the `✎` of the
- * entry that had the focus gets it again.
+ * entry to `actions`. After a `✎` was clicked, the next rebuild gives that entry's `✎` the focus back
+ * if the edit took it away (focus nowhere or on a hidden element, e.g. the closed leg mode bar).
  */
 export function createLegSections(actions: LegSectionActions): LegSections {
   const element = document.createElement('div');
@@ -47,6 +47,8 @@ export function createLegSections(actions: LegSectionActions): LegSections {
 
   let shown: readonly Section[] | undefined;
   let highlighted: number | undefined;
+  /** The entry whose `✎` was clicked last, until the next rebuild. */
+  let edited: number | undefined;
   const highlight = (index: number | undefined): void => {
     highlighted = index;
     actions.highlight(index);
@@ -81,7 +83,10 @@ export function createLegSections(actions: LegSectionActions): LegSections {
     label.textContent = section.ref ? `${section.ref} ${section.name}` : section.name;
     handle.title = `Move ${label.textContent}`;
     handle.setAttribute('aria-label', handle.title);
-    const edit = button('leg-sections__edit', '✎', `Edit ${label.textContent}`, () => actions.edit(index));
+    const edit = button('leg-sections__edit', '✎', `Edit ${label.textContent}`, () => {
+      edited = index;
+      actions.edit(index);
+    });
     const remove = button('leg-sections__remove', '×', `Remove ${label.textContent}`, () => {
       toggle.focus();
       highlight(undefined);
@@ -105,9 +110,10 @@ export function createLegSections(actions: LegSectionActions): LegSections {
       if (highlighted !== undefined) highlight(undefined);
       shown = sections;
       count.textContent = sections.length === 1 ? '1 section' : `${sections.length} sections`;
-      const focused = entries().findIndex((item) => item.contains(document.activeElement));
+      const refocus = edited !== undefined && focusTakenAway() ? edited : undefined;
+      edited = undefined;
       list.replaceChildren(...sections.map(entry));
-      if (focused >= 0) (entries()[focused]?.querySelector<HTMLElement>('.leg-sections__edit') ?? toggle).focus();
+      if (refocus !== undefined) entries()[refocus]?.querySelector<HTMLElement>('.leg-sections__edit')?.focus();
     },
   };
 }
@@ -122,4 +128,10 @@ function button(className: string, text: string, name: string, onClick: () => vo
   element.setAttribute('aria-label', name);
   element.addEventListener('click', onClick);
   return element;
+}
+
+/** Whether the focus is nowhere, or on an element that is gone or hidden. */
+function focusTakenAway(): boolean {
+  const focused = document.activeElement;
+  return !focused || focused === document.body || !focused.isConnected || focused.closest('[hidden]') !== null;
 }

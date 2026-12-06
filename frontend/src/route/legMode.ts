@@ -104,6 +104,16 @@ export function createLegMode(store: PlanStore, steps: LegModeSteps): LegMode {
     state.kind === 'loading' || state.kind === 'editing' ? state.replacing : undefined;
   /** Where an edit of a section of the leg returns to. */
   const back = (current: Leg, { back }: Replacing): LegModeState => (back === 'picking' ? picking(current) : OFF);
+  /** The state to go back to instead of the given one: a load that was dropped no longer finishes. */
+  const settle = (from: LegModeState): LegModeState => {
+    if (from.kind !== 'loading') return from;
+    return from.replacing ? back(from, from.replacing) : picking(from);
+  };
+  /** Where an edit opened now returns to: where an open edit would return, else to picking if the mode is on. */
+  const returnOf = (): Replacing['back'] => replacing()?.back ?? (state.kind === 'off' ? 'off' : 'picking');
+  /** Whether the plan still holds the section the edit replaces at its place. */
+  const unchanged = (current: Leg, edited: Replacing): boolean =>
+    sectionsOf(store.plan(), current.from, current.to)[edited.index] === edited.section;
 
   /** Creates the editor with handles near the two positions; a route without a line of two or more points is unavailable. */
   const editor = (route: RouteData, near: Position, far: Position): SectionEditor => {
@@ -120,9 +130,7 @@ export function createLegMode(store: PlanStore, steps: LegModeSteps): LegMode {
     const current = leg();
     const edited = replacing();
     if (current && !isLeg(plan, current)) switchTo(OFF);
-    else if (current && edited && sectionsOf(plan, current.from, current.to)[edited.index] !== edited.section) {
-      switchTo(back(current, edited));
-    }
+    else if (current && edited && !unchanged(current, edited)) switchTo(back(current, edited));
   });
 
   return {
@@ -137,10 +145,7 @@ export function createLegMode(store: PlanStore, steps: LegModeSteps): LegMode {
       let load: number | undefined;
       let before: LegModeState | undefined;
       const latest = (): boolean => (load === undefined ? click === clicks : load === loads);
-      const settled = (): LegModeState => {
-        if (state.kind !== 'loading') return state;
-        return state.replacing ? back(current, state.replacing) : picking(current);
-      };
+      const settled = (): LegModeState => settle(state);
       try {
         const routes = await steps.routesAt(box);
         if (!latest()) return;
@@ -164,9 +169,9 @@ export function createLegMode(store: PlanStore, steps: LegModeSteps): LegMode {
     edit(ref) {
       const section = sectionsOf(store.plan(), ref.from, ref.to)[ref.index];
       if (!section) return;
-      const before = state;
+      const before = settle(state);
       const current = { from: ref.from, to: ref.to };
-      const edited: Replacing = { index: ref.index, section, back: replacing()?.back ?? (state.kind === 'off' ? 'off' : 'picking') };
+      const edited: Replacing = { index: ref.index, section, back: returnOf() };
       switchTo({ kind: 'loading', ...current, name: section.name, replacing: edited });
       const load = loads;
       steps
@@ -186,7 +191,7 @@ export function createLegMode(store: PlanStore, steps: LegModeSteps): LegMode {
       const { from, to, editor, replacing: edited } = state;
       if (edited) {
         switchTo(back({ from, to }, edited));
-        store.replaceSection({ from, to, index: edited.index }, editor.section());
+        if (unchanged({ from, to }, edited)) store.replaceSection({ from, to, index: edited.index }, editor.section());
         return;
       }
       switchTo(picking({ from, to }));

@@ -399,6 +399,7 @@ class DefineLegIT {
 
         assertThat(bar()).isHidden();
         assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
+        assertThat(editButton()).isFocused();
         assertNotEquals(endBefore, lastSectionPoint());
         assertEquals(1, ((Number) page.evaluate(
                 "() => JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs[0].sections.length")).intValue());

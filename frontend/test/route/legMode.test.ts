@@ -591,6 +591,48 @@ describe('legMode', () => {
       expect(mode.state()).toBe(before);
     });
 
+    it('settles a pending route load when the edit cannot be loaded', async () => {
+      const load = deferred<RouteData>();
+      steps.loadRoute.mockReturnValueOnce(load.promise).mockRejectedValueOnce(new RoutesUnavailableError());
+      mode.start(from.id, to.id);
+      void mode.click(box, point);
+      await vi.waitFor(() => expect(mode.state().kind).toBe('loading'));
+
+      mode.edit(ref(0));
+
+      await vi.waitFor(() => expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.'));
+      expect(mode.state()).toEqual({ kind: 'picking', from: from.id, to: to.id });
+    });
+
+    it('settles a pending edit when a second edit cannot be loaded', async () => {
+      const load = deferred<RouteData>();
+      steps.loadRoute.mockReturnValueOnce(load.promise).mockRejectedValueOnce(new RoutesUnavailableError());
+      mode.edit(ref(0));
+
+      mode.edit(ref(1));
+
+      await vi.waitFor(() => expect(steps.hint).toHaveBeenCalled());
+      expect(mode.state().kind).toBe('off');
+    });
+
+    it('apply does not replace a section that changed meanwhile', async () => {
+      mode.edit(ref(0));
+      await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+      const load = deferred<RouteData>();
+      steps.loadRoute.mockReturnValueOnce(load.promise);
+      const click = mode.click(box, point);
+      await vi.waitFor(() => expect(mode.state().kind).toBe('loading'));
+      store.removeSection(ref(0));
+      load.reject(new RoutesUnavailableError());
+      await click;
+      const plan = store.plan();
+
+      mode.apply();
+
+      expect(store.plan()).toBe(plan);
+      expect(mode.state().kind).toBe('off');
+    });
+
     it('ignores an edit of an unknown section', () => {
       mode.edit(ref(5));
 

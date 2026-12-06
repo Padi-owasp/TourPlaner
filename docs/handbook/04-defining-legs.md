@@ -71,7 +71,7 @@ Click **✎** next to a section in the list to change where it starts or ends. T
 - Drag a handle along the route to move the start or end, also past where the section ends now.
 - **Apply** keeps the change; the section stays at its place in the list.
 - **Cancel** or **Escape** leaves the section as it was.
-- Afterwards you are back where you were: still defining the leg if you were, otherwise the bar closes.
+- Afterwards, if you were defining a leg, you go on defining the leg of the adjusted section; otherwise the bar closes.
 - Clicking another route on the map instead picks that route as a new section and leaves the edited one unchanged.
 
 ## When waypoints change
