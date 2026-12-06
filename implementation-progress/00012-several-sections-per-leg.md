@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** The waypoint panel lists each leg's sections in order under the leg's buttons, collapsible per leg; hovering or focusing an entry highlights its section on the map, and `×` removes it.
 
@@ -171,10 +171,10 @@
 - Modify: `backend/src/integration-test/java/ch/tourplaner/handbook/HandbookScreenshots.java`, `docs/handbook/04-defining-legs.md`, `docs/architecture.md`, `docs/epics/E3-define-leg.md`, `docs/epics/E4-tour-building.md`, `docs/glossary.md` (only if a term is missing), `docs/superpowers/specs/2026-11-26-tour-planner-design.md` (only if its user flow mentions managing sections differently)
 - Create: `docs/handbook/images/legs-section-list.png` (generated)
 
-- [ ] **Step 1:** Add `legsSectionList()` to `HandbookScreenshots`: like `legsSectionHandles`, then Apply, Done, hover the first entry, `waitUntilNetworkQuiet()`, `capture("legs-section-list")`.
-- [ ] **Step 2:** Handbook chapter 4: new section "See and remove sections" after "Apply, cancel or finish": the row under Define leg with the number of sections, expanding/collapsing (collapsed after opening TourPlaner, expanded when you apply), pointing at an entry highlights the section, `×` removes it at once; screenshot with caption. Adjust the Apply bullet to mention the list.
-- [ ] **Step 3:** `architecture.md` "Defining legs": one sentence on the section lists in the panel (remove via the store, highlight via the route layers); add `Panel -->|remove| Store` and `Panel -->|highlight| Layers` to the mermaid diagram.
-- [ ] **Step 4:** E3: S3.2 `Status: done`. E4: S4.4 renamed "Reorder routes", criterion "Reorder; the leg is rebuilt" (removing is in S3.2).
-- [ ] **Step 5:** Run `./gradlew handbookScreenshots` in `backend/` → `legs-section-list.png` is written; look at it to check the list is expanded and the section highlighted.
-- [ ] **Step 6:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
-- [ ] **Step 7: Commit** `docs: S3.2 handbook and documentation`.
+- [x] **Step 1:** Add `legsSectionList()` to `HandbookScreenshots`: like `legsSectionHandles`, then Apply, Done, hover the first entry, `waitUntilNetworkQuiet()`, `capture("legs-section-list")`.
+- [x] **Step 2:** Handbook chapter 4: new section "See and remove sections" after "Apply, cancel or finish": the row under Define leg with the number of sections, expanding/collapsing (collapsed after opening TourPlaner, expanded when you apply), pointing at an entry highlights the section, `×` removes it at once; screenshot with caption. Adjust the Apply bullet to mention the list.
+- [x] **Step 3:** `architecture.md` "Defining legs": one sentence on the section lists in the panel (remove via the store, highlight via the route layers); add `Panel -->|remove| Store` and `Panel -->|highlight| Layers` to the mermaid diagram.
+- [x] **Step 4:** E3: S3.2 `Status: done`. E4: S4.4 renamed "Reorder routes", criterion "Reorder; the leg is rebuilt" (removing is in S3.2).
+- [x] **Step 5:** Run `./gradlew handbookScreenshots` in `backend/` → `legs-section-list.png` is written; look at it to check the list is expanded and the section highlighted.
+- [x] **Step 6:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
+- [x] **Step 7: Commit** `docs: S3.2 handbook and documentation`.

@@ -239,17 +239,22 @@ class HandbookScreenshots {
     void legsSectionHandles() throws IOException {
         openAndWaitForMap();
         showWholeTour();
-        defineLegButton().click();
-        clickOnRoute(AARE_ROUTE, 47.235, 7.65);
-        Locator menu = page.locator("#map").getByRole(AriaRole.MENU);
-        Locator handle = page.locator(".section-handle").first();
-        menu.or(handle).first().waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
-        if (menu.isVisible()) {
-            menu.getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("8 Aare-Route")).click();
-        }
-        handle.waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
-        waitUntilNetworkQuiet();
+        pickAareRoute();
         capture("legs-section-handles");
+    }
+
+    /** Chapter "Defining legs": the Aare-Route applied, its leg's list expanded and the section highlighted. */
+    @Test
+    void legsSectionList() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        pickAareRoute();
+        legModeButton("Apply").click();
+        legModeButton("Done").click();
+        page.locator(".leg-sections__entry").first().hover();
+        page.locator("#map[data-highlighted='1']").waitFor();
+        waitUntilNetworkQuiet();
+        capture("legs-section-list");
     }
 
     /** Chapter "Defining legs": a click where several routes meet, the menu to choose one open. */
@@ -263,6 +268,24 @@ class HandbookScreenshots {
                 .waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
         waitUntilNetworkQuiet();
         capture("legs-route-choice");
+    }
+
+    /** Defines the leg Zürich → Bern and picks the Aare-Route, its handles shown. */
+    private void pickAareRoute() {
+        defineLegButton().click();
+        clickOnRoute(AARE_ROUTE, 47.235, 7.65);
+        Locator menu = page.locator("#map").getByRole(AriaRole.MENU);
+        Locator handle = page.locator(".section-handle").first();
+        menu.or(handle).first().waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
+        if (menu.isVisible()) {
+            menu.getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("8 Aare-Route")).click();
+        }
+        handle.waitFor(new Locator.WaitForOptions().setTimeout(ROUTE_TIMEOUT_MILLIS));
+        waitUntilNetworkQuiet();
+    }
+
+    private Locator legModeButton(String name) {
+        return page.locator(".leg-mode-bar").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(name).setExact(true));
     }
 
     private Locator defineLegButton() {

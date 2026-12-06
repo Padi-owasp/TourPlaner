@@ -39,13 +39,24 @@ Drag a handle to change the section. A handle always stays on the route, and the
 
 ## Apply, cancel or finish
 
-- **Apply** adds the section to the leg. It stays on the map in the color of its route level: violet for international, red for national, olive for regional and grey for local routes. You can then pick the next route for the same leg.
+- **Apply** adds the section to the leg. It stays on the map in the color of its route level: violet for international, red for national, olive for regional and grey for local routes, and it appears in the leg's list of sections in the waypoint list. You can then pick the next route for the same leg.
 - **Cancel** or **Escape** drops the section you are marking; the leg's applied sections stay.
 - **Done**, or **Escape** when no section is being marked, ends defining the leg.
 
 Clicking another route while marking a section drops the unapplied section and picks the new route instead. **Apply** is not possible while both handles sit on the same spot.
 
 Applied sections are part of your tour: they are saved in the browser and in the tour file, and they are shown again when you open TourPlaner or import the tour.
+
+## See and remove sections
+
+A leg can follow several routes one after the other. Below **Define leg**, the waypoint list shows how many sections the leg has, for example *▸ 2 sections*. Click it to show the sections in the order you applied them, each with a dot in the color of its route level; click it again to hide them. The lists are hidden when you open TourPlaner, and a leg's list opens by itself when you apply a section to it.
+
+![The leg Zürich → Bern with its list of sections open and the Aare-Route highlighted on the map](images/legs-section-list.png)
+
+*Pointing at the Aare-Route in the list highlights it on the map.*
+
+- Point at a section in the list to highlight it on the map.
+- Click **×** next to a section to remove it from the leg. When the last section is removed, the list disappears.
 
 ## When sections are removed
 

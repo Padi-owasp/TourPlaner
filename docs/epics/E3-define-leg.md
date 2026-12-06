@@ -16,7 +16,7 @@ As a rider I want to pick a section of an official route on the map so that my l
 
 ## S3.2 Several sections per leg
 
-Status: open
+Status: done
 
 As a rider I want to see and manage all sections of a leg so that I can combine several routes.
 

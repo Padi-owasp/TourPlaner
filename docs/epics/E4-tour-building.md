@@ -33,13 +33,13 @@ As a rider I want to change how a leg is routed.
 - allows selecting new/different official routes or drwaing a gap that should be calculated
 - recalculates the leg based on the new selection
 
-## S4.4 Reorder and remove routes
+## S4.4 Reorder routes
 
 Status: open
 
-As a rider I want to change the order of selected routes or drop one so that I can try alternatives.
+As a rider I want to change the order of selected routes so that I can try alternatives.
 
-- Reorder or remove; the leg is rebuilt
+- Reorder; the leg is rebuilt
 
 ## S4.5 Tour summary
 
