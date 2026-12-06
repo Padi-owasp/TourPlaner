@@ -1,3 +1,4 @@
+import type { Section } from '../plan/section';
 import type { LegMode, LegModeState } from '../route/legMode';
 
 /** The bar's element; `refresh` shows the editor's current state again, e.g. after a handle was dragged. */
@@ -26,13 +27,16 @@ export function createLegModeBar(mode: LegMode, nameOf: (id: string) => string):
   const render = (state: LegModeState): void => {
     element.hidden = state.kind === 'off';
     if (state.kind === 'off') return;
-    title.textContent = `Define leg ${nameOf(state.from)} \u2192 ${nameOf(state.to)}`;
     const editing = state.kind === 'editing';
-    apply.hidden = cancel.hidden = !editing;
-    done.hidden = editing;
+    const replacing = state.kind === 'picking' ? undefined : state.replacing;
+    title.textContent = replacing
+      ? `Edit section ${label(replacing.section)}`
+      : `Define leg ${nameOf(state.from)} \u2192 ${nameOf(state.to)}`;
+    apply.hidden = !editing;
+    cancel.hidden = !editing && !replacing;
+    done.hidden = editing || replacing !== undefined;
     if (state.kind === 'editing') {
-      const { ref, name } = state.editor.section();
-      detail.textContent = ref ? `${ref} ${name}` : name;
+      detail.textContent = replacing ? 'Drag the handles to change the start and end.' : label(state.editor.section());
       apply.disabled = !state.editor.canApply();
     } else {
       detail.textContent = state.kind === 'loading' ? `Loading ${state.name}\u2026` : 'Click a route on the map.';
@@ -49,4 +53,9 @@ function button(label: string, onClick: () => void): HTMLButtonElement {
   element.textContent = label;
   element.addEventListener('click', onClick);
   return element;
+}
+
+/** The section's ref and name, or just its name. */
+function label({ ref, name }: Pick<Section, 'ref' | 'name'>): string {
+  return ref ? `${ref} ${name}` : name;
 }

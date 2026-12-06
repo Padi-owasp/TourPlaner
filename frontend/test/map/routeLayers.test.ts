@@ -53,6 +53,34 @@ describe('routeFeatures', () => {
     expect(routeFeatures({ stops: [] }, { kind: 'off' }).sections.features).toEqual([]);
   });
 
+  it('hides the section being replaced', () => {
+    const kept: Section = { ...section, line: [at(200, 0), at(300, 0)] };
+    const replaced: Section = { ...section, line: [at(400, 0), at(500, 0)] };
+    const other: Section = { ...section, line: [at(600, 0), at(700, 0)] };
+    const thun: Waypoint = { ...pendingWaypoint(position(2000, 0)), name: 'Thun' };
+    const twoLegs: Plan = {
+      start: zurich,
+      stops: [bern],
+      destination: thun,
+      legs: [
+        { from: zurich.id, to: bern.id, sections: [kept, replaced] },
+        { from: bern.id, to: thun.id, sections: [other, replaced] },
+      ],
+    };
+    const replacing = { index: 1, section: replaced, back: 'off' as const };
+    const ref = { from: zurich.id, to: bern.id, index: 1 };
+    const lines = (features: ReturnType<typeof routeFeatures>['sections']) => features.features.map((f) => f.geometry.coordinates);
+
+    for (const state of [
+      { ...editing, replacing },
+      { kind: 'loading', from: zurich.id, to: bern.id, name: 'Aare-Route', replacing } satisfies LegModeState,
+    ]) {
+      const drawn = routeFeatures(twoLegs, state, ref);
+      expect(lines(drawn.sections)).toEqual([kept, other, replaced].map((s) => s.line.map((p) => [...p])));
+      expect(drawn.highlight.features).toEqual([]);
+    }
+  });
+
   it('draws the route and the section only while editing', () => {
     const picking = routeFeatures(plan, { kind: 'picking', from: zurich.id, to: bern.id });
     const edited = routeFeatures(plan, editing);

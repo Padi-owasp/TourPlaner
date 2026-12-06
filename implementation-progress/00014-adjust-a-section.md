@@ -113,13 +113,13 @@
 - Consumes: `Replacing` on `LegModeState` (Task 2).
 - Produces: bar title, detail and buttons per Global Constraints while `replacing` is set; `routeFeatures` leaves the replaced section (by identity) out of `sections` and `highlight` while the state carries `replacing` (small private helper; keep `routeLayers.ts` around its current size).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `legModeBar.test.ts` (it drives a real `createLegMode`; lift its `store` out of `beforeEach`, add a section and call `mode.edit`): `names the edited section` — while loading: title `Edit section 8 Aare-Route`, detail `Loading Aare-Route…` (the section's `name`, like the existing loading text), only Cancel shown; while editing: detail `Drag the handles to change the start and end.`, Apply and Cancel shown, Done hidden; a section without ref → `Edit section Jura-Route`.
   - `routeLayers.test.ts` `hides the section being replaced`: two legs, the second section of one leg being replaced (state `editing` with `replacing.section` = that object) → `sections.features` has all others; with `highlighted` pointing at it → `highlight.features` empty; same for `loading` with `replacing`.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: show the section edit in the bar and on the map`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: show the section edit in the bar and on the map`.
 
 ### Task 4: Edit button in the section list
 
