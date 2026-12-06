@@ -78,4 +78,8 @@ describe('sectionEditor', () => {
     expect(metres(section.line[0], at(100, 0))).toBeLessThan(1);
     expect(metres(section.line[2], at(900, 0))).toBeLessThan(1);
   });
+
+  it('tells the route it edits', () => {
+    expect(createSectionEditor(straight, position(100, 0), position(900, 0)).route()).toBe(straight);
+  });
 });

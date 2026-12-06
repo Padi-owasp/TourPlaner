@@ -6,6 +6,8 @@ import { createRouteNetwork, type RoutePoint } from './routeNetwork';
 
 /** Handles the two handles the rider drags along a route to choose a section of it for a leg. */
 export interface SectionEditor {
+  /** The route the section is chosen on. */
+  route(): RouteData;
   /** The handle where the section starts. */
   start(): RoutePoint;
   /** The handle where the section ends; always on the start handle's part of the route. */
@@ -35,6 +37,7 @@ export function createSectionEditor(route: RouteData, from: Position, to: Positi
   const line = (): LngLat[] => network.path(start, end);
 
   return {
+    route: () => route,
     start: () => start,
     end: () => end,
     moveStart(position) {

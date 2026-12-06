@@ -498,3 +498,43 @@ button:focus-visible {
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+#map > .leg-mode-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 2;
+  min-width: 260px;
+  max-width: calc(100% - 120px);
+  margin: 0;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+}
+
+.section-handle {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 3px solid var(--night-blue);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+  cursor: grab;
+}
+
+.section-handle--end {
+  background: var(--night-blue);
+}
+
+.map-hint {
+  position: absolute;
+  z-index: 3;
+  padding: 4px 8px;
+  transform: translate(-50%, calc(-100% - 10px));
+  border-radius: 4px;
+  background: var(--night-blue);
+  color: white;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}

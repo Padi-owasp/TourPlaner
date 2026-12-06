@@ -119,7 +119,7 @@
   - `loadsRouteLines`: details for 9001 → 200, `lines.size() == 2`, first point of a line within 1e-4 of Zürich or Bern.
   - `unknownRouteIs404`, `nonNumericIdIs400`.
   - `routeIsCached`: load `relation/9004` (used by no other test) twice → after `reset`, the fake saw exactly one details request.
-- [ ] **Step 2: Run** `./gradlew build` → the new tests fail.
+- [x] **Step 2: Run** `./gradlew build` → the new tests fail.
 - [x] **Step 3: Implement** resource, producer, mappers.
 - [x] **Step 4: Run** `./gradlew build` → passes.
 - [x] **Step 5: Commit** `feat: route endpoint`.
@@ -246,11 +246,12 @@
   - `sectionHandles.ts`: `createSectionHandles(addMarker: (role: 'start' | 'end', at: LngLat, onDrag: (to: Position) => void, onDragEnd: (to: Position) => void) => HandleMarker, mode: LegMode, onSectionChange: () => void)` with `HandleMarker = { setAt(at: LngLat): void; remove(): void }`. Markers (class `section-handle`, `aria-label` `Section start` / `Section end`) exist only in `editing`. While dragging, at most once per animation frame: `editor.moveStart/moveEnd(to)`, marker set to the snapped point, `onSectionChange()` (the layers redraw, so the section follows the pointer). Drag end does the same once more.
   - `main.ts`: a map click whose target is inside `.waypoint-pin` or `.section-handle` is ignored; otherwise it goes to `legMode.click(box, point)` while the mode is not `off`, else to the waypoint menu; the box spans `CLICK_TOLERANCE_PX` around the click (`map.unproject`). A document `keydown` Escape calls `legMode.escape()` only when the mode is on, the event is not `defaultPrevented` and its target is not an input, menu or dialog. The hint is a short-lived element at the click (2 s).
 
-- [ ] **Step 1: Write the failing tests:** choice menu — order and text of entries, choosing resolves the route, Escape resolves `undefined` and is `defaultPrevented`; `routeFeatures` — one sections feature per applied section with its `level`, none for a plan without legs, `route`/`section` empty unless editing, `leg` a two-point line in picking and editing; `syncRouteLayers` (fake map) — updates the sources and `data-sections` when the store or the mode changes; handles — `shows two handles while editing`, `removes them outside editing`, `moves the section while dragging` (`onDrag` → `editor.end()` changed, `onSectionChange` called, marker at the snapped point).
-- [ ] **Step 2: Run** `npm test` → fails.
-- [ ] **Step 3: Implement**; wire `main.ts` (`MapLibre Marker` with `draggable: true` for the handles).
-- [ ] **Step 4: Run** `npm test` and `npm run build` → pass.
-- [ ] **Step 5: Commit** `feat: define legs on the map`.
+- Implementation notes: `routeFeatures(plan, state)` takes the edited route and section from the editor (new `SectionEditor.route()`), so `syncRouteLayers(map, store, mode)` needs no line callback. `createSectionHandles` takes an optional `frame` scheduler (default `requestAnimationFrame`) so tests control the frames. Menu keys and placement shared by both menus live in `map/menuKeys.ts`; the click box is `map/clickBox.ts`, the hint `map/mapHint.ts`. The bar sits over the map (top centre).
+- [x] **Step 1: Write the failing tests:** choice menu — order and text of entries, choosing resolves the route, Escape resolves `undefined` and is `defaultPrevented`; `routeFeatures` — one sections feature per applied section with its `level`, none for a plan without legs, `route`/`section` empty unless editing, `leg` a two-point line in picking and editing; `syncRouteLayers` (fake map) — updates the sources and `data-sections` when the store or the mode changes; handles — `shows two handles while editing`, `removes them outside editing`, `moves the section while dragging` (`onDrag` → `editor.end()` changed, `onSectionChange` called, marker at the snapped point).
+- [x] **Step 2: Run** `npm test` → fails.
+- [x] **Step 3: Implement**; wire `main.ts` (`MapLibre Marker` with `draggable: true` for the handles).
+- [x] **Step 4: Run** `npm test` and `npm run build` → pass.
+- [x] **Step 5: Commit** `feat: define legs on the map`.
 
 ### Task 9: Browser tests
 
