@@ -1,3 +1,4 @@
+import { enableDragReorder } from './dragReorder';
 import { LEVEL_COLORS, type Section } from '../plan/section';
 
 /** One leg's toggle row and list of sections. */
@@ -13,11 +14,12 @@ export type LegSections = {
 /**
  * Creates the collapsible list of a leg's sections, collapsed. Pointing at an entry or focusing it
  * reports its index to `onHighlight`, leaving it reports `undefined`; its `×` button reports the index
- * to `onRemove`.
+ * to `onRemove`. Dragging an entry by its handle reports its index and the gap it is dropped in to `onMove`.
  */
 export function createLegSections(
   onRemove: (index: number) => void,
   onHighlight: (index: number | undefined) => void,
+  onMove: (index: number, gap: number) => void,
 ): LegSections {
   const element = document.createElement('div');
   element.className = 'leg-sections';
@@ -30,7 +32,10 @@ export function createLegSections(
   toggle.append(arrow, count);
   const list = document.createElement('ol');
   list.className = 'leg-sections__list';
-  element.append(toggle, list);
+  const dropLine = document.createElement('div');
+  dropLine.className = 'leg-sections__drop-line';
+  dropLine.hidden = true;
+  element.append(toggle, list, dropLine);
 
   let shown: readonly Section[] | undefined;
   let highlighted: number | undefined;
@@ -45,10 +50,20 @@ export function createLegSections(
   };
   toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
   setExpanded(false);
+  enableDragReorder(list, dropLine, { handle: '.leg-sections__handle', row: '.leg-sections__entry' }, (key, gap) => {
+    highlight(undefined);
+    onMove(Number(key), gap);
+  });
 
   const entry = (section: Section, index: number): HTMLLIElement => {
     const item = document.createElement('li');
     item.className = 'leg-sections__entry';
+    const handle = document.createElement('span');
+    handle.className = 'leg-sections__handle';
+    handle.draggable = true;
+    handle.tabIndex = -1;
+    handle.dataset.dragKey = String(index);
+    handle.innerHTML = '<span aria-hidden="true">⠿</span>';
     const dot = document.createElement('span');
     dot.className = 'leg-sections__dot';
     dot.style.backgroundColor = LEVEL_COLORS[section.level];
@@ -60,12 +75,14 @@ export function createLegSections(
     remove.className = 'leg-sections__remove';
     remove.textContent = '×';
     remove.setAttribute('aria-label', `Remove ${label.textContent}`);
+    handle.title = `Move ${label.textContent}`;
+    handle.setAttribute('aria-label', handle.title);
     remove.addEventListener('click', () => {
       toggle.focus();
       highlight(undefined);
       onRemove(index);
     });
-    item.append(dot, label, remove);
+    item.append(handle, dot, label, remove);
     item.addEventListener('mouseenter', () => highlight(index));
     item.addEventListener('mouseleave', () => highlight(undefined));
     item.addEventListener('focusin', () => highlight(index));

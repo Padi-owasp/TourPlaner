@@ -96,11 +96,11 @@ describe('createPlaceSearchField', () => {
     const first = waypointFromPlace(bern);
     store.setEnd('start', first);
     expect(handle().hidden).toBe(false);
-    expect(handle().dataset.waypointId).toBe(first.id);
+    expect(handle().dataset.dragKey).toBe(first.id);
 
     const second = waypointFromPlace(basel);
     store.setEnd('start', second);
-    expect(handle().dataset.waypointId).toBe(second.id);
+    expect(handle().dataset.dragKey).toBe(second.id);
 
     store.remove(second.id);
     expect(handle().hidden).toBe(true);

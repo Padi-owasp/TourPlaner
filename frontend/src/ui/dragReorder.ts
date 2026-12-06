@@ -7,22 +7,26 @@ export function dropGap(rows: readonly RowBox[], y: number): number {
   return index < 0 ? rows.length : index;
 }
 
-const HANDLE = '.place-search__handle';
+/** CSS selectors of the drag handles and of the row each handle moves. */
+export type DragParts = Readonly<{ handle: string; row: string }>;
 
 /**
- * Lets the rider reorder waypoints by dragging the handle of a field in the list. Only fields that
- * hold a waypoint (handle shown) count as rows. While dragging, `line` marks the gap the waypoint
- * would land in; a drop reports the waypoint id and the gap.
+ * Lets the rider reorder rows by dragging their handle. Only rows whose handle is shown count. While
+ * dragging, `line` marks the gap the row would land in; a drop reports the handle's `data-drag-key`
+ * and the gap. Drags starting at a handle of other parts are ignored.
  */
-export function enableWaypointReorder(
+export function enableDragReorder(
   list: HTMLElement,
   line: HTMLElement,
-  onMove: (id: string, gap: number) => void,
+  { handle: handleSelector, row: rowSelector }: DragParts,
+  onMove: (key: string, gap: number) => void,
 ): void {
   let dragged: string | undefined;
 
   const rows = (): HTMLElement[] =>
-    [...list.querySelectorAll<HTMLElement>(`${HANDLE}:not([hidden])`)].map((handle) => handle.closest('fieldset')!);
+    [...list.querySelectorAll<HTMLElement>(`${handleSelector}:not([hidden])`)].map(
+      (handle) => handle.closest<HTMLElement>(rowSelector)!,
+    );
   const gapAt = (y: number): { gap: number; boxes: RowBox[] } => {
     const boxes = rows().map((row) => row.getBoundingClientRect());
     return { gap: dropGap(boxes, y), boxes };
@@ -33,11 +37,11 @@ export function enableWaypointReorder(
   };
 
   list.addEventListener('dragstart', (event) => {
-    const handle = (event.target as Element).closest?.<HTMLElement>(HANDLE);
-    if (!handle?.dataset.waypointId) {
+    const handle = (event.target as Element).closest?.<HTMLElement>(handleSelector);
+    if (!handle?.dataset.dragKey) {
       return;
     }
-    dragged = handle.dataset.waypointId;
+    dragged = handle.dataset.dragKey;
     const transfer = (event as DragEvent).dataTransfer;
     transfer?.setData('text/plain', dragged);
     if (transfer) {

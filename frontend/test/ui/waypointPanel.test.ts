@@ -3,7 +3,8 @@ import type { Place } from '../../src/plan/place';
 import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
 import { waypointFromPlace } from '../../src/plan/waypoint';
 import type { Section } from '../../src/plan/section';
-import { renderWaypointPanel, type LegActions } from '../../src/ui/waypointPanel';
+import type { LegActions } from '../../src/ui/legLists';
+import { renderWaypointPanel } from '../../src/ui/waypointPanel';
 
 const place = (name: string, latitude: number, longitude: number): Place => ({
   name,
@@ -236,6 +237,62 @@ describe('renderWaypointPanel sections', () => {
     expect(lists()).toHaveLength(1);
     expect(list().hidden).toBe(false);
   });
+
+  it('keeps an open empty stop field when the focus moves to a section handle', () => {
+    const stop = waypointFromPlace(thun);
+    store.addStop(0, stop);
+    store.addSection(from, stop.id, aare);
+    panel.querySelectorAll<HTMLButtonElement>('.add-stop:not(.define-leg)')[1]!.click();
+    const handle = panel.querySelector<HTMLElement>('.leg-sections__handle')!;
+    expect(panel.querySelectorAll('fieldset')).toHaveLength(4);
+
+    handle.focus();
+
+    expect(document.activeElement).toBe(handle);
+    expect(panel.querySelectorAll('fieldset')).toHaveLength(4);
+  });
+
+  it('reorders the sections of a leg', () => {
+    store.addSection(from, to, aare);
+    store.addSection(from, to, jura);
+    const entries = [...panel.querySelectorAll('.leg-sections__entry')];
+    entries.forEach((entry, index) =>
+      vi
+        .spyOn(entry, 'getBoundingClientRect')
+        .mockReturnValue({ top: index * 50, bottom: index * 50 + 40, left: 0, right: 100 } as DOMRect),
+    );
+    const fire = (target: EventTarget, type: string, clientY = 0) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clientY', { value: clientY });
+      target.dispatchEvent(event);
+    };
+
+    fire(entries[1]!.querySelector('.leg-sections__handle')!, 'dragstart');
+    fire(list(), 'drop', 5);
+
+    expect(store.plan().legs![0].sections).toEqual([jura, aare]);
+    expect(list().hidden).toBe(false);
+  });
+
+  it('expands the lists of legs made by a split', () => {
+    const long: Section = {
+      ...aare,
+      line: [
+        [8.54, 47.37],
+        [8.0, 47.0],
+        [7.63, 46.75],
+        [7.45, 46.95],
+      ],
+    };
+    store.addSection(from, to, long);
+    toggle().click();
+    expect(list().hidden).toBe(true);
+
+    store.addStop(0, waypointFromPlace(thun));
+
+    expect(lists()).toHaveLength(2);
+    expect([...panel.querySelectorAll<HTMLElement>('.leg-sections__list')].map((l) => l.hidden)).toEqual([false, false]);
+  });
 });
 
 describe('renderWaypointPanel', () => {
@@ -416,7 +473,7 @@ describe('renderWaypointPanel', () => {
 
   it('shows a drag handle for every set waypoint in tour order, none for empty fields', async () => {
     const handles = () => [...panel.querySelectorAll<HTMLElement>('.place-search__handle')];
-    const shownIds = () => handles().filter((handle) => !handle.hidden).map((handle) => handle.dataset.waypointId);
+    const shownIds = () => handles().filter((handle) => !handle.hidden).map((handle) => handle.dataset.dragKey);
     await chooseIn('Start', 'Zürich');
     addStopButtons()[0]!.click();
     await chooseIn('Stop 1', 'Thun');

@@ -88,7 +88,7 @@ export function createPlaceSearchField(
   };
   const showButtons = (): void => {
     handle.hidden = !shown;
-    handle.dataset.waypointId = shown?.id ?? '';
+    handle.dataset.dragKey = shown?.id ?? '';
     removeButton.hidden = !shown;
     renameButton.hidden = !shown || rename.isActive();
   };

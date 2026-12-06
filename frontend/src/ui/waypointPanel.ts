@@ -1,20 +1,12 @@
 import type { Place } from '../plan/place';
 import { sectionsOf } from '../plan/plan';
-import type { EndRole, Plan, PlanStore, SectionRef } from '../plan/planStore';
+import type { EndRole, Plan, PlanStore } from '../plan/planStore';
 import { waypointFromPlace } from '../plan/waypoint';
 import { createPlaceSearchField, type PlaceSearchField, type WaypointSlot } from './placeSearchField';
-import { createLegSections, type LegSections } from './legSections';
-import { enableWaypointReorder } from './waypointReorder';
+import { enableDragReorder } from './dragReorder';
+import { createLegLists, type LegActions } from './legLists';
 
-const HANDLE = '.place-search__handle';
-
-/** What the panel can do with a leg: start defining it, and highlight one of its sections on the map. */
-export type LegActions = {
-  /** Starts defining the leg from `from` to `to`. */
-  define(from: string, to: string): void;
-  /** Highlights the section the ref points to; `undefined` ends the highlight. */
-  highlight(ref: SectionRef | undefined): void;
-};
+const HANDLE = '[data-drag-key]';
 
 /** A field of the panel with the place among the stops where a stop added in front of it goes. */
 type Row = { slot: WaypointSlot; stopIndex: number };
@@ -39,11 +31,11 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   dropLine.className = 'waypoint-panel__drop-line';
   dropLine.hidden = true;
   panel.append(title, list, dropLine);
-  enableWaypointReorder(list, dropLine, store.move);
+  enableDragReorder(list, dropLine, { handle: '.place-search__handle', row: 'fieldset' }, store.move);
 
   const fields = new Map<string, PlaceSearchField>();
   const gaps = new Map<string, Gap>();
-  const legLists = new Map<string, LegSections>();
+  const legLists = legs && createLegLists(store, legs);
   let emptyStop: { key: string; index: number } | undefined;
   let lastEmptyStop = 0;
 
@@ -128,37 +120,6 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     return field.element;
   };
 
-  /** The list of the leg's sections, created when needed and shown with the plan's sections. */
-  const legListFor = (actions: LegActions, from: string, to: string, plan: Plan, expand: boolean): HTMLElement => {
-    const key = `${from}>${to}`;
-    let list = legLists.get(key);
-    if (!list) {
-      const created = createLegSections(
-        (index) => {
-          const define = created.element.previousElementSibling?.querySelector<HTMLElement>('.define-leg');
-          store.removeSection({ from, to, index });
-          if (!legLists.has(key)) define?.focus();
-        },
-        (index) => actions.highlight(index === undefined ? undefined : { from, to, index }),
-      );
-      legLists.set(key, created);
-      list = created;
-    }
-    list.show(sectionsOf(plan, from, to), expand);
-    return list.element;
-  };
-
-  /** Drops the lists of legs that have no sections any more; that ends any highlight. */
-  const dropEmptyLegLists = (plan: Plan): void => {
-    for (const key of legLists.keys()) {
-      const [from, to] = key.split('>');
-      if (sectionsOf(plan, from, to).length === 0) {
-        legLists.delete(key);
-        legs?.highlight(undefined);
-      }
-    }
-  };
-
   /**
    * The gap in front of the row: "+ Add stop" and, between two set waypoints, "Define leg" followed
    * by the leg's list of sections, if it has any.
@@ -176,14 +137,14 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     gap.define.onclick = () => legs.define(from.id, to.id);
     gap.element.append(gap.define);
     return sectionsOf(plan, from.id, to.id).length > 0
-      ? [gap.element, legListFor(legs, from.id, to.id, plan, expand)]
+      ? [gap.element, legLists!.listFor(from.id, to.id, plan, expand)]
       : [gap.element];
   };
 
   /** Draws the panel for the current plan; with `expand`, lists of legs that got sections expand. */
   const redraw = (expand = false): void => {
     const plan = store.plan();
-    dropEmptyLegLists(plan);
+    legLists?.dropEmpty(plan);
     const wanted = rows(plan);
     const keys = new Set(wanted.map((row) => row.slot.key));
     for (const [key, field] of fields) {
@@ -205,8 +166,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   store.subscribe((_, cause) => {
     if (cause === 'load') {
       // A loaded tour starts with collapsed lists, also for legs it shares with the previous tour.
-      legLists.clear();
-      legs?.highlight(undefined);
+      legLists?.clear();
     }
     redraw(cause === 'edit');
   });

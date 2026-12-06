@@ -152,15 +152,15 @@
   - `createLegSections(onRemove, onHighlight, onMove: (index: number, gap: number) => void)`: each entry starts with `span.leg-sections__handle` (`draggable`, `tabIndex = -1`, `⠿`, `title`/`aria-label` `Move <label>`, `data-drag-key` = index); a `div.leg-sections__drop-line[hidden]` inside the element; `enableDragReorder(list, dropLine, { handle: '.leg-sections__handle', row: '.leg-sections__entry' }, (key, gap) => { highlight(undefined); onMove(Number(key), gap); })`.
   - Panel: `onMove` → `store.moveSection({ from, to, index }, gap)`; `HANDLE` becomes `[data-drag-key]` (see Global Constraints).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - Update existing tests for the new names: `placeSearchField.test.ts` (`dataset.dragKey`, lines ~99/103), `waypointPanel.test.ts` `shownIds` (~417), all `createLegSections` calls in `legSections.test.ts` (shared factory with a third callback).
   - `dragReorder.test.ts`: adapt the existing tests to `enableDragReorder` with the waypoint parts and `data-drag-key`; add `ignores drags of handles of other parts` (a section list nested in the waypoint list: a section drop does not call the waypoint `onMove` after bubbling; a waypoint drag over the section list is not taken by it, i.e. no `preventDefault` there, and still reaches the waypoint list).
   - `legSections.test.ts`: `names the drag handle after the section` (`Move 8 Aare-Route`, `Move Jura-Route`); `moves a dragged entry to the gap it is dropped in` (dispatch `dragstart` on entry 2's handle, `drop` with `clientY` above entry 0 (stub `getBoundingClientRect`) → `onMove(2, 0)` and `onHighlight` last called with `undefined`).
   - `waypointPanel.test.ts`: rewrite `drops the list of a disappeared leg` so the leg disappears by a move elsewhere (Zürich, Thun, Bern with a section on Zürich→Thun; move Zürich to the end), since adding a stop now splits; `keeps an open empty stop field when the focus moves to a section handle` (mirrors the existing waypoint-handle test); `reorders the sections of a leg` (drop entry 1 in gap 0 → the store's leg holds the sections swapped; the list stays expanded); `expands the lists of legs made by a split` (expanded list collapsed by the rider, then `addStop` into the leg → both new lists expanded).
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement** (rename with `git mv`; update imports in `waypointPanel.ts`).
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: reorder the sections of a leg`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement** (rename with `git mv`; update imports in `waypointPanel.ts`).
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: reorder the sections of a leg`.
 
 ### Task 5: Turn tour around button
 

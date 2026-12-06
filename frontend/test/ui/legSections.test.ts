@@ -26,6 +26,7 @@ function accessibleText(element: Element): string {
 describe('createLegSections', () => {
   let onRemove: ReturnType<typeof vi.fn<(index: number) => void>>;
   let onHighlight: ReturnType<typeof vi.fn<(index: number | undefined) => void>>;
+  let onMove: ReturnType<typeof vi.fn<(index: number, gap: number) => void>>;
   let sections: LegSections;
   const toggle = () => sections.element.querySelector<HTMLButtonElement>('.leg-sections__toggle')!;
   const list = () => sections.element.querySelector<HTMLElement>('.leg-sections__list')!;
@@ -38,7 +39,8 @@ describe('createLegSections', () => {
   beforeEach(() => {
     onRemove = vi.fn();
     onHighlight = vi.fn();
-    sections = createLegSections(onRemove, onHighlight);
+    onMove = vi.fn();
+    sections = createLegSections(onRemove, onHighlight, onMove);
     document.body.replaceChildren(sections.element);
   });
 
@@ -134,5 +136,37 @@ describe('createLegSections', () => {
     expect(calls.at(-2)).toBe('highlight undefined');
     expect(calls.at(-1)).toBe('remove 0');
     expect(document.activeElement).toBe(toggle());
+  });
+
+  it('names the drag handle after the section', () => {
+    sections.show([aare, jura], false);
+    const handles = [...sections.element.querySelectorAll<HTMLElement>('.leg-sections__handle')];
+    expect(handles.map((handle) => handle.getAttribute('aria-label'))).toEqual(['Move 8 Aare-Route', 'Move Jura-Route']);
+    expect(handles.map((handle) => handle.title)).toEqual(['Move 8 Aare-Route', 'Move Jura-Route']);
+    expect(handles.map((handle) => handle.dataset.dragKey)).toEqual(['0', '1']);
+    expect(handles[0]!.draggable).toBe(true);
+    expect(handles[0]!.tabIndex).toBe(-1);
+  });
+
+  it('moves a dragged entry to the gap it is dropped in', () => {
+    sections.show([aare, jura, rhone], true);
+    entries().forEach((entry, index) =>
+      vi
+        .spyOn(entry, 'getBoundingClientRect')
+        .mockReturnValue({ top: index * 50, bottom: index * 50 + 40, left: 0, right: 100 } as DOMRect),
+    );
+    const fire = (target: EventTarget, type: string, clientY = 0): void => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clientY', { value: clientY });
+      target.dispatchEvent(event);
+    };
+
+    fire(entries()[2]!.querySelector('.leg-sections__handle')!, 'dragstart');
+    fire(list(), 'dragover', 5);
+    expect(sections.element.querySelector<HTMLElement>('.leg-sections__drop-line')!.hidden).toBe(false);
+    fire(list(), 'drop', 5);
+
+    expect(onMove).toHaveBeenCalledWith(2, 0);
+    expect(onHighlight).toHaveBeenLastCalledWith(undefined);
   });
 });
