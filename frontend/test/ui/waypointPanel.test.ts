@@ -3,7 +3,8 @@ import type { Place } from '../../src/plan/place';
 import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
 import { waypointFromPlace } from '../../src/plan/waypoint';
 import type { Section } from '../../src/plan/section';
-import { renderWaypointPanel, type LegActions } from '../../src/ui/waypointPanel';
+import type { LegActions } from '../../src/ui/legLists';
+import { renderWaypointPanel } from '../../src/ui/waypointPanel';
 
 const place = (name: string, latitude: number, longitude: number): Place => ({
   name,
@@ -41,6 +42,7 @@ describe('renderWaypointPanel Define leg', () => {
     panel = renderWaypointPanel(store, async (query) => [zurich, bern].filter((p) => p.name === query), {
       define: onDefineLeg,
       highlight: () => {},
+      edit: () => {},
     });
     document.body.replaceChildren(panel);
   });
@@ -113,6 +115,7 @@ describe('renderWaypointPanel sections', () => {
   const jura = section('relation/2', 'Jura-Route');
   let store: PlanStore;
   let highlight: ReturnType<typeof vi.fn<LegActions['highlight']>>;
+  let edit: ReturnType<typeof vi.fn<LegActions['edit']>>;
   let panel: HTMLElement;
   let from: string;
   let to: string;
@@ -121,7 +124,7 @@ describe('renderWaypointPanel sections', () => {
   const list = () => panel.querySelector<HTMLElement>('.leg-sections__list')!;
   const removeButton = (name: string) => panel.querySelector<HTMLButtonElement>(`[aria-label="Remove ${name}"]`)!;
   const render = () => {
-    panel = renderWaypointPanel(store, async () => [], { define: () => {}, highlight });
+    panel = renderWaypointPanel(store, async () => [], { define: () => {}, highlight, edit });
     const elsewhere = document.createElement('button');
     elsewhere.id = 'outside';
     document.body.replaceChildren(panel, elsewhere);
@@ -134,6 +137,7 @@ describe('renderWaypointPanel sections', () => {
     from = store.plan().start!.id;
     to = store.plan().destination!.id;
     highlight = vi.fn();
+    edit = vi.fn();
     render();
   });
 
@@ -211,6 +215,14 @@ describe('renderWaypointPanel sections', () => {
     expect(highlight).toHaveBeenLastCalledWith({ from, to, index: 1 });
   });
 
+  it('tells the section to edit', () => {
+    store.addSection(from, to, aare);
+
+    panel.querySelector<HTMLButtonElement>('[aria-label="Edit 8 Aare-Route"]')!.click();
+
+    expect(edit).toHaveBeenCalledWith({ from, to, index: 0 });
+  });
+
   it('hides the list while an empty stop field is open', () => {
     store.addSection(from, to, aare);
     panel.querySelector<HTMLButtonElement>('.add-stop')!.click();
@@ -226,13 +238,71 @@ describe('renderWaypointPanel sections', () => {
     store.addSection(from, to, aare);
     panel.querySelector('.leg-sections__entry')!.dispatchEvent(new MouseEvent('mouseenter'));
 
-    store.addStop(0, waypointFromPlace(thun));
+    store.remove(to);
     expect(lists()).toHaveLength(0);
     expect(highlight).toHaveBeenLastCalledWith(undefined);
 
-    store.addSection(from, store.plan().stops[0].id, jura);
+    const stop = waypointFromPlace(thun);
+    store.setEnd('destination', stop);
+    store.addSection(from, stop.id, jura);
     expect(lists()).toHaveLength(1);
     expect(list().hidden).toBe(false);
+  });
+
+  it('keeps an open empty stop field when the focus moves to a section handle', () => {
+    const stop = waypointFromPlace(thun);
+    store.addStop(0, stop);
+    store.addSection(from, stop.id, aare);
+    panel.querySelectorAll<HTMLButtonElement>('.add-stop:not(.define-leg)')[1]!.click();
+    const handle = panel.querySelector<HTMLElement>('.leg-sections__handle')!;
+    expect(panel.querySelectorAll('fieldset')).toHaveLength(4);
+
+    handle.focus();
+
+    expect(document.activeElement).toBe(handle);
+    expect(panel.querySelectorAll('fieldset')).toHaveLength(4);
+  });
+
+  it('reorders the sections of a leg', () => {
+    store.addSection(from, to, aare);
+    store.addSection(from, to, jura);
+    const entries = [...panel.querySelectorAll('.leg-sections__entry')];
+    entries.forEach((entry, index) =>
+      vi
+        .spyOn(entry, 'getBoundingClientRect')
+        .mockReturnValue({ top: index * 50, bottom: index * 50 + 40, left: 0, right: 100 } as DOMRect),
+    );
+    const fire = (target: EventTarget, type: string, clientY = 0) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clientY', { value: clientY });
+      target.dispatchEvent(event);
+    };
+
+    fire(entries[1]!.querySelector('.leg-sections__handle')!, 'dragstart');
+    fire(list(), 'drop', 5);
+
+    expect(store.plan().legs![0].sections).toEqual([jura, aare]);
+    expect(list().hidden).toBe(false);
+  });
+
+  it('expands the lists of legs made by a split', () => {
+    const long: Section = {
+      ...aare,
+      line: [
+        [8.54, 47.37],
+        [8.0, 47.0],
+        [7.63, 46.75],
+        [7.45, 46.95],
+      ],
+    };
+    store.addSection(from, to, long);
+    toggle().click();
+    expect(list().hidden).toBe(true);
+
+    store.addStop(0, waypointFromPlace(thun));
+
+    expect(lists()).toHaveLength(2);
+    expect([...panel.querySelectorAll<HTMLElement>('.leg-sections__list')].map((l) => l.hidden)).toEqual([false, false]);
   });
 });
 
@@ -414,7 +484,7 @@ describe('renderWaypointPanel', () => {
 
   it('shows a drag handle for every set waypoint in tour order, none for empty fields', async () => {
     const handles = () => [...panel.querySelectorAll<HTMLElement>('.place-search__handle')];
-    const shownIds = () => handles().filter((handle) => !handle.hidden).map((handle) => handle.dataset.waypointId);
+    const shownIds = () => handles().filter((handle) => !handle.hidden).map((handle) => handle.dataset.dragKey);
     await chooseIn('Start', 'Zürich');
     addStopButtons()[0]!.click();
     await chooseIn('Stop 1', 'Thun');
@@ -471,5 +541,38 @@ describe('renderWaypointPanel', () => {
     handle.click();
 
     expect(groupNames()).toEqual(['Start', 'Destination']);
+  });
+
+  describe('Turn tour around', () => {
+    const turnButton = () => panel.querySelector<HTMLButtonElement>('button.add-stop.turn-around')!;
+
+    it('offers Turn tour around with two waypoints', () => {
+      expect(turnButton().textContent).toBe('Turn tour around');
+      expect(turnButton().hidden).toBe(true);
+      store.setEnd('start', waypointFromPlace(zurich));
+      expect(turnButton().hidden).toBe(true);
+      store.setEnd('destination', waypointFromPlace(bern));
+      expect(turnButton().hidden).toBe(false);
+      store.remove(store.plan().destination!.id);
+      expect(turnButton().hidden).toBe(true);
+    });
+
+    it('turns the tour around', () => {
+      store.setEnd('start', waypointFromPlace(zurich));
+      store.setEnd('destination', waypointFromPlace(bern));
+      store.addStop(0, waypointFromPlace(thun));
+
+      turnButton().click();
+
+      expect(input('Start').value).toBe('Bern');
+      expect(input('Stop 1').value).toBe('Thun');
+      expect(input('Destination').value).toBe('Zürich');
+    });
+
+    it('keeps the focus when Turn tour around is pressed', () => {
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      turnButton().dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    });
   });
 });

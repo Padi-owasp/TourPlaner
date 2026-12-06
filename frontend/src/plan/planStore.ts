@@ -1,8 +1,9 @@
 import { findWaypoint, sectionsOf, withEnds, type EndRole, type Plan, type SectionRef } from './plan';
 import type { Waypoint } from './waypoint';
-import { keepNeighbourLegs, withSection, withoutSection } from './legs';
+import { withJoinedLeg, withReversedLegs, withSplitLeg } from './legChanges';
+import { keepNeighbourLegs, withMovedSection, withReplacedSection, withSection, withoutSection } from './legs';
 import type { Section } from './section';
-import { moveWaypoint, withoutWaypoint } from './waypointOrder';
+import { moveWaypoint, reversedTour, withoutWaypoint } from './waypointOrder';
 
 export { findWaypoint, waypointsInOrder, type EndRole, type Leg, type Plan, type SectionRef } from './plan';
 
@@ -21,7 +22,7 @@ export interface PlanStore {
   plan(): Plan;
   /** Sets the waypoint for the end, replacing any previous one. */
   setEnd(role: EndRole, waypoint: Waypoint): void;
-  /** Inserts the stop at the index of the stop list. */
+  /** Inserts the stop at the index of the stop list; a leg running past it is split at the stop. */
   addStop(index: number, waypoint: Waypoint): void;
   /** Puts the waypoint into the slot of the waypoint with the id; it keeps that id. */
   replace(id: string, waypoint: Waypoint): void;
@@ -29,15 +30,28 @@ export interface PlanStore {
   update(id: string, change: WaypointChange): void;
   /**
    * Moves the waypoint in front of the waypoint at `gap` in tour order; roles follow the new order
-   * (see `moveWaypoint`). Notifies nobody if nothing changes.
+   * (see `moveWaypoint`). Legs that now run against the tour are reversed, legs whose waypoints are
+   * no longer neighbours are dropped. Notifies nobody if nothing changes.
    */
   move(id: string, gap: number): void;
   /** Appends the section to the leg between the two waypoints; ignored unless `to` directly follows `from`. */
   addSection(from: string, to: string, section: Section): void;
   /** Removes the section the ref points to; an unknown section is ignored. */
   removeSection(ref: SectionRef): void;
-  /** Removes the waypoint; a removed start or destination is replaced by the first or last stop. */
+  /**
+   * Removes the waypoint; a removed start or destination is replaced by the first or last stop. The
+   * legs on both sides of a removed stop are joined into one; the legs of a removed end are dropped.
+   */
   remove(id: string): void;
+  /** Turns the tour around: waypoints in reverse order, legs reversed with them. Ignored with fewer than two waypoints. */
+  turnAround(): void;
+  /**
+   * Moves the section the ref points to in front of the section at `gap` in its leg (`gap` equal to
+   * the number of sections moves it to the end). Notifies nobody if nothing changes.
+   */
+  moveSection(ref: SectionRef, gap: number): void;
+  /** Replaces the section the ref points to, keeping its place in the leg; an unknown section is ignored. */
+  replaceSection(ref: SectionRef, section: Section): void;
   /** Replaces the whole plan, e.g. with one read from a tour file; tells it as a load. */
   load(plan: Plan): void;
   /** Registers a listener for plan changes and their cause; returns a function that unregisters it. */
@@ -71,10 +85,11 @@ export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
   return {
     plan: () => plan,
     setEnd: (role, waypoint) => publish({ ...plan, [role]: waypoint }),
-    addStop: (index, waypoint) => publish({ ...plan, stops: plan.stops.toSpliced(index, 0, waypoint) }),
+    addStop: (index, waypoint) =>
+      publish(withSplitLeg({ ...plan, stops: plan.stops.toSpliced(index, 0, waypoint) }, waypoint.id)),
     replace: (id, waypoint) => mapWaypoint(id, () => ({ ...waypoint, id })),
     update: (id, change) => mapWaypoint(id, (waypoint) => changed(waypoint, change)),
-    move: (id, gap) => publish(moveWaypoint(plan, id, gap)),
+    move: (id, gap) => publish(withReversedLegs(moveWaypoint(plan, id, gap))),
     addSection: (from, to, section) => {
       const next = keepNeighbourLegs(withSection(plan, from, to, section));
       if (sectionsOf(next, from, to).length > 0) {
@@ -82,7 +97,10 @@ export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
       }
     },
     removeSection: (ref) => publish(withoutSection(plan, ref)),
-    remove: (id) => publish(withoutWaypoint(plan, id)),
+    remove: (id) => publish(withoutWaypoint(withJoinedLeg(plan, id), id)),
+    turnAround: () => publish(withReversedLegs(reversedTour(plan))),
+    moveSection: (ref, gap) => publish(withMovedSection(plan, ref, gap)),
+    replaceSection: (ref, section) => publish(withReplacedSection(plan, ref, section)),
     load: (next) => publish(next, 'load'),
     subscribe: (listener) => {
       listeners.add(listener);

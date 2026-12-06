@@ -472,6 +472,7 @@ button:focus-visible {
 }
 
 .leg-sections {
+  position: relative;
   margin: 0 0 0.25rem 1rem;
   font-size: 0.8rem;
 }
@@ -513,6 +514,27 @@ button:focus-visible {
   background: var(--paper);
 }
 
+.leg-sections__handle {
+  flex: none;
+  cursor: grab;
+  color: var(--night-blue);
+  user-select: none;
+}
+
+.leg-sections__drop-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--lake-blue);
+  pointer-events: none;
+}
+
+.leg-sections__drop-line[hidden] {
+  display: none;
+}
+
 .leg-sections__dot {
   flex: none;
   width: 0.6rem;
@@ -529,6 +551,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.leg-sections__edit,
 .leg-sections__remove {
   flex: none;
   padding: 0 0.3rem;
@@ -543,6 +566,10 @@ button:focus-visible {
 
 .leg-sections__remove:hover {
   color: #c1121f;
+}
+
+.leg-sections__edit:hover {
+  color: var(--lake-blue);
 }
 
 .leg-mode-bar {
@@ -611,4 +638,12 @@ button:focus-visible {
   font-size: 0.85rem;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.waypoint-panel .turn-around {
+  margin-top: 0.5rem;
+}
+
+.turn-around[hidden] {
+  display: none;
 }

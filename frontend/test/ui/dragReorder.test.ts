@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { dropGap, enableWaypointReorder } from '../../src/ui/waypointReorder';
+import { dropGap, enableDragReorder } from '../../src/ui/dragReorder';
+
+const WAYPOINT_PARTS = { handle: '.place-search__handle', row: 'fieldset' };
 
 const ROWS = [
   { top: 0, bottom: 40 },
@@ -22,7 +24,7 @@ describe('dropGap', () => {
   });
 });
 
-describe('enableWaypointReorder', () => {
+describe('enableDragReorder', () => {
   let list: HTMLElement;
   let line: HTMLElement;
   let onMove: ReturnType<typeof vi.fn<(id: string, gap: number) => void>>;
@@ -33,7 +35,7 @@ describe('enableWaypointReorder', () => {
     const handle = document.createElement('span');
     handle.className = 'place-search__handle';
     handle.hidden = !id;
-    handle.dataset.waypointId = id ?? '';
+    handle.dataset.dragKey = id ?? '';
     field.append(handle);
     vi.spyOn(field, 'getBoundingClientRect').mockReturnValue({ ...row, left: 0, right: 100 } as DOMRect);
     list.append(field);
@@ -53,7 +55,7 @@ describe('enableWaypointReorder', () => {
     line.hidden = true;
     document.body.replaceChildren(list, line);
     onMove = vi.fn();
-    enableWaypointReorder(list, line, onMove);
+    enableDragReorder(list, line, WAYPOINT_PARTS, onMove);
   });
 
   it('moves the dragged waypoint to the gap it is dropped in', () => {
@@ -115,5 +117,35 @@ describe('enableWaypointReorder', () => {
     expect(over.defaultPrevented).toBe(false);
     expect(line.hidden).toBe(true);
     expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('ignores drags of handles of other parts', () => {
+    const own = addField(ROWS[0]!, 'wp-a');
+    const sections = document.createElement('ol');
+    const entry = document.createElement('li');
+    const sectionHandle = document.createElement('span');
+    sectionHandle.className = 'leg-sections__handle';
+    sectionHandle.dataset.dragKey = '0';
+    entry.append(sectionHandle);
+    vi.spyOn(entry, 'getBoundingClientRect').mockReturnValue({ ...ROWS[1]!, left: 0, right: 100 } as DOMRect);
+    sections.append(entry);
+    list.append(sections);
+    const sectionLine = document.createElement('div');
+    sectionLine.hidden = true;
+    const onSectionMove = vi.fn();
+    enableDragReorder(sections, sectionLine, { handle: '.leg-sections__handle', row: 'li' }, onSectionMove);
+
+    fire(sectionHandle, 'dragstart');
+    fire(sections, 'drop', 10);
+    expect(onSectionMove).toHaveBeenCalledWith('0', 0);
+    expect(onMove).not.toHaveBeenCalled();
+
+    fire(own, 'dragstart');
+    fire(sections, 'dragover', 10);
+    expect(sectionLine.hidden).toBe(true);
+    expect(line.hidden).toBe(false);
+    fire(list, 'drop', 10);
+    expect(onMove).toHaveBeenCalledWith('wp-a', 0);
+    expect(onSectionMove).toHaveBeenCalledTimes(1);
   });
 });

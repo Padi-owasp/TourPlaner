@@ -32,11 +32,39 @@ export function withSection(plan: Plan, from: string, to: string, section: Secti
  * Returns the plan without the section the ref points to; the same plan if there is no such section.
  * An emptied leg stays until {@link keepNeighbourLegs} drops it.
  */
-export function withoutSection(plan: Plan, { from, to, index }: SectionRef): Plan {
+export function withoutSection(plan: Plan, ref: SectionRef): Plan {
+  return withLegSections(plan, ref, (sections) => sections.toSpliced(ref.index, 1));
+}
+
+/**
+ * Moves the section in front of the section at `gap` (`gap` equal to the number of sections moves it
+ * to the end). Returns the same plan if there is no such section or it stays where it is.
+ */
+export function withMovedSection(plan: Plan, ref: SectionRef, gap: number): Plan {
+  const { index } = ref;
+  if (gap === index || gap === index + 1) {
+    return plan;
+  }
+  return withLegSections(plan, ref, (sections) =>
+    sections.toSpliced(index, 1).toSpliced(gap > index ? gap - 1 : gap, 0, sections[index]!),
+  );
+}
+
+/** Returns the plan with the section the ref points to replaced; the same plan if there is no such section. */
+export function withReplacedSection(plan: Plan, ref: SectionRef, section: Section): Plan {
+  return withLegSections(plan, ref, (sections) => sections.with(ref.index, section));
+}
+
+/** Changes the sections of the ref's leg if the ref points to a section; otherwise returns the same plan. */
+function withLegSections(
+  plan: Plan,
+  { from, to, index }: SectionRef,
+  change: (sections: readonly Section[]) => readonly Section[],
+): Plan {
   const leg = plan.legs?.find((candidate) => candidate.from === from && candidate.to === to);
   if (!leg || index < 0 || index >= leg.sections.length) {
     return plan;
   }
-  const shortened: Leg = { ...leg, sections: leg.sections.toSpliced(index, 1) };
-  return { ...plan, legs: plan.legs!.map((candidate) => (candidate === leg ? shortened : candidate)) };
+  const changed: Leg = { ...leg, sections: change(leg.sections) };
+  return { ...plan, legs: plan.legs!.map((candidate) => (candidate === leg ? changed : candidate)) };
 }

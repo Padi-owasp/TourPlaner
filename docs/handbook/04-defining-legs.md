@@ -47,20 +47,43 @@ Clicking another route while marking a section drops the unapplied section and p
 
 Applied sections are part of your tour: they are saved in the browser and in the tour file, and they are shown again when you open TourPlaner or import the tour.
 
-## See and remove sections
+## See, reorder and remove sections
 
-A leg can follow several routes one after the other. Below **Define leg**, the waypoint list shows how many sections the leg has, for example *▸ 2 sections*. Click it to show the sections in the order you applied them, each with a dot in the color of its route level; click it again to hide them. The lists are hidden when you open TourPlaner, and a leg's list opens by itself when you apply a section to it.
+A leg can follow several routes one after the other. Below **Define leg**, the waypoint list shows how many sections the leg has, for example *▸ 2 sections*. Click it to show the sections in the order you ride them, each with a dot in the color of its route level; click it again to hide them. The lists are hidden when you open TourPlaner, and a leg's list opens by itself when it gets new sections, for example when you apply one or add a stop.
 
 ![The leg Zürich → Bern with its list of sections open and the Aare-Route highlighted on the map](images/legs-section-list.png)
 
 *Pointing at the Aare-Route in the list highlights it on the map.*
 
 - Point at a section in the list to highlight it on the map.
+- Drag a section by its handle **⠿** to change the order. The order of the list is the order you ride the sections.
+- Click **✎** next to a section to adjust its start and end (see below).
 - Click **×** next to a section to remove it from the leg. When the last section is removed, the list disappears.
 
-## When sections are removed
+## Adjust a section
 
-Moving a waypoint, by dragging its pin or by choosing another place in its field, keeps the sections of its legs. The sections of a leg are removed when its two waypoints no longer follow each other, for example when you add a stop between them, remove one of them or change the order of the waypoints.
+Click **✎** next to a section in the list to change where it starts or ends. The section opens on the map with its two handles at its current start and end, and the bar above the map shows *Edit section* with the route's name.
+
+![The Aare-Route opened again with its two handles, the end moved a little towards Zürich](images/legs-section-edit.png)
+
+*The section's end handle is dragged a little; Apply keeps the new end.*
+
+- Drag a handle along the route to move the start or end, also past where the section ends now.
+- **Apply** keeps the change; the section stays at its place in the list.
+- **Cancel** or **Escape** leaves the section as it was.
+- Afterwards, if you were defining a leg, you go on defining the leg of the adjusted section; otherwise the bar closes.
+- Clicking another route on the map instead picks that route as a new section and leaves the edited one unchanged.
+
+## When waypoints change
+
+Your sections follow the changes you make to the waypoints:
+
+- Moving a waypoint, by dragging its pin or by choosing another place in its field, keeps the sections of its legs.
+- Adding a stop inside a leg splits its sections between the two new legs. The section that passes the stop is cut at its point nearest to the stop. Put a leg's sections in riding order before adding a stop to it.
+- Removing a stop joins the sections of its two legs again; pieces of the same route that touch merge into one section.
+- Removing the start or destination removes the sections of its leg.
+- Turning the tour around or swapping two neighbouring waypoints keeps the sections, reversed.
+- Other moves that separate a leg's two waypoints remove its sections.
 
 ## When the tour cannot be kept in the browser
 

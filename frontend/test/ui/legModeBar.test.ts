@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPlanStore } from '../../src/plan/planStore';
+import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
 import { pendingWaypoint, type Waypoint } from '../../src/plan/waypoint';
 import { createLegMode, type LegMode } from '../../src/route/legMode';
 import type { RouteData, RouteSummary } from '../../src/route/routeData';
@@ -17,6 +17,7 @@ describe('createLegModeBar', () => {
   let mode: LegMode;
   let bar: LegModeBar;
   let load: (route: RouteData) => void;
+  let store: PlanStore;
 
   const text = () => bar.textContent;
   const button = (label: string) =>
@@ -31,7 +32,7 @@ describe('createLegModeBar', () => {
   };
 
   beforeEach(() => {
-    const store = createPlanStore();
+    store = createPlanStore();
     from = { ...pendingWaypoint(position(100, 0)), name: 'Zürich' };
     to = { ...pendingWaypoint(position(900, 0)), name: 'Bern' };
     store.setEnd('start', from);
@@ -109,5 +110,23 @@ describe('createLegModeBar', () => {
     await pick();
     button('Apply').click();
     expect(apply).toHaveBeenCalledOnce();
+  });
+
+  it('names the edited section', async () => {
+    store.addSection(from.id, to.id, { routeId: aare.id, ref: '8', name: 'Aare-Route', level: 'national', line: [at(200, 0), at(600, 0)] });
+    store.addSection(from.id, to.id, { routeId: aare.id, name: 'Jura-Route', level: 'national', line: [at(600, 0), at(800, 0)] });
+
+    mode.edit({ from: from.id, to: to.id, index: 0 });
+
+    expect(text()).toContain('Edit section 8 Aare-Route');
+    expect(text()).toContain('Loading Aare-Route…');
+    expect([visible('Done'), visible('Apply'), visible('Cancel')]).toEqual([false, false, true]);
+    load({ ...aare, lines: [line] });
+    await vi.waitFor(() => expect(mode.state().kind).toBe('editing'));
+    expect(text()).toContain('Drag the handles to change the start and end.');
+    expect([visible('Done'), visible('Apply'), visible('Cancel')]).toEqual([false, true, true]);
+
+    mode.edit({ from: from.id, to: to.id, index: 1 });
+    expect(text()).toContain('Edit section Jura-Route');
   });
 });

@@ -1,7 +1,7 @@
 import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MapLibreMap } from 'maplibre-gl';
 import type { Feature, FeatureCollection, LineString } from 'geojson';
 import { sectionsOf } from '../plan/plan';
-import { findWaypoint, type Plan, type PlanStore, type SectionRef } from '../plan/planStore';
+import { findWaypoint, type Leg, type Plan, type PlanStore, type SectionRef } from '../plan/planStore';
 import { LEVEL_COLORS, ROUTE_LEVELS, type LngLat, type RouteLevel, type Section } from '../plan/section';
 import type { LegMode, LegModeState } from '../route/legMode';
 
@@ -24,9 +24,12 @@ const SOURCES = { sections: 'route-sections', highlight: 'route-highlight', rout
 
 /** Returns what to draw for the plan's applied sections, the highlighted section and the leg mode's state. */
 export function routeFeatures(plan: Plan, state: LegModeState, highlighted?: SectionRef): RouteFeatures {
-  const sections = (plan.legs ?? []).flatMap((leg) => leg.sections.map((section) => line(section.line, section.level)));
+  const sections = (plan.legs ?? []).flatMap((leg) =>
+    leg.sections.filter((section) => !isReplaced(state, leg, section)).map((section) => line(section.line, section.level)),
+  );
   const found = highlighted && highlightedSection(plan, highlighted);
-  const drawn = { sections: collection(sections), highlight: collection(found ? [line(found.line, found.level)] : []) };
+  const drawnHighlight = found && !isReplaced(state, highlighted, found) ? found : undefined;
+  const drawn = { sections: collection(sections), highlight: collection(drawnHighlight ? [line(drawnHighlight.line, drawnHighlight.level)] : []) };
   if (state.kind === 'off') {
     return { ...drawn, route: collection([]), section: collection([]), leg: collection([]) };
   }
@@ -44,6 +47,12 @@ export function routeFeatures(plan: Plan, state: LegModeState, highlighted?: Sec
     section: collection([line(state.editor.line(), level)]),
     leg: collection(leg),
   };
+}
+
+/** Whether the section of the leg is the one the leg mode's edit replaces, so it is not drawn. */
+function isReplaced(state: LegModeState, leg: Pick<Leg, 'from' | 'to'>, section: Section): boolean {
+  if (state.kind !== 'loading' && state.kind !== 'editing') return false;
+  return state.replacing?.section === section && leg.from === state.from && leg.to === state.to;
 }
 
 /** The section the ref points to, if the plan holds it. */

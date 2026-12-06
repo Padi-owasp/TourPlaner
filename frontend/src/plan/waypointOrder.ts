@@ -41,3 +41,12 @@ function distributed(plan: Plan, order: Waypoint[]): Plan {
   const destination = plan.destination && order.pop();
   return withEnds({ ...plan, stops: order }, start, destination);
 }
+
+/**
+ * Turns the tour around: the waypoints in reverse order take the plan's slots, so set ends stay set
+ * and empty ends stay empty. Legs are untouched. Returns the same plan with fewer than two waypoints.
+ */
+export function reversedTour(plan: Plan): Plan {
+  const order = waypointsInOrder(plan);
+  return order.length < 2 ? plan : distributed(plan, order.reverse());
+}

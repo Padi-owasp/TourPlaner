@@ -23,4 +23,15 @@ describe('showMapHint', () => {
 
     expect(container.querySelector('.map-hint')).toBeNull();
   });
+
+  it('shows a hint without position in the middle', () => {
+    Object.defineProperty(container, 'clientWidth', { value: 400 });
+    Object.defineProperty(container, 'clientHeight', { value: 300 });
+
+    showMapHint(container, 'Routes are unavailable right now.');
+
+    const hint = container.querySelector<HTMLElement>('.map-hint')!;
+    expect(hint.style.left).toBe('200px');
+    expect(hint.style.top).toBe('150px');
+  });
 });

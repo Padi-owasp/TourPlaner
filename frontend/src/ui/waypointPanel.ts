@@ -1,20 +1,12 @@
 import type { Place } from '../plan/place';
-import { sectionsOf } from '../plan/plan';
-import type { EndRole, Plan, PlanStore, SectionRef } from '../plan/planStore';
+import { sectionsOf, waypointsInOrder } from '../plan/plan';
+import type { EndRole, Plan, PlanStore } from '../plan/planStore';
 import { waypointFromPlace } from '../plan/waypoint';
 import { createPlaceSearchField, type PlaceSearchField, type WaypointSlot } from './placeSearchField';
-import { createLegSections, type LegSections } from './legSections';
-import { enableWaypointReorder } from './waypointReorder';
+import { enableDragReorder } from './dragReorder';
+import { createLegLists, type LegActions } from './legLists';
 
-const HANDLE = '.place-search__handle';
-
-/** What the panel can do with a leg: start defining it, and highlight one of its sections on the map. */
-export type LegActions = {
-  /** Starts defining the leg from `from` to `to`. */
-  define(from: string, to: string): void;
-  /** Highlights the section the ref points to; `undefined` ends the highlight. */
-  highlight(ref: SectionRef | undefined): void;
-};
+const HANDLE = '[data-drag-key]';
 
 /** A field of the panel with the place among the stops where a stop added in front of it goes. */
 type Row = { slot: WaypointSlot; stopIndex: number };
@@ -24,9 +16,10 @@ type Row = { slot: WaypointSlot; stopIndex: number };
  * field, with a "+ Add stop" button between neighbours. The button opens an empty stop field that
  * exists only on the page until a place is chosen in it; it disappears when the focus leaves it.
  * When `legs` is given, a "Define leg" button is offered between two set waypoints, and below it the
- * collapsible list of the leg's sections, if it has any (see {@link createLegSections}); a list
+ * collapsible list of the leg's sections, if it has any (see {@link createLegLists}); a list
  * expands by itself when the rider's edit adds a section. Set waypoints can be dragged by their
- * handle to another place in the tour; starting a drag closes the empty stop field.
+ * handle to another place in the tour; starting a drag closes the empty stop field. Below the fields,
+ * "Turn tour around" reverses the whole tour once two waypoints are set.
  */
 export function renderWaypointPanel(store: PlanStore, search: (query: string) => Promise<Place[]>, legs?: LegActions): HTMLElement {
   const panel = document.createElement('section');
@@ -38,12 +31,13 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   const dropLine = document.createElement('div');
   dropLine.className = 'waypoint-panel__drop-line';
   dropLine.hidden = true;
-  panel.append(title, list, dropLine);
-  enableWaypointReorder(list, dropLine, store.move);
+  const turnAround = createTurnAround(store);
+  panel.append(title, list, dropLine, turnAround);
+  enableDragReorder(list, dropLine, { handle: '.place-search__handle', row: 'fieldset' }, store.move);
 
   const fields = new Map<string, PlaceSearchField>();
   const gaps = new Map<string, Gap>();
-  const legLists = new Map<string, LegSections>();
+  const legLists = legs && createLegLists(store, legs);
   let emptyStop: { key: string; index: number } | undefined;
   let lastEmptyStop = 0;
 
@@ -128,37 +122,6 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     return field.element;
   };
 
-  /** The list of the leg's sections, created when needed and shown with the plan's sections. */
-  const legListFor = (actions: LegActions, from: string, to: string, plan: Plan, expand: boolean): HTMLElement => {
-    const key = `${from}>${to}`;
-    let list = legLists.get(key);
-    if (!list) {
-      const created = createLegSections(
-        (index) => {
-          const define = created.element.previousElementSibling?.querySelector<HTMLElement>('.define-leg');
-          store.removeSection({ from, to, index });
-          if (!legLists.has(key)) define?.focus();
-        },
-        (index) => actions.highlight(index === undefined ? undefined : { from, to, index }),
-      );
-      legLists.set(key, created);
-      list = created;
-    }
-    list.show(sectionsOf(plan, from, to), expand);
-    return list.element;
-  };
-
-  /** Drops the lists of legs that have no sections any more; that ends any highlight. */
-  const dropEmptyLegLists = (plan: Plan): void => {
-    for (const key of legLists.keys()) {
-      const [from, to] = key.split('>');
-      if (sectionsOf(plan, from, to).length === 0) {
-        legLists.delete(key);
-        legs?.highlight(undefined);
-      }
-    }
-  };
-
   /**
    * The gap in front of the row: "+ Add stop" and, between two set waypoints, "Define leg" followed
    * by the leg's list of sections, if it has any.
@@ -169,21 +132,22 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     gap.add.onclick = () => openEmptyStop(row.stopIndex);
     const from = previous.slot.current(plan);
     const to = row.slot.current(plan);
-    if (!legs || !from || !to) {
+    if (!legs || !legLists || !from || !to) {
       gap.define.remove();
       return [gap.element];
     }
     gap.define.onclick = () => legs.define(from.id, to.id);
     gap.element.append(gap.define);
     return sectionsOf(plan, from.id, to.id).length > 0
-      ? [gap.element, legListFor(legs, from.id, to.id, plan, expand)]
+      ? [gap.element, legLists.listFor(from.id, to.id, plan, expand)]
       : [gap.element];
   };
 
   /** Draws the panel for the current plan; with `expand`, lists of legs that got sections expand. */
   const redraw = (expand = false): void => {
     const plan = store.plan();
-    dropEmptyLegLists(plan);
+    legLists?.dropEmpty(plan);
+    turnAround.hidden = waypointsInOrder(plan).length < 2;
     const wanted = rows(plan);
     const keys = new Set(wanted.map((row) => row.slot.key));
     for (const [key, field] of fields) {
@@ -205,8 +169,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   store.subscribe((_, cause) => {
     if (cause === 'load') {
       // A loaded tour starts with collapsed lists, also for legs it shares with the previous tour.
-      legLists.clear();
-      legs?.highlight(undefined);
+      legLists?.clear();
     }
     redraw(cause === 'edit');
   });
@@ -248,6 +211,17 @@ function endSlot(store: PlanStore, role: EndRole, label: string): WaypointSlot {
       }
     },
   };
+}
+
+/** The "Turn tour around" button; it keeps the focus where it is when pressed, like "+ Add stop". */
+function createTurnAround(store: PlanStore): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'add-stop turn-around';
+  button.textContent = 'Turn tour around';
+  button.addEventListener('mousedown', (event) => event.preventDefault());
+  button.addEventListener('click', () => store.turnAround());
+  return button;
 }
 
 /** The buttons between two rows of the panel. */
