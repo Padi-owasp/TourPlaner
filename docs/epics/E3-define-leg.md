@@ -34,3 +34,13 @@ As a rider I want my sections kept when I change waypoints so that I do not lose
 - Removing a stop merges the sections of both legs in tour order
 - Sections of a leg whose waypoints are no longer neighbours are removed; turning the tour around keeps them, reversed
 - The sections of a leg can be reordered
+
+## S3.4 Adjust a section
+
+Status: open
+
+As a rider I want to move the start and end of an applied section so that I can fine-tune a leg without picking the route again.
+
+- An edit button on each entry of the leg's section list opens the section for editing; its two handles appear at its current start and end
+- Dragging a handle moves it along the section's route, also beyond the current ends
+- 'Apply' replaces the section in place (same position in the leg's list); Escape keeps it unchanged
