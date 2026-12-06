@@ -2,12 +2,14 @@ import { sectionsOf } from '../plan/plan';
 import type { Plan, PlanStore, SectionRef } from '../plan/planStore';
 import { createLegSections, type LegSections } from './legSections';
 
-/** What the panel can do with a leg: start defining it, and highlight one of its sections on the map. */
+/** What the panel can do with a leg: start defining it, highlight one of its sections on the map, and edit one. */
 export type LegActions = {
   /** Starts defining the leg from `from` to `to`. */
   define(from: string, to: string): void;
   /** Highlights the section the ref points to; `undefined` ends the highlight. */
   highlight(ref: SectionRef | undefined): void;
+  /** Opens the section the ref points to for editing. */
+  edit(ref: SectionRef): void;
 };
 
 /** The collapsible section lists of the panel's legs, one per leg that has sections. */
@@ -20,7 +22,7 @@ export type LegLists = {
   clear(): void;
 };
 
-/** Creates the lists of leg sections whose edits go to the store and whose highlights go to `actions`. */
+/** Creates the lists of leg sections whose changes go to the store and whose highlights and edits go to `actions`. */
 export function createLegLists(store: PlanStore, actions: LegActions): LegLists {
   const lists = new Map<string, LegSections>();
   return {
@@ -28,15 +30,16 @@ export function createLegLists(store: PlanStore, actions: LegActions): LegLists 
       const key = `${from}>${to}`;
       let list = lists.get(key);
       if (!list) {
-        const created = createLegSections(
-          (index) => {
+        const created = createLegSections({
+          remove: (index) => {
             const define = created.element.previousElementSibling?.querySelector<HTMLElement>('.define-leg');
             store.removeSection({ from, to, index });
             if (!lists.has(key)) define?.focus();
           },
-          (index) => actions.highlight(index === undefined ? undefined : { from, to, index }),
-          (index, gap) => store.moveSection({ from, to, index }, gap),
-        );
+          highlight: (index) => actions.highlight(index === undefined ? undefined : { from, to, index }),
+          move: (index, gap) => store.moveSection({ from, to, index }, gap),
+          edit: (index) => actions.edit({ from, to, index }),
+        });
         lists.set(key, created);
         list = created;
       }

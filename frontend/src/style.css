@@ -551,6 +551,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.leg-sections__edit,
 .leg-sections__remove {
   flex: none;
   padding: 0 0.3rem;
@@ -565,6 +566,10 @@ button:focus-visible {
 
 .leg-sections__remove:hover {
   color: #c1121f;
+}
+
+.leg-sections__edit:hover {
+  color: var(--lake-blue);
 }
 
 .leg-mode-bar {

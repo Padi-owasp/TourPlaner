@@ -90,6 +90,7 @@ shell.sidebarContent.append(
   storageNotice.element,
   renderWaypointPanel(store, (query) => searchPlaces(query), {
     define: (from, to) => legMode.start(from, to),
+    edit: (ref) => legMode.edit(ref),
     // Called only after start-up, when the route layers exist.
     highlight: (ref) => routeLayers.highlight(ref),
   }),

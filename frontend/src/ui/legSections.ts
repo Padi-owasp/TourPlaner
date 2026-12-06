@@ -11,16 +11,24 @@ export type LegSections = {
   show(sections: readonly Section[], expandIfGrown: boolean): void;
 };
 
+/** What a leg's section list reports, each with the index of the section. */
+export type LegSectionActions = Readonly<{
+  /** The entry's `×` button was clicked. */
+  remove(index: number): void;
+  /** The entry is pointed at or focused; `undefined` when it is left. */
+  highlight(index: number | undefined): void;
+  /** The entry was dragged by its handle and dropped in front of the entry at `gap`. */
+  move(index: number, gap: number): void;
+  /** The entry's `✎` button was clicked. */
+  edit(index: number): void;
+}>;
+
 /**
- * Creates the collapsible list of a leg's sections, collapsed. Pointing at an entry or focusing it
- * reports its index to `onHighlight`, leaving it reports `undefined`; its `×` button reports the index
- * to `onRemove`. Dragging an entry by its handle reports its index and the gap it is dropped in to `onMove`.
+ * Creates the collapsible list of a leg's sections, collapsed, reporting what the rider does with an
+ * entry to `actions`. When the entries are rebuilt while the focus is inside the list, the `✎` of the
+ * entry that had the focus gets it again.
  */
-export function createLegSections(
-  onRemove: (index: number) => void,
-  onHighlight: (index: number | undefined) => void,
-  onMove: (index: number, gap: number) => void,
-): LegSections {
+export function createLegSections(actions: LegSectionActions): LegSections {
   const element = document.createElement('div');
   element.className = 'leg-sections';
   const toggle = document.createElement('button');
@@ -41,7 +49,7 @@ export function createLegSections(
   let highlighted: number | undefined;
   const highlight = (index: number | undefined): void => {
     highlighted = index;
-    onHighlight(index);
+    actions.highlight(index);
   };
   const setExpanded = (expanded: boolean): void => {
     list.hidden = !expanded;
@@ -52,9 +60,10 @@ export function createLegSections(
   setExpanded(false);
   enableDragReorder(list, dropLine, { handle: '.leg-sections__handle', row: '.leg-sections__entry' }, (key, gap) => {
     highlight(undefined);
-    onMove(Number(key), gap);
+    actions.move(Number(key), gap);
   });
 
+  const entries = (): HTMLElement[] => [...list.children] as HTMLElement[];
   const entry = (section: Section, index: number): HTMLLIElement => {
     const item = document.createElement('li');
     item.className = 'leg-sections__entry';
@@ -70,19 +79,15 @@ export function createLegSections(
     const label = document.createElement('span');
     label.className = 'leg-sections__label';
     label.textContent = section.ref ? `${section.ref} ${section.name}` : section.name;
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'leg-sections__remove';
-    remove.textContent = '×';
-    remove.setAttribute('aria-label', `Remove ${label.textContent}`);
     handle.title = `Move ${label.textContent}`;
     handle.setAttribute('aria-label', handle.title);
-    remove.addEventListener('click', () => {
+    const edit = button('leg-sections__edit', '✎', `Edit ${label.textContent}`, () => actions.edit(index));
+    const remove = button('leg-sections__remove', '×', `Remove ${label.textContent}`, () => {
       toggle.focus();
       highlight(undefined);
-      onRemove(index);
+      actions.remove(index);
     });
-    item.append(handle, dot, label, remove);
+    item.append(handle, dot, label, edit, remove);
     item.addEventListener('mouseenter', () => highlight(index));
     item.addEventListener('mouseleave', () => highlight(undefined));
     item.addEventListener('focusin', () => highlight(index));
@@ -100,7 +105,21 @@ export function createLegSections(
       if (highlighted !== undefined) highlight(undefined);
       shown = sections;
       count.textContent = sections.length === 1 ? '1 section' : `${sections.length} sections`;
+      const focused = entries().findIndex((item) => item.contains(document.activeElement));
       list.replaceChildren(...sections.map(entry));
+      if (focused >= 0) (entries()[focused]?.querySelector<HTMLElement>('.leg-sections__edit') ?? toggle).focus();
     },
   };
+}
+
+/** A button with the class and text, named for assistive technology and in its tooltip. */
+function button(className: string, text: string, name: string, onClick: () => void): HTMLButtonElement {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.className = className;
+  element.textContent = text;
+  element.title = name;
+  element.setAttribute('aria-label', name);
+  element.addEventListener('click', onClick);
+  return element;
 }

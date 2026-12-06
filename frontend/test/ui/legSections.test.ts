@@ -27,6 +27,7 @@ describe('createLegSections', () => {
   let onRemove: ReturnType<typeof vi.fn<(index: number) => void>>;
   let onHighlight: ReturnType<typeof vi.fn<(index: number | undefined) => void>>;
   let onMove: ReturnType<typeof vi.fn<(index: number, gap: number) => void>>;
+  let onEdit: ReturnType<typeof vi.fn<(index: number) => void>>;
   let sections: LegSections;
   const toggle = () => sections.element.querySelector<HTMLButtonElement>('.leg-sections__toggle')!;
   const list = () => sections.element.querySelector<HTMLElement>('.leg-sections__list')!;
@@ -40,8 +41,37 @@ describe('createLegSections', () => {
     onRemove = vi.fn();
     onHighlight = vi.fn();
     onMove = vi.fn();
-    sections = createLegSections(onRemove, onHighlight, onMove);
+    onEdit = vi.fn();
+    sections = createLegSections({ remove: onRemove, highlight: onHighlight, move: onMove, edit: onEdit });
     document.body.replaceChildren(sections.element);
+  });
+
+  const editButtons = () => [...sections.element.querySelectorAll<HTMLButtonElement>('.leg-sections__edit')];
+
+  it('names the edit button after the section', () => {
+    sections.show([aare, jura], false);
+
+    expect(editButtons().map((button) => button.getAttribute('aria-label'))).toEqual(['Edit 8 Aare-Route', 'Edit Jura-Route']);
+    expect(editButtons().map((button) => button.title)).toEqual(['Edit 8 Aare-Route', 'Edit Jura-Route']);
+    expect(editButtons()[0].textContent).toBe('✎');
+    expect(editButtons()[0].nextElementSibling).toBe(removeButton('8 Aare-Route'));
+  });
+
+  it('reports the edited section', () => {
+    sections.show([aare, jura], false);
+
+    editButtons()[1].click();
+
+    expect(onEdit).toHaveBeenCalledWith(1);
+  });
+
+  it('keeps the focus on the edited entry after a rebuild', () => {
+    sections.show([aare, jura], true);
+    editButtons()[1].focus();
+
+    sections.show([aare, { ...jura }], true);
+
+    expect(document.activeElement).toBe(editButtons()[1]);
   });
 
   it('names the number of sections', () => {

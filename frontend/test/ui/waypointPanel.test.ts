@@ -42,6 +42,7 @@ describe('renderWaypointPanel Define leg', () => {
     panel = renderWaypointPanel(store, async (query) => [zurich, bern].filter((p) => p.name === query), {
       define: onDefineLeg,
       highlight: () => {},
+      edit: () => {},
     });
     document.body.replaceChildren(panel);
   });
@@ -114,6 +115,7 @@ describe('renderWaypointPanel sections', () => {
   const jura = section('relation/2', 'Jura-Route');
   let store: PlanStore;
   let highlight: ReturnType<typeof vi.fn<LegActions['highlight']>>;
+  let edit: ReturnType<typeof vi.fn<LegActions['edit']>>;
   let panel: HTMLElement;
   let from: string;
   let to: string;
@@ -122,7 +124,7 @@ describe('renderWaypointPanel sections', () => {
   const list = () => panel.querySelector<HTMLElement>('.leg-sections__list')!;
   const removeButton = (name: string) => panel.querySelector<HTMLButtonElement>(`[aria-label="Remove ${name}"]`)!;
   const render = () => {
-    panel = renderWaypointPanel(store, async () => [], { define: () => {}, highlight });
+    panel = renderWaypointPanel(store, async () => [], { define: () => {}, highlight, edit });
     const elsewhere = document.createElement('button');
     elsewhere.id = 'outside';
     document.body.replaceChildren(panel, elsewhere);
@@ -135,6 +137,7 @@ describe('renderWaypointPanel sections', () => {
     from = store.plan().start!.id;
     to = store.plan().destination!.id;
     highlight = vi.fn();
+    edit = vi.fn();
     render();
   });
 
@@ -210,6 +213,14 @@ describe('renderWaypointPanel sections', () => {
     panel.querySelectorAll('.leg-sections__entry')[1].dispatchEvent(new MouseEvent('mouseenter'));
 
     expect(highlight).toHaveBeenLastCalledWith({ from, to, index: 1 });
+  });
+
+  it('tells the section to edit', () => {
+    store.addSection(from, to, aare);
+
+    panel.querySelector<HTMLButtonElement>('[aria-label="Edit 8 Aare-Route"]')!.click();
+
+    expect(edit).toHaveBeenCalledWith({ from, to, index: 0 });
   });
 
   it('hides the list while an empty stop field is open', () => {

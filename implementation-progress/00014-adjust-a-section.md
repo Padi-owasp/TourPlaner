@@ -144,13 +144,13 @@
   - `LegActions` gains `edit(ref: SectionRef): void`; `createLegLists` maps `edit(index)` to `actions.edit({ from, to, index })`.
   - `main.ts`: `edit: (ref) => legMode.edit(ref)`.
 
-- [ ] **Step 1: Write the failing tests** (update the `createLegSections` call in `legSections.test.ts` to the actions object, and the `LegActions` fakes in `waypointPanel.test.ts` (~lines 42-44 and 125) with an `edit` spy — `npm run build` type-checks tests; update the TSDoc of `createLegSections` and `LegActions`):
+- [x] **Step 1: Write the failing tests** (update the `createLegSections` call in `legSections.test.ts` to the actions object, and the `LegActions` fakes in `waypointPanel.test.ts` (~lines 42-44 and 125) with an `edit` spy — `npm run build` type-checks tests; update the TSDoc of `createLegSections` and `LegActions`):
   - `legSections.test.ts` `names the edit button after the section` (`Edit 8 Aare-Route`, `Edit Jura-Route`, text `✎`, before the remove button); `reports the edited section` (click entry 1's edit → `edit(1)`); `keeps the focus on the edited entry after a rebuild` (focus entry 1's ✎, `show(newArray)` with the same count → entry 1's new ✎ has focus).
   - `waypointPanel.test.ts` `tells the section to edit`: click `Edit 8 Aare-Route` → `legs.edit` called with `{ from: zurich.id, to: bern.id, index: 0 }`.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → both pass.
-- [ ] **Step 5: Commit** `feat: edit button in the section list`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → both pass.
+- [x] **Step 5: Commit** `feat: edit button in the section list`.
 
 ### Task 5: Browser tests
 
