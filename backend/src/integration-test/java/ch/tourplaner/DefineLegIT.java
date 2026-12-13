@@ -432,17 +432,18 @@ class DefineLegIT {
         assertThat(handles()).hasCount(2);
     }
 
-    /** The legs of the stored plan as JSON text. */
     /** The last point of the first leg's first section in the stored plan, as JSON. */
     private String lastSectionPoint() {
         return (String) page.evaluate(
                 "() => JSON.stringify(JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs[0].sections[0].line.at(-1))");
     }
 
+    /** The ✎ button of the applied Aare-Route section in the leg's section list. */
     private Locator editButton() {
         return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit 8 Aare-Route").setExact(true));
     }
 
+    /** The legs of the stored plan as JSON text. */
     private String legsJson() {
         return (String) page.evaluate(
                 "() => JSON.stringify(JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs)");

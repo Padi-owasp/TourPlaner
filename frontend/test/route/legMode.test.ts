@@ -579,16 +579,24 @@ describe('legMode', () => {
     });
 
     it('goes back when the route cannot be loaded', async () => {
+      const stop = pendingWaypoint(position(1500, 0));
+      const other = applied(950, 1000);
+      store.setEnd('destination', stop);
+      store.addStop(0, to);
+      store.addSection(from.id, to.id, first);
+      store.addSection(to.id, stop.id, other);
       mode.start(from.id, to.id);
       await mode.click(box, point);
       const before = mode.state();
       steps.loadRoute.mockRejectedValue(new RoutesUnavailableError());
 
-      mode.edit(ref(0));
+      mode.edit({ from: to.id, to: stop.id, index: 0 });
 
       await vi.waitFor(() => expect(steps.hint).toHaveBeenCalledWith('Routes are unavailable right now.'));
       expect(steps.hint.mock.lastCall).toHaveLength(1);
       expect(mode.state()).toBe(before);
+      expect(before.kind).toBe('editing');
+      expect(store.plan().legs!.find((leg) => leg.from === to.id)!.sections).toEqual([other]);
     });
 
     it('settles a pending route load when the edit cannot be loaded', async () => {
