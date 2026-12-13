@@ -62,7 +62,7 @@ A leg can follow several routes one after the other. Below **Define leg**, the w
 
 ## Adjust a section
 
-Click **✎** next to a section in the list to change where it starts or ends. The section opens on the map with its two handles at its current start and end, and the bar above the map shows *Edit section* with the route's name.
+Click **✎** next to a section in the list to change where it starts or ends. The section opens on the map with its two handles at its current start and end, and the bar at the top of the map shows *Edit section* with the route's name.
 
 ![The Aare-Route opened again with its two handles, the end moved a little towards Zürich](images/legs-section-edit.png)
 
