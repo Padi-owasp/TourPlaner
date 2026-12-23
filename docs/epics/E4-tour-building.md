@@ -1,43 +1,32 @@
 # E4 Tour building
 
-Join the chosen routes into one rideable tour.
+Join the legs' waypoints and sections into one rideable tour.
 
-## S4.1 Join selected routes
-
-Status: open
-
-As a rider I want my chosen routes joined into one line so that I see the tour I will actually ride.
-
-- Selecting a suggested route adds it to the leg
-- Only the used part of each route is kept, joined from the leg's start to its end
-- A leg without selected routes is routed entirely by bike routing
-- Changed waypoints rebuild the affected legs
-
-## S4.2 Fill gaps
+## S4.1 Sections meet
 
 Status: open
 
-As a rider I want gaps closed with bike-friendly paths so that the tour is continuous.
+As a rider I want neighbouring sections to connect by themselves so that I do not have to place handles precisely.
 
-- Gaps between routes are filled by bike routing
-- Gaps are found 
-    - automatically if there does not exist a selected connecting official route
-    - can be draw between two points on a selected official route in which case a route is calculated between these points.
-- Official route and gap segments look different
+- Consecutive sections whose routes cross or touch (closer than about 20 m) within about 200 m of their ends are extended or shortened along their routes to meet there
+- The first and last section is likewise extended or shortened to touch its waypoint
+- This happens whenever the leg changes; the handles show the real ends
 
-## S4.3 Modify route
+## S4.2 Rideable leg
 
-As a rider I want to change how a leg is routed.
+Status: open
 
-- Select the route of a leg using the mouse, click change routing
-- allows selecting new/different official routes or drwaing a gap that should be calculated
-- recalculates the leg based on the new selection
+As a rider I want each leg joined into one continuous line so that I see the tour I will actually ride.
 
-## S4.4 Tour summary
+- The leg runs from its start waypoint through its sections in list order to its end waypoint; every remaining gap is filled by bike routing, a leg without sections entirely
+- Official route and gap fill look different; the straight leg line is replaced by the joined line
+- Changing waypoints or sections rebuilds only the affected legs
+
+## S4.3 Tour summary
 
 Status: open
 
 As a rider I want to see distances so that I can judge the tour.
 
 - Distance per leg and total
-- Share of the tour on official routes and "bridged" gaps.
+- Share of the tour on official routes and on gap fill
