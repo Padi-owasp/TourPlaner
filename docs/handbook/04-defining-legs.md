@@ -74,6 +74,15 @@ Click **✎** next to a section in the list to change where it starts or ends. T
 - Afterwards, if you were defining a leg, you go on defining the leg of the adjusted section; otherwise the bar closes.
 - Clicking another route on the map instead picks that route as a new section and leaves the edited one unchanged.
 
+## Sections meet by themselves
+
+You do not have to place the handles exactly where two routes meet. Whenever you change a leg, TourPlaner connects its sections for you:
+
+- Where the routes of two sections in a row cross or touch close to where the first ends and the second starts (within about 200 m), both sections are extended or shortened to meet there.
+- The first section is extended or shortened to reach the leg's start if its route passes close by, and the last section likewise to reach the leg's end.
+
+Click **✎** to see a section's new ends. Your waypoints never move, and a section you are adjusting is connected only when you are finished. Where routes do not come close enough, a gap stays between the sections. An opened tour stays as it was saved until you change it.
+
 ## When waypoints change
 
 Your sections follow the changes you make to the waypoints:
