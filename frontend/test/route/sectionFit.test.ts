@@ -64,6 +64,14 @@ describe('fitLeg', () => {
     expect(end(first)[0]).toBeLessThan(at(651, 0)[0]);
   });
 
+  it('meets on a straight many kilometres long', () => {
+    const straight = route('L', [at(0, 0), at(40_000, 0)]);
+
+    const [first, second] = fit([on(straight, at(0, 0), at(19_950, 0)), on(straight, at(20_050, 0), at(40_000, 0))], [straight]);
+
+    expectNear(end(first), start(second), 1);
+  });
+
   it('cuts overlapping sections of the same route at the end of the first', () => {
     const [first, second] = fit([onA(100, 700), onA(550, 900)], [routeA]);
 

@@ -9,7 +9,8 @@ const METRES_PER_DEGREE = 111_195;
 
 /** Returns the distance between two points in metres. */
 export const metres = (a: LngLat, b: LngLat): number => distance([...a], [...b], { units: 'meters' });
-const between = (a: LngLat, b: LngLat, f: number): LngLat => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+/** Returns the point at fraction `f` of the straight line from `a` to `b`. */
+export const between = (a: LngLat, b: LngLat, f: number): LngLat => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
 
 /** Nearest point to `p` on segment a–b in a flat projection: its fraction and squared distance in degrees. */
 export function onSegment(p: LngLat, a: LngLat, b: LngLat): { fraction: number; squared: number } {

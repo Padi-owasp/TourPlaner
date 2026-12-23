@@ -123,6 +123,12 @@ describe('routeNetwork', () => {
     expect(point.segment).toBeGreaterThan(49_990);
   });
 
+  it('snaps onto the straight line of a segment many kilometres long', () => {
+    const network = createRouteNetwork([[at(0, 0), at(40_000, 0)]]);
+
+    expect(metres(network.snap(position(20_000, 0)).at, at(20_000, 0))).toBeLessThan(0.5);
+  });
+
   it('measures distances along the route', () => {
     const network = createRouteNetwork([
       [at(0, 0), at(500, 0), at(500, 300)],

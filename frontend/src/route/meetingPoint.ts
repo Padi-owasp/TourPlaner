@@ -1,6 +1,6 @@
 import type { LngLat } from '../plan/section';
 import { CONNECT_TOLERANCE_M, type RoutePoint } from './routeNetwork';
-import { metres, onSegment } from './segmentGrid';
+import { between, metres, onSegment } from './segmentGrid';
 
 /** Straight-line distance in metres an end may move to meet a neighbour or a waypoint. */
 export const REACH_M = 200;
@@ -86,9 +86,12 @@ function candidates({ lines, end }: RouteEnd): Candidate[] {
         continue;
       }
       const length = metres(a, b);
-      const add = (fraction: number): void => {
-        const at: LngLat = [a[0] + (b[0] - a[0]) * fraction, a[1] + (b[1] - a[1]) * fraction];
-        if (metres(at, end.at) <= REACH_M) found.push({ line, segment, fraction, at, along: along + fraction * length });
+      const add = (share: number): void => {
+        const at = between(a, b, share);
+        if (metres(at, end.at) > REACH_M) return;
+        // Measured like the fraction of a snapped point.
+        const fraction = length === 0 ? 0 : Math.min(1, metres(a, at) / length);
+        found.push({ line, segment, fraction, at, along: along + fraction * length });
       };
       for (let step = 0; step < length; step += STEP_M) add(step / length);
       if (segment === points.length - 2) add(1);

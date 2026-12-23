@@ -1,9 +1,7 @@
-import { lineString } from '@turf/helpers';
-import nearestPointOnLine from '@turf/nearest-point-on-line';
 import type { LngLat } from '../plan/section';
 import type { Position } from '../plan/waypoint';
 import { MinHeap } from './minHeap';
-import { joinLineEnds, metres, onSegment, type Split } from './segmentGrid';
+import { between, joinLineEnds, metres, onSegment, type Split } from './segmentGrid';
 
 /** Line ends closer than this many metres to another line are joined to it. */
 export const CONNECT_TOLERANCE_M = 20;
@@ -53,10 +51,9 @@ export function createRouteNetwork(
     snap(to, part) {
       const { line, segment } = nearestSegment(lines, [to.longitude, to.latitude], (l) => part === undefined || part === parts[first[l]]);
       const [a, b] = [lines[line][segment], lines[line][segment + 1]];
-      const nearest = nearestPointOnLine(lineString([[...a], [...b]]), [to.longitude, to.latitude]);
-      const [lng, lat] = nearest.geometry.coordinates;
+      const at = between(a, b, onSegment([to.longitude, to.latitude], a, b).fraction);
       const length = metres(a, b);
-      return { line, segment, fraction: length === 0 ? 0 : Math.min(1, metres(a, [lng, lat]) / length), at: [lng, lat] };
+      return { line, segment, fraction: length === 0 ? 0 : Math.min(1, metres(a, at) / length), at };
     },
     partOf,
     path(from, to) {
