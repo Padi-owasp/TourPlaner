@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** After every change of a leg by the rider, consecutive sections whose routes cross or touch near their ends are extended or shortened to meet, and the first and last section to touch the leg's waypoints; the adjusted sections are stored.
 
@@ -185,9 +185,9 @@
 - [x] **Step 1:** Handbook chapter 4: a short section "Sections meet by themselves" after "Adjust a section": where two sections in a row cross or touch close to their ends, both are extended or shortened to meet; the first and last section reach the leg's start and end if their route passes close by; ✎ then shows the new ends; anything left apart stays a gap. No picture needed.
 - [x] **Step 2:** `architecture.md` "Defining legs": one paragraph: after every edit, a leg fitting loads the routes of the changed legs (cached in the browser) and lets neighbouring sections meet and the outer sections reach the waypoints, using the route network; it writes the result back to the plan store; a loaded tour stays as saved and a leg being edited waits until the edit ends. Add `Store -->|changed legs| Fitting[Leg fitting]` and `Fitting -->|fitted sections| Store` to the mermaid diagram.
 - [x] **Step 3:** E4: S4.1 `Status: done`. Glossary: check **Section** and **Gap** still match (no change expected).
-- [ ] **Step 4:** Run `./gradlew handbookScreenshots` in `backend/`; look at the leg pictures (sections may now start at the pins) and that they still show what the text says.
-- [ ] **Step 5:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
-- [ ] **Step 6: Commit** `docs: S4.1 handbook and documentation`.
+- [x] **Step 4:** Run `./gradlew handbookScreenshots` in `backend/`; look at the leg pictures (sections may now start at the pins) and that they still show what the text says.
+- [x] **Step 5:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
+- [x] **Step 6: Commit** `docs: S4.1 handbook and documentation`.
 
 ---
 
@@ -200,3 +200,4 @@
 - A section more than 20 m off its loaded route stays as it is.
 - The section list keeps the focus on `✎` or `×` when a fit rebuilds it.
 - The browser test stores a section with a 100 m gap and turns the tour around; such a gap cannot be dragged at the zoom of the whole tour.
+- Snapped points lie on the straight line of a segment instead of the great circle, which differ by many metres on very long segments; two Turf packages are no longer needed.
