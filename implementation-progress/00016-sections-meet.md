@@ -96,7 +96,7 @@
     - New ends moving less than `MIN_MOVE_M` stay. No turning around, with `d(x, y)` = length of `network.path(x, y)` and 1 m tolerance: a move of an end from `old` to `new` is rejected if the section's other (old) end lies on the way between them, `d(old, new) ≈ d(old, other) + d(other, new)`; if both ends move and the new start lies beyond the new end, `d(oldStart, newStart) > d(oldStart, newEnd)`, both moves are rejected. A rejected move keeps that end; its partner still moves.
     - A section with a moved end gets `sectionOn(route, network.path(snap(start, piece), snap(end, piece)))`; a line shorter than 1 m (summed segment length) keeps the section unchanged, its partner still moves.
 
-- [ ] **Step 1: Write the failing tests** (`sectionFit.test.ts`; route A: line `at(0,0)`–`at(1000,0)`; route B: line `at(600,-500)`–`at(600,500)`; points compared with a tolerance of 5 m via `metres`)
+- [x] **Step 1: Write the failing tests** (`sectionFit.test.ts`; route A: line `at(0,0)`–`at(1000,0)`; route B: line `at(600,-500)`–`at(600,500)`; points compared with a tolerance of 5 m via `metres`)
   - `meets where the routes cross`: a = A 100→500, b = B (600,100)→(600,500), waypoints far off (y = 1000) → a ends near `at(600,0)`, b starts near `at(600,0)`, a's start and b's end unchanged (not at the least-movement pair ~(586,0)/(600,14)).
   - `shortens a section running past the crossing`: a = A 100→700 → a ends near `at(600,0)`.
   - `leaves sections apart that do not meet within reach`: a = A 100→300 → result `toBe` the input array.
@@ -110,10 +110,10 @@
   - `keeps sections without a loaded route`: b's route missing from the map → result `toBe` input.
   - `stays on the section's piece of the route`: route D with two lines `at(0,0)`–`at(500,0)` and `at(520,300)`–`at(520,-300)` (not connected, > 20 m apart); a on D's first line 100→450, b = B (600,100)→(600,500) → a is never moved onto D's second line (a's end y = 0 ± 5 m).
   - `keeps unchanged sections as they are`: with three sections where only 1 and 2 meet, section 3 `toBe` the original.
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement** `sectionOn` (move from the editor; `routeSection.test.ts` `rounds the line and copies the route fields`, `leaves out a missing ref`) and `fitLeg`. Keep `sectionFit.ts` below about 150 lines; private helpers for candidates, pair search and waypoint search.
-- [ ] **Step 4: Run** `npm test` and `npx tsc --noEmit` → pass.
-- [ ] **Step 5: Commit** `feat: fit the sections of a leg to their neighbours and waypoints`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement** `sectionOn` (move from the editor; `routeSection.test.ts` `rounds the line and copies the route fields`, `leaves out a missing ref`) and `fitLeg`. Keep `sectionFit.ts` below about 150 lines; private helpers for candidates, pair search and waypoint search.
+- [x] **Step 4: Run** `npm test` and `npx tsc --noEmit` → pass.
+- [x] **Step 5: Commit** `feat: fit the sections of a leg to their neighbours and waypoints`.
 
 ### Task 3: Fit legs after every edit
 
