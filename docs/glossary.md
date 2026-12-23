@@ -9,11 +9,11 @@
 | Waypoint | A point the tour passes: the **start**, any number of **stops** (numbered in tour order), and the **destination**. A round trip uses the same place as start and destination. |
 | Pin | The marker showing a waypoint on the map (blue = start, green with a number = stop, orange = destination). |
 | Overnight stop | A stop where a stage always ends. |
-| Leg | The part of the tour between two consecutive waypoints. |
+| Leg | The part of the tour between two consecutive waypoints. Consists of sections and gaps. |
 | Route | An official, signposted cycle route as recorded in OpenStreetMap. |
 | Route level | Importance of a route: international (e.g. EuroVelo), national, regional or local. |
 | Section | The part of a route the rider chose for a leg; a leg can have several sections. |
-| Gap | A stretch between two sections, or between a waypoint and a section, where they do not meet; it is filled by bike routing. Sections whose routes cross or touch near their ends, or pass close to the waypoint, are adjusted to meet instead. |
+| Gap | A stretch between two sections, or between a waypoint and a section, where the sections do not meet; it is filled by bike routing. |
 | Segment | A continuous piece of the tour, either part of a route or a filled gap. |
 | Stage | One day's ride. |
 | Stage end | Where a stage ends and the rider spends the night. |
