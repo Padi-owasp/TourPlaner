@@ -3,7 +3,7 @@ import type { LngLat, Section } from '../../src/plan/section';
 import type { RouteData } from '../../src/route/routeData';
 import { sectionOn } from '../../src/route/routeSection';
 import { fitLeg } from '../../src/route/sectionFit';
-import { at, metres, position } from './geometry';
+import { at, length, metres, position } from './geometry';
 
 const route = (id: string, ...lines: LngLat[][]): RouteData => ({ id, name: id, level: 'national', lines });
 const routeA = route('A', [at(0, 0), at(1000, 0)]);
@@ -101,20 +101,55 @@ describe('fitLeg', () => {
   it('never turns a section around', () => {
     const behind = route('B2', [at(300, -500), at(300, 500)]);
 
-    const [first, second] = fit([onA(400, 450), on(behind, at(300, 100), at(300, 500))], [routeA, behind]);
+    const sections = [onA(400, 450), on(behind, at(300, 100), at(300, 500))];
 
-    expect(start(first)[0]).toBeLessThan(end(first)[0]);
-    expectNear(end(first), at(450, 0), 1);
-    expectNear(start(second), at(300, 0));
+    expect(fit(sections, [routeA, behind])).toBe(sections);
   });
 
-  it('keeps a section whose moved ends would pass each other', () => {
+  it('does not move the end past the moved start', () => {
     const crossing = route('B3', [at(220, -500), at(220, 500)]);
-    const section = onA(200, 300);
+    const next = on(crossing, at(220, 100), at(220, 500));
 
-    const [first] = fit([section, on(crossing, at(220, 100), at(220, 500))], [routeA, crossing], position(280, 10));
+    const [first, second] = fit([onA(200, 300), next], [routeA, crossing], position(280, 10));
 
-    expect(first).toBe(section);
+    expectNear(start(first), at(280, 0));
+    expectNear(end(first), at(300, 0), 1);
+    expect(second).toBe(next);
+  });
+
+  it('leaves both ends alone when only one of them could move', () => {
+    const bend = route('C', [at(300, -300), at(300, 25), at(1500, 25)]);
+    const sections = [onA(400, 450), on(bend, at(450, 25), at(1500, 25))];
+
+    expect(fit(sections, [routeA, bend])).toBe(sections);
+  });
+
+  it('stays on its own strand where the route runs on two parallel ones', () => {
+    const strands = route(
+      'S',
+      [at(0, 0), at(5000, 0)],
+      [at(0, 12), at(5000, 12)],
+      [at(0, 0), at(0, 12)],
+      [at(5000, 0), at(5000, 12)],
+    );
+    const north = route('N', [at(2600, 2), at(2600, 500)]);
+    const sections = [on(strands, at(2000, 0), at(2500, 0)), on(north, at(2600, 100), at(2600, 500))];
+
+    const [first] = fit(sections, [strands, north]);
+
+    expectNear(end(first), at(2600, 0));
+    expect(length(first.line)).toBeLessThan(620);
+  });
+
+  it('never sends a section around the other side of a ring', () => {
+    const ring = route('R', [at(0, 0), at(300, 0), at(300, 200)], [at(300, 200), at(0, 200), at(0, 0)]);
+    const crossing = route('X', [at(150, 100), at(150, 600)]);
+    const sections = [
+      sectionOn(ring, [at(0, 0), at(300, 0), at(300, 150)]),
+      on(crossing, at(150, 250), at(150, 600)),
+    ];
+
+    expect(fit(sections, [ring, crossing])).toBe(sections);
   });
 
   it('moves the start backwards and the end closer together', () => {

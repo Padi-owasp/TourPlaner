@@ -80,6 +80,25 @@ describe('createLegSections', () => {
     expect(document.activeElement).toBe(editButtons()[1]);
   });
 
+  it('keeps the focus on the same button when a section is adjusted', () => {
+    sections.show([aare, jura], true);
+    editButtons()[1].focus();
+
+    sections.show([aare, { ...jura }], true);
+
+    expect(document.activeElement).toBe(editButtons()[1]);
+    expect(onHighlight).toHaveBeenLastCalledWith(1);
+  });
+
+  it('does not move the focus to another section', () => {
+    sections.show([aare, jura], true);
+    editButtons()[1].focus();
+
+    sections.show([jura, aare], true);
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('leaves the focus alone on other rebuilds', () => {
     const outside = document.createElement('button');
     document.body.append(outside);

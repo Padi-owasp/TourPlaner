@@ -28,18 +28,28 @@ type Candidate = RoutePoint & Readonly<{ along: number }>;
 
 type Pair = Readonly<{ p: Candidate; q: Candidate }>;
 
-/** The lines of a route's connected part, by their index in the route, and an end of a section on them. */
-export type RouteEnd = Readonly<{ lines: ReadonlyMap<number, readonly LngLat[]>; end: RoutePoint }>;
+/** An end of a section that may move along its route. */
+export type RouteEnd = Readonly<{
+  /** The lines of the route's connected part, by their index in the route. */
+  lines: ReadonlyMap<number, readonly LngLat[]>;
+  /** Where the end is now. */
+  end: RoutePoint;
+  /** Creates the check whether the end may move to a point; made only when there is a point to check. */
+  allowed(): (to: RoutePoint) => boolean;
+}>;
 
 /**
  * Returns where the end `a` of one section and the end `b` of the next one meet: of all places within reach
- * where the routes touch, the one needing the least movement, and there the points closest to each other.
+ * where the routes touch and both ends may move to, the one needing the least movement, and there the points closest to each other.
  */
 export function meetingPoint(a: RouteEnd, b: RouteEnd): readonly [RoutePoint, RoutePoint] | undefined {
   const others = candidates(b);
-  const pairs = candidates(a).flatMap((p) =>
+  const touching = candidates(a).flatMap((p) =>
     others.filter((q) => metres(p.at, q.at) <= JOIN_M).map((q): Pair => ({ p, q })),
   );
+  if (touching.length === 0) return undefined;
+  const [allowedA, allowedB] = [a.allowed(), b.allowed()];
+  const pairs = touching.filter(({ p, q }) => allowedA(p) && allowedB(q));
   const moveA = ({ p }: Pair): number => metres(p.at, a.end.at);
   const movement = (pair: Pair): number => moveA(pair) + metres(pair.q.at, b.end.at);
   const closest = places(pairs).map((place) => least(place, ({ p, q }) => metres(p.at, q.at), movement, moveA, alongA)!);
@@ -47,11 +57,12 @@ export function meetingPoint(a: RouteEnd, b: RouteEnd): readonly [RoutePoint, Ro
   return best && [best.p, best.q];
 }
 
-/** Returns the point within reach of the end where its route touches `target`, the nearest one to it. */
+/** Returns the point within reach the end may move to where its route touches `target`, the nearest one to it. */
 export function touchPoint(from: RouteEnd, target: LngLat): RoutePoint | undefined {
   const touching = candidates(from).filter(({ at }) => metres(at, target) <= JOIN_M);
+  if (touching.length === 0) return undefined;
   return least(
-    touching,
+    touching.filter(from.allowed()),
     ({ at }) => metres(at, target),
     ({ at }) => metres(at, from.end.at),
   );

@@ -15,23 +15,23 @@ const MIN_SECTION_M = 1;
 /** Tolerance in metres when comparing lengths of ways along a route. */
 const SAME_WAY_M = 1;
 
-/** Most rounds a leg is fitted in; moving one end can free the way for another one. */
+/** Most rounds the ends of a leg are moved in; moving one end can free the way for another one. */
 const MAX_ROUNDS = 5;
 
 /** The networks of the routes in use, as building one takes long for a long route. */
 const networks = new WeakMap<RouteData, RouteNetwork>();
 
-/** A section on the network of its loaded route: its ends, and the lines of the route's part it lies on. */
-type Track = Readonly<{
-  route: RouteData;
-  network: RouteNetwork;
-  start: RoutePoint;
-  end: RoutePoint;
-  lines: RouteEnd['lines'];
-}>;
+/** A section on its loaded route, with its ends while they are moved; `at` is an end as stored until it moves. */
+type Track = {
+  readonly route: RouteData;
+  readonly network: RouteNetwork;
+  /** The lines of the route's connected part the section lies on. */
+  readonly lines: RouteEnd['lines'];
+  start: SectionEnd;
+  end: SectionEnd;
+};
 
-/** Where the ends of a section should move to. */
-type Move = { start?: RoutePoint; end?: RoutePoint };
+type SectionEnd = Readonly<{ point: RoutePoint; at: LngLat }>;
 
 /**
  * Returns the leg's sections with consecutive sections meeting where their routes cross or touch near
@@ -44,49 +44,68 @@ export function fitLeg(
   from: Position,
   to: Position,
 ): readonly Section[] {
-  let fitted = sections;
-  for (let round = 0; round < MAX_ROUNDS; round += 1) {
-    const next = fitOnce(fitted, routes, from, to);
-    if (next === fitted) break;
-    fitted = next;
-  }
-  return fitted;
-}
-
-/** Moves each end at most once; returns the same array if nothing changes. */
-function fitOnce(
-  sections: readonly Section[],
-  routes: ReadonlyMap<string, RouteData>,
-  from: Position,
-  to: Position,
-): readonly Section[] {
   const tracks = sections.map((section) => trackOf(section, routes.get(section.routeId)));
-  const moves = sections.map((): Move => ({}));
-  const last = sections.length - 1;
+  const before = tracks.map((track) => track && { ...track });
+  /** Moves every end that can touch its neighbour or waypoint; returns whether one moved. */
+  const moveEnds = (): boolean => {
+    const moves = [touchWaypoint(tracks[0], 'start', from)];
+    tracks.slice(1).forEach((next, i) => moves.push(meet(tracks[i], next)));
+    moves.push(touchWaypoint(tracks.at(-1), 'end', to));
+    return moves.includes(true);
+  };
+  for (let round = 0; round < MAX_ROUNDS && moveEnds(); round += 1);
 
-  sections.slice(1).forEach((next, i) => {
-    const [a, b] = [tracks[i], tracks[i + 1]];
-    if (!a || !b || touch(sections[i].line.at(-1)!, next.line[0])) return;
-    const meeting = meetingPoint({ lines: a.lines, end: a.end }, { lines: b.lines, end: b.start });
-    if (meeting) [moves[i].end, moves[i + 1].start] = meeting;
+  const fitted = sections.map((section, i) => {
+    const [track, old] = [tracks[i], before[i]];
+    if (!track || (track.start === old?.start && track.end === old.end)) return section;
+    return sectionOn(track.route, track.network.path(track.start.point, track.end.point));
   });
-  const [first, final] = [tracks[0], tracks[last]];
-  if (first && !touch(sections[0].line[0], lngLat(from))) {
-    moves[0].start = touchPoint({ lines: first.lines, end: first.start }, lngLat(from));
-  }
-  if (final && !touch(sections[last].line.at(-1)!, lngLat(to))) {
-    moves[last].end = touchPoint({ lines: final.lines, end: final.end }, lngLat(to));
-  }
-
-  const fitted = sections.map((section, i) => (tracks[i] ? moved(section, tracks[i], moves[i]) : section));
   return fitted.some((section, i) => section !== sections[i]) ? fitted : sections;
 }
 
-const lngLat = ({ longitude, latitude }: Position): LngLat => [longitude, latitude];
 const position = ([longitude, latitude]: LngLat): Position => ({ longitude, latitude });
 const touch = (a: LngLat, b: LngLat): boolean => metres(a, b) <= TOUCH_M;
-const lengthOf = (line: readonly LngLat[]): number =>
-  line.slice(1).reduce((sum, point, i) => sum + metres(line[i], point), 0);
+
+/** Moves the end of one section and the start of the next to where they meet; returns whether one moved. */
+function meet(a: Track | undefined, b: Track | undefined): boolean {
+  if (!a || !b || touch(a.end.at, b.start.at)) return false;
+  const meeting = meetingPoint(routeEnd(a, 'end'), routeEnd(b, 'start'));
+  if (!meeting) return false;
+  const moves = [move(a, 'end', meeting[0]), move(b, 'start', meeting[1])];
+  return moves.includes(true);
+}
+
+/** Moves the end of the section to where its route touches the waypoint; returns whether it moved. */
+function touchWaypoint(track: Track | undefined, role: 'start' | 'end', { longitude, latitude }: Position): boolean {
+  if (!track || touch(track[role].at, [longitude, latitude])) return false;
+  const point = touchPoint(routeEnd(track, role), [longitude, latitude]);
+  return point !== undefined && move(track, role, point);
+}
+
+/** Moves the end to the point unless it would hardly move; returns whether it moved. */
+function move(track: Track, role: 'start' | 'end', point: RoutePoint): boolean {
+  if (metres(track[role].at, point.at) < MIN_MOVE_M) return false;
+  track[role] = { point, at: point.at };
+  return true;
+}
+
+/**
+ * The end of the section, allowed to move only where the section is extended or shortened along its line:
+ * not past its other end, onto a parallel strand of the route or around the other side of a ring.
+ */
+function routeEnd(track: Track, role: 'start' | 'end'): RouteEnd {
+  const end = track[role].point;
+  const other = track[role === 'start' ? 'end' : 'start'].point;
+  const allowed = (): ((to: RoutePoint) => boolean) => {
+    const [fromEnd, fromOther] = [track.network.distancesFrom(end), track.network.distancesFrom(other)];
+    const length = fromOther(end);
+    return (to) => {
+      const next = fromOther(to);
+      return next >= MIN_SECTION_M && Math.abs(next - length) >= fromEnd(to) - SAME_WAY_M;
+    };
+  };
+  return { lines: track.lines, end, allowed };
+}
 
 /** Returns the network of the route, built once per loaded route. */
 function networkOf(route: RouteData): RouteNetwork {
@@ -105,22 +124,11 @@ function trackOf(section: Section, route: RouteData | undefined): Track | undefi
   if (!touch(start.at, section.line[0]) || !touch(end.at, section.line.at(-1)!)) return undefined;
   const inPart = (line: readonly LngLat[], l: number): boolean =>
     line.length >= 2 && network.partOf({ line: l, segment: 0, fraction: 0, at: line[0] }) === part;
-  return { route, network, start, end, lines: new Map([...route.lines.entries()].filter(([l, line]) => inPart(line, l))) };
-}
-
-/** Returns the section with its ends moved, except for moves that are tiny or would turn it around. */
-function moved(section: Section, { route, network, start, end }: Track, move: Move): Section {
-  const way = (a: RoutePoint, b: RoutePoint): number => lengthOf(network.path(a, b));
-  /** Whether moving from `a` to `b` passes `other`. */
-  const passes = (a: RoutePoint, b: RoutePoint, other: RoutePoint): boolean =>
-    way(a, other) + way(other, b) <= way(a, b) + SAME_WAY_M;
-  const accepted = (old: RoutePoint, next: RoutePoint | undefined, other: RoutePoint): RoutePoint =>
-    !next || metres(old.at, next.at) < MIN_MOVE_M || passes(old, next, other) ? old : next;
-
-  const newStart = accepted(start, move.start, end);
-  const newEnd = accepted(end, move.end, start);
-  const unmoved = newStart === start && newEnd === end;
-  if (unmoved || (newStart !== start && newEnd !== end && passes(start, newStart, newEnd))) return section;
-  const line = network.path(newStart, newEnd);
-  return lengthOf(line) < MIN_SECTION_M ? section : sectionOn(route, line);
+  return {
+    route,
+    network,
+    lines: new Map([...route.lines.entries()].filter(([l, line]) => inPart(line, l))),
+    start: { point: start, at: section.line[0] },
+    end: { point: end, at: section.line.at(-1)! },
+  };
 }

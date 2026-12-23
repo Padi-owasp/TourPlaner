@@ -170,21 +170,33 @@
 **Interfaces:**
 - Consumes: the page as built in Tasks 1–3; helpers `editAareRoute(id)`, `button(label)`, `handles()`, `centre(...)`, `MapPage.tip(...)`, the drag in `dragsAHandleAlongTheRoute`.
 
-- [ ] **Step 1: Run** `./gradlew build` in `backend/` first. Tests that may break:
+- [x] **Step 1: Run** `./gradlew build` in `backend/` first. Tests that may break:
   - `dragsAHandleAlongTheRoute`, `adjustsAnAppliedSection`: the end may be pulled back to the pin if the route passes within 20 m of it and the drag stays within 200 m; if so, drag further (more than 200 m at the test zoom) so they still test what their names say.
   - `addingAndRemovingAStopOnTheRouteRestoresTheLeg` (and other tests reading `legsJson()` after a change): the fit runs asynchronously after the change; wait until the stored legs stop changing (poll `legsJson()` until two reads ~200 ms apart are equal) before reading `before`/`after`. Add that wait as a helper `settledLegsJson()`.
-- [ ] **Step 2: Write the test** `sectionsOfTheSameRouteMeet`: `editAareRoute(9130)`; drag the end handle towards the start pin so the section ends roughly in the middle; Apply; click the route again (still in the leg mode) and drag the *start* handle towards the destination so that it starts 50–150 m after the first section's end (check the distance from the stored plan, adjust the pixel distance to the map scale); Apply → wait until the stored plan's `legs[0].sections[0].line.at(-1)` and `legs[0].sections[1].line[0]` are less than 20 m apart (compute the distance in the page with the haversine formula or by comparing degrees at Swiss latitudes: 20 m ≈ 0.00018° latitude, 0.00026° longitude).
-- [ ] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass (a failure is a bug in Tasks 1–3, fixed there with a unit test first).
-- [ ] **Step 4: Commit** `test: sections meet in the browser`.
+- [x] **Step 2: Write the test** `sectionsOfTheSameRouteMeet`: `editAareRoute(9130)`; drag the end handle towards the start pin so the section ends roughly in the middle; Apply; click the route again (still in the leg mode) and drag the *start* handle towards the destination so that it starts 50–150 m after the first section's end (check the distance from the stored plan, adjust the pixel distance to the map scale); Apply → wait until the stored plan's `legs[0].sections[0].line.at(-1)` and `legs[0].sections[1].line[0]` are less than 20 m apart (compute the distance in the page with the haversine formula or by comparing degrees at Swiss latitudes: 20 m ≈ 0.00018° latitude, 0.00026° longitude).
+- [x] **Step 3: Run** `./gradlew build` in `backend/` → all tests pass (a failure is a bug in Tasks 1–3, fixed there with a unit test first).
+- [x] **Step 4: Commit** `test: sections meet in the browser`.
 
 ### Task 5: Handbook and documentation
 
 **Files:**
 - Modify: `docs/handbook/04-defining-legs.md`, `docs/architecture.md`, `docs/epics/E4-tour-building.md`; screenshots in `docs/handbook/images` (regenerated)
 
-- [ ] **Step 1:** Handbook chapter 4: a short section "Sections meet by themselves" after "Adjust a section": where two sections in a row cross or touch close to their ends, both are extended or shortened to meet; the first and last section reach the leg's start and end if their route passes close by; ✎ then shows the new ends; anything left apart stays a gap. No picture needed.
-- [ ] **Step 2:** `architecture.md` "Defining legs": one paragraph: after every edit, a leg fitting loads the routes of the changed legs (cached in the browser) and lets neighbouring sections meet and the outer sections reach the waypoints, using the route network; it writes the result back to the plan store; a loaded tour stays as saved and a leg being edited waits until the edit ends. Add `Store -->|changed legs| Fitting[Leg fitting]` and `Fitting -->|fitted sections| Store` to the mermaid diagram.
-- [ ] **Step 3:** E4: S4.1 `Status: done`. Glossary: check **Section** and **Gap** still match (no change expected).
+- [x] **Step 1:** Handbook chapter 4: a short section "Sections meet by themselves" after "Adjust a section": where two sections in a row cross or touch close to their ends, both are extended or shortened to meet; the first and last section reach the leg's start and end if their route passes close by; ✎ then shows the new ends; anything left apart stays a gap. No picture needed.
+- [x] **Step 2:** `architecture.md` "Defining legs": one paragraph: after every edit, a leg fitting loads the routes of the changed legs (cached in the browser) and lets neighbouring sections meet and the outer sections reach the waypoints, using the route network; it writes the result back to the plan store; a loaded tour stays as saved and a leg being edited waits until the edit ends. Add `Store -->|changed legs| Fitting[Leg fitting]` and `Fitting -->|fitted sections| Store` to the mermaid diagram.
+- [x] **Step 3:** E4: S4.1 `Status: done`. Glossary: check **Section** and **Gap** still match (no change expected).
 - [ ] **Step 4:** Run `./gradlew handbookScreenshots` in `backend/`; look at the leg pictures (sections may now start at the pins) and that they still show what the text says.
 - [ ] **Step 5:** Run `./gradlew build` in `backend/` → passes. Set this plan's **Status** to `finished`.
 - [ ] **Step 6: Commit** `docs: S4.1 handbook and documentation`.
+
+---
+
+## Changes against the plan
+
+- Two neighbours move only if both can: the partner of a rejected move stays too, as the spec asks ("where nothing meets, the sections stay unchanged").
+- An end moves only along its section's line, so it never jumps to a parallel strand or the other side of a ring. This replaces the plan's turning-around checks.
+- `fitLeg` moves the ends in up to 5 rounds, since one move can free another; the leg fitting ignores its own write.
+- Points at most 18 m apart are chosen to meet, so that they still touch (20 m) after rounding.
+- A section more than 20 m off its loaded route stays as it is.
+- The section list keeps the focus on `✎` or `×` when a fit rebuilds it.
+- The browser test stores a section with a 100 m gap and turns the tour around; such a gap cannot be dragged at the zoom of the whole tour.
