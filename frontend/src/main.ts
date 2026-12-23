@@ -20,6 +20,7 @@ import { createPlanStorage } from './plan/planStorage';
 import { createPlanStore, findWaypoint, waypointsInOrder, type Plan } from './plan/planStore';
 import { importTour } from './plan/tourImport';
 import { replaceTour, type ReplaceAnswer } from './plan/tourReplacement';
+import { startLegFitting } from './route/legFitting';
 import { createLegMode } from './route/legMode';
 import { cachedRoutes } from './route/routeCache';
 import { createAboutDialog } from './ui/aboutDialog';
@@ -86,6 +87,15 @@ const legMode = createLegMode(store, {
   chooseRoute: (routes, at) => routeChoice.choose(routes, at),
   hint: (text, at) => showMapHint(shell.map, text, at),
 });
+const legFitting = startLegFitting(store, {
+  loadRoute: routes,
+  busy: (from, to) => {
+    const state = legMode.state();
+    const replacing = (state.kind === 'loading' || state.kind === 'editing') && state.replacing !== undefined;
+    return replacing && state.from === from && state.to === to;
+  },
+});
+legMode.subscribe(() => legFitting.retry());
 const legModeBar = createLegModeBar(legMode, (id) => findWaypoint(store.plan(), id)?.name ?? '');
 store.subscribe(() => legModeBar.refresh());
 shell.sidebarContent.append(

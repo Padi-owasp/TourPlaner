@@ -146,7 +146,7 @@
   - `retry()` works on the current plan: drops remembered legs that no longer exist, fits those no longer busy. Note: `LegMode.apply()` of a replacement switches state before it calls `replaceSection`, so `retry` first fits the old sections; that result is discarded because the leg object changes, and the `replaceSection` notification starts the real fit. Every way out of an edit goes through a leg mode state change, so retrying on each is enough.
   - `main.ts`: `const fitting = startLegFitting(store, { loadRoute: routes, busy: (from, to) => { const s = legMode.state(); return (s.kind === 'loading' || s.kind === 'editing') && !!s.replacing && s.from === from && s.to === to; } });` and `legMode.subscribe(() => fitting.retry());`.
 
-- [ ] **Step 1: Write the failing tests** (real `createPlanStore`, fake `loadRoute` returning routes A and B from Task 2's tests, `await` a flush of promises after each change)
+- [x] **Step 1: Write the failing tests** (real `createPlanStore`, fake `loadRoute` returning routes A and B from Task 2's tests, `await` a flush of promises after each change)
   - `fits a leg after a section is added`: add a (A 100→500) and b (B (600,100)→(600,500)) → the stored a ends near `at(600,0)`.
   - `fits the legs of a moved waypoint`: one section A 100→500, start waypoint moved to `position(50,10)` via `store.update` → the section starts near `at(50,0)`.
   - `does not fit a loaded plan`: `store.load(plan with a and b)` → plan unchanged, `loadRoute` not called.
@@ -157,10 +157,10 @@
   - `skips a busy leg`: `busy` returns true → no `setSections`; then `busy` returns false and `retry()` → fitted.
   - `fits a skipped leg when the edit ends`: busy, `store.update` a waypoint, not fitted; busy false, `retry()` → fitted.
   - `leaves a leg as it is when a route cannot be loaded`: `loadRoute` rejects → plan unchanged, no unhandled rejection (vitest fails on those).
-- [ ] **Step 2: Run** `npm test` → the new tests fail.
-- [ ] **Step 3: Implement**; wire it in `main.ts`.
-- [ ] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → pass.
-- [ ] **Step 5: Commit** `feat: fit legs after every edit`.
+- [x] **Step 2: Run** `npm test` → the new tests fail.
+- [x] **Step 3: Implement**; wire it in `main.ts`.
+- [x] **Step 4: Run** `npm test` and `npm run build` in `frontend/` → pass.
+- [x] **Step 5: Commit** `feat: fit legs after every edit`.
 
 ### Task 4: Browser tests
 
