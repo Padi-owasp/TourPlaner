@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Verifies defining a leg in a real browser against the packaged application: picking a route on the
  * map, choosing among several, dragging the section handles, applying, cancelling and keeping the
- * section, and listing, highlighting and removing a leg's sections. Tile servers, Nominatim and Waymarked Trails are replaced by local fakes.
+ * section, sections meeting by themselves, and listing, highlighting and removing a leg's sections. Tile servers, Nominatim and Waymarked Trails are replaced by local fakes.
  */
 @QuarkusIntegrationTest
 @WithTestResource(FakeNominatim.class)
@@ -257,7 +257,7 @@ class DefineLegIT {
         editAareRoute(9114);
         button("Apply").click();
         button("Done").click();
-        String before = legsJson();
+        String before = settledLegsJson();
 
         clickMap();
         page.locator("#map").getByRole(AriaRole.MENU)
@@ -268,7 +268,7 @@ class DefineLegIT {
                 .click();
 
         assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
-        assertEquals(before, legsJson());
+        assertEquals(before, settledLegsJson());
     }
 
     /** Turning the tour around swaps start and destination and keeps the sections. */
@@ -411,7 +411,7 @@ class DefineLegIT {
         editAareRoute(9121);
         button("Apply").click();
         button("Done").click();
-        String before = legsJson();
+        String before = settledLegsJson();
 
         editButton().click();
         assertThat(handles()).hasCount(2);
@@ -419,7 +419,57 @@ class DefineLegIT {
 
         assertThat(bar()).isHidden();
         assertThat(page.locator("#map")).hasAttribute("data-sections", "1");
-        assertEquals(before, legsJson());
+        assertEquals(before, settledLegsJson());
+    }
+
+    /** Two sections of one route with a gap of about 100 m between them meet after the next change of the leg. */
+    @Test
+    void sectionsOfTheSameRouteMeet() {
+        editAareRoute(9130);
+        button("Apply").click();
+        button("Done").click();
+        settledLegsJson();
+        cutSectionLeavingAGap();
+        page.reload();
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "2");
+        double gap = gapBetweenSections();
+        assertTrue(gap > 50 && gap < 150, "The sections should start apart, but the gap is " + gap + " m");
+
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Turn tour around")).click();
+
+        map.awaitCondition(() -> gapBetweenSections() < 20, "the sections to meet");
+        assertThat(page.locator("#map")).hasAttribute("data-sections", "2");
+    }
+
+    /** Cuts the stored section in the middle of its longest straight, leaving out 100 m of it. */
+    private void cutSectionLeavingAGap() {
+        page.evaluate("""
+                () => {
+                  const stored = JSON.parse(localStorage.getItem('tourplaner.plan'));
+                  const [section] = stored.plan.legs[0].sections;
+                  const { line } = section;
+                  const metres = (a, b) => Math.hypot(
+                    (b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1]) * 111195;
+                  const lengths = line.slice(1).map((point, i) => metres(line[i], point));
+                  const i = lengths.indexOf(Math.max(...lengths));
+                  const at = (m) => [0, 1].map((k) => line[i][k] + (line[i + 1][k] - line[i][k]) * m / lengths[i]);
+                  const middle = lengths[i] / 2;
+                  stored.plan.legs[0].sections = [
+                    { ...section, line: [...line.slice(0, i + 1), at(middle - 50)] },
+                    { ...section, line: [at(middle + 50), ...line.slice(i + 1)] },
+                  ];
+                  localStorage.setItem('tourplaner.plan', JSON.stringify(stored));
+                }""");
+    }
+
+    /** Distance in metres between the end of the stored first section and the start of the second. */
+    private double gapBetweenSections() {
+        return ((Number) page.evaluate("""
+                () => {
+                  const [first, second] = JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs[0].sections;
+                  const [a, b] = [first.line.at(-1), second.line[0]];
+                  return Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1]) * 111195;
+                }""")).doubleValue();
     }
 
     /** Defines the first leg and picks the Aare-Route, listed and loaded under the relation id. */
@@ -447,6 +497,18 @@ class DefineLegIT {
     private String legsJson() {
         return (String) page.evaluate(
                 "() => JSON.stringify(JSON.parse(localStorage.getItem('tourplaner.plan')).plan.legs)");
+    }
+
+    /** The legs of the stored plan as JSON text, once two reads 200 ms apart are equal: legs are fitted after a change. */
+    private String settledLegsJson() {
+        String[] last = {legsJson()};
+        map.awaitCondition(() -> {
+            page.waitForTimeout(200);
+            String before = last[0];
+            last[0] = legsJson();
+            return last[0].equals(before);
+        }, "the legs to stop changing");
+        return last[0];
     }
 
     private void showWholeTour() {
