@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepNeighbourLegs, withMovedSection, withReplacedSection, withSection, withoutSection } from '../../src/plan/legs';
+import { keepNeighbourLegs, withMovedSection, withReplacedSection, withSection, withSections, withoutSection } from '../../src/plan/legs';
 import type { Plan } from '../../src/plan/plan';
 import type { Section } from '../../src/plan/section';
 import type { Waypoint } from '../../src/plan/waypoint';
@@ -115,6 +115,31 @@ describe('legs', () => {
     it('returns the same plan for an unknown section ref', () => {
       expect(withReplacedSection(plan, { from: 'a', to: 'b', index: 5 }, w)).toBe(plan);
       expect(withReplacedSection(plan, { from: 'x', to: 'b', index: 0 }, w)).toBe(plan);
+    });
+  });
+
+  describe('withSections', () => {
+    const other: Section = { ...section, routeId: 'relation/2' };
+    const plan: Plan = {
+      start: a,
+      stops: [b],
+      destination: c,
+      legs: [
+        { from: 'a', to: 'b', sections: [section] },
+        { from: 'b', to: 'c', sections: [section] },
+      ],
+    };
+
+    it('sets the sections of a leg', () => {
+      const legs = withSections(plan, 'a', 'b', [other, section]).legs!;
+
+      expect(legs[0]).toEqual({ from: 'a', to: 'b', sections: [other, section] });
+      expect(legs[1]).toBe(plan.legs![1]);
+    });
+
+    it('returns the same plan for an unknown leg or the same sections', () => {
+      expect(withSections(plan, 'a', 'c', [other])).toBe(plan);
+      expect(withSections(plan, 'a', 'b', plan.legs![0].sections)).toBe(plan);
     });
   });
 });

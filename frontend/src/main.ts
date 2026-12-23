@@ -21,6 +21,7 @@ import { createPlanStore, findWaypoint, waypointsInOrder, type Plan } from './pl
 import { importTour } from './plan/tourImport';
 import { replaceTour, type ReplaceAnswer } from './plan/tourReplacement';
 import { createLegMode } from './route/legMode';
+import { cachedRoutes } from './route/routeCache';
 import { createAboutDialog } from './ui/aboutDialog';
 import { createChoiceDialog } from './ui/choiceDialog';
 import { downloadText } from './ui/download';
@@ -78,9 +79,10 @@ shell.headerSlot.append(
 );
 document.body.append(about.element, dialog.element, opener.element);
 const routeChoice = createRouteChoiceMenu(shell.map);
+const routes = cachedRoutes(loadRoute);
 const legMode = createLegMode(store, {
   routesAt: (box) => routesIn(box),
-  loadRoute: (id) => loadRoute(id),
+  loadRoute: routes,
   chooseRoute: (routes, at) => routeChoice.choose(routes, at),
   hint: (text, at) => showMapHint(shell.map, text, at),
 });

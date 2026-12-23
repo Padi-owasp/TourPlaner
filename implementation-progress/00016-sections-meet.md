@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** planned
+**Status:** in progress
 
 **Goal:** After every change of a leg by the rider, consecutive sections whose routes cross or touch near their ends are extended or shortened to meet, and the first and last section to touch the leg's waypoints; the adjusted sections are stored.
 
@@ -52,14 +52,14 @@
   - `main.ts`: one `const routes = cachedRoutes(loadRoute)` used by the leg mode's `loadRoute` (and by the fitting in Task 3).
 
 - [x] **Step 0:** Commit the design doc and this plan on the branch.
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `legs.test.ts` `sets the sections of a leg` (other legs `toBe` originals); `returns the same plan for an unknown leg or the same sections`.
   - `planStore.sections.test.ts` `sets the sections of a leg and notifies once as an edit`; `ignores setting the same sections or an unknown leg`.
   - `routeCache.test.ts` `loads a route once`; `shares a pending load` (two calls before resolving → `load` called once, same result); `loads again after a failure` (first call rejects, second resolves, `load` called twice); `loads different routes separately`.
-- [ ] **Step 2: Run** `npm test` in `frontend/` → the new tests fail.
-- [ ] **Step 3: Implement**; `withSections` gets a small sibling of the private `withLegSections` helper (that one needs a `SectionRef` with an index), sharing the leg lookup.
-- [ ] **Step 4: Run** `npm test` → passes.
-- [ ] **Step 5: Commit** `feat: set a leg's sections and cache loaded routes`.
+- [x] **Step 2: Run** `npm test` in `frontend/` → the new tests fail.
+- [x] **Step 3: Implement**; `withSections` gets a small sibling of the private `withLegSections` helper (that one needs a `SectionRef` with an index), sharing the leg lookup.
+- [x] **Step 4: Run** `npm test` → passes.
+- [x] **Step 5: Commit** `feat: set a leg's sections and cache loaded routes`.
 
 ### Task 2: Fit a leg's sections
 

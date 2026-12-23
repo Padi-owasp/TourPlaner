@@ -134,6 +134,30 @@ describe('planStore sections', () => {
 
     expect(listener).not.toHaveBeenCalled();
   });
+
+  it('sets the sections of a leg and notifies once as an edit', () => {
+    const other: Section = { ...section, routeId: 'relation/2' };
+    store.addSection(zurich.id, bern.id, section);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.setSections(zurich.id, bern.id, [other, section]);
+
+    expect(sectionsOf(zurich.id, bern.id)).toEqual([other, section]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith(store.plan(), 'edit');
+  });
+
+  it('ignores setting the same sections or an unknown leg', () => {
+    store.addSection(zurich.id, bern.id, section);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    store.setSections(zurich.id, bern.id, sectionsOf(zurich.id, bern.id)!);
+    store.setSections(bern.id, zurich.id, [section]);
+
+    expect(listener).not.toHaveBeenCalled();
+  });
 });
 
 const along = (routeId: string, from: number, to: number): Section => ({
