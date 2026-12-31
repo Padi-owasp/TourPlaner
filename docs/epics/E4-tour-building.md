@@ -4,7 +4,7 @@ Join the legs' waypoints and sections into one rideable tour.
 
 ## S4.1 Sections meet
 
-Status: open
+Status: done
 
 As a rider I want neighbouring sections to connect by themselves so that I do not have to place handles precisely.
 

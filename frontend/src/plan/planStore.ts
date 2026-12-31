@@ -1,7 +1,7 @@
 import { findWaypoint, sectionsOf, withEnds, type EndRole, type Plan, type SectionRef } from './plan';
 import type { Waypoint } from './waypoint';
 import { withJoinedLeg, withReversedLegs, withSplitLeg } from './legChanges';
-import { keepNeighbourLegs, withMovedSection, withReplacedSection, withSection, withoutSection } from './legs';
+import { keepNeighbourLegs, withMovedSection, withReplacedSection, withSection, withSections, withoutSection } from './legs';
 import type { Section } from './section';
 import { moveWaypoint, reversedTour, withoutWaypoint } from './waypointOrder';
 
@@ -52,6 +52,11 @@ export interface PlanStore {
   moveSection(ref: SectionRef, gap: number): void;
   /** Replaces the section the ref points to, keeping its place in the leg; an unknown section is ignored. */
   replaceSection(ref: SectionRef, section: Section): void;
+  /**
+   * Sets the sections of the leg between the two waypoints; an unknown leg is ignored. Notifies nobody
+   * if it is the leg's current list. The list must not be empty: use {@link removeSection} to empty a leg.
+   */
+  setSections(from: string, to: string, sections: readonly Section[]): void;
   /** Replaces the whole plan, e.g. with one read from a tour file; tells it as a load. */
   load(plan: Plan): void;
   /** Registers a listener for plan changes and their cause; returns a function that unregisters it. */
@@ -101,6 +106,7 @@ export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
     turnAround: () => publish(withReversedLegs(reversedTour(plan))),
     moveSection: (ref, gap) => publish(withMovedSection(plan, ref, gap)),
     replaceSection: (ref, section) => publish(withReplacedSection(plan, ref, section)),
+    setSections: (from, to, sections) => publish(withSections(plan, from, to, sections)),
     load: (next) => publish(next, 'load'),
     subscribe: (listener) => {
       listeners.add(listener);

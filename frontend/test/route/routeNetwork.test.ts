@@ -112,6 +112,36 @@ describe('routeNetwork', () => {
     expect(path.length).toBeGreaterThan(60_000);
     expect(elapsed).toBeLessThan(100);
   });
+
+  it('snaps on a very long line in well under 100 ms', () => {
+    const network = createRouteNetwork([Array.from({ length: 100_000 }, (_, i) => at(i * 20, (i % 2) * 5))]);
+    const started = performance.now();
+
+    const point = network.snap(position(1_000_000, 0));
+
+    expect(performance.now() - started).toBeLessThan(100);
+    expect(point.segment).toBeGreaterThan(49_990);
+  });
+
+  it('snaps onto the straight line of a segment many kilometres long', () => {
+    const network = createRouteNetwork([[at(0, 0), at(40_000, 0)]]);
+
+    expect(metres(network.snap(position(20_000, 0)).at, at(20_000, 0))).toBeLessThan(0.5);
+  });
+
+  it('measures distances along the route', () => {
+    const network = createRouteNetwork([
+      [at(0, 0), at(500, 0), at(500, 300)],
+      [at(500, 0), at(1000, 0)],
+      [at(0, 500), at(1000, 500)],
+    ]);
+    const distanceTo = network.distancesFrom(network.snap(position(100, 0)));
+
+    expect(distanceTo(network.snap(position(200, 0)))).toBeCloseTo(100, 0);
+    expect(distanceTo(network.snap(position(500, 200)))).toBeCloseTo(600, 0);
+    expect(distanceTo(network.snap(position(900, 0)))).toBeCloseTo(800, 0);
+    expect(distanceTo(network.snap(position(500, 500)))).toBe(Infinity);
+  });
 });
 
 /** Rows of lines with points 10 m apart, joined at alternate ends into one long way. */

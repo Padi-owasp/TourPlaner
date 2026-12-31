@@ -26,7 +26,8 @@ export type LegSectionActions = Readonly<{
 /**
  * Creates the collapsible list of a leg's sections, collapsed, reporting what the rider does with an
  * entry to `actions`. After a `✎` was clicked, the next rebuild gives that entry's `✎` the focus back
- * if the edit took it away (focus nowhere or on a hidden element, e.g. the closed leg mode bar).
+ * if the edit took it away (focus nowhere or on a hidden element, e.g. the closed leg mode bar). A focused
+ * `✎` or `×` keeps the focus through a rebuild as long as the same route stays at its place.
  */
 export function createLegSections(actions: LegSectionActions): LegSections {
   const element = document.createElement('div');
@@ -102,11 +103,21 @@ export function createLegSections(actions: LegSectionActions): LegSections {
     return item;
   };
 
+  /** Returns how to focus the now focused button of the same section again after a rebuild with `sections`. */
+  const keepFocus = (sections: readonly Section[]): (() => void) | undefined => {
+    const focused = document.activeElement;
+    const index = entries().findIndex((item) => item.contains(focused));
+    const kind = ['.leg-sections__edit', '.leg-sections__remove'].find((selector) => focused?.matches(selector));
+    if (!kind || index < 0 || sections[index]?.routeId !== shown?.[index]?.routeId) return undefined;
+    return () => entries()[index].querySelector<HTMLElement>(kind)?.focus();
+  };
+
   return {
     element,
     show(sections, expandIfGrown) {
       if (sections === shown) return;
       if (expandIfGrown && sections.length > (shown?.length ?? 0)) setExpanded(true);
+      const restoreFocus = keepFocus(sections);
       if (highlighted !== undefined) highlight(undefined);
       shown = sections;
       count.textContent = sections.length === 1 ? '1 section' : `${sections.length} sections`;
@@ -114,6 +125,7 @@ export function createLegSections(actions: LegSectionActions): LegSections {
       edited = undefined;
       list.replaceChildren(...sections.map(entry));
       if (refocus !== undefined) entries()[refocus]?.querySelector<HTMLElement>('.leg-sections__edit')?.focus();
+      else restoreFocus?.();
     },
   };
 }

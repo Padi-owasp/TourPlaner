@@ -1,10 +1,7 @@
-import { lineString } from '@turf/helpers';
-import nearestPointOnLine from '@turf/nearest-point-on-line';
-import type { Feature, LineString } from 'geojson';
 import type { LngLat } from '../plan/section';
 import type { Position } from '../plan/waypoint';
 import { MinHeap } from './minHeap';
-import { joinLineEnds, metres, onSegment, type Split } from './segmentGrid';
+import { between, joinLineEnds, metres, onSegment, type Split } from './segmentGrid';
 
 /** Line ends closer than this many metres to another line are joined to it. */
 export const CONNECT_TOLERANCE_M = 20;
@@ -20,6 +17,8 @@ export interface RouteNetwork {
   partOf(point: RoutePoint): number;
   /** Returns the shortest way along the route from `from` to `to`; throws if they lie on different parts. */
   path(from: RoutePoint, to: RoutePoint): LngLat[];
+  /** Returns a function measuring the shortest way along the route from `from` in metres; infinite to another part. */
+  distancesFrom(from: RoutePoint): (to: RoutePoint) => number;
 }
 
 
@@ -37,7 +36,6 @@ export function createRouteNetwork(
   const links = joinLineEnds(lines, first, coords, splits, connectTolerance);
   const graph = toGraph(lines, first, coords, splits, links);
   const parts = partsOf(graph);
-  const features: Feature<LineString>[] = [];
 
   const partOf = (point: RoutePoint): number => parts[first[point.line]];
 
@@ -51,14 +49,11 @@ export function createRouteNetwork(
 
   return {
     snap(to, part) {
-      const line = nearestLine(lines, [to.longitude, to.latitude], (l) => part === undefined || part === parts[first[l]]);
-      features[line] ??= lineString(lines[line].map((point) => [...point]));
-      const nearest = nearestPointOnLine(features[line], [to.longitude, to.latitude]);
-      const segment = Math.min(nearest.properties.segmentIndex, lines[line].length - 2);
-      const [lng, lat] = nearest.geometry.coordinates;
-      const a = lines[line][segment];
-      const length = metres(a, lines[line][segment + 1]);
-      return { line, segment, fraction: length === 0 ? 0 : Math.min(1, metres(a, [lng, lat]) / length), at: [lng, lat] };
+      const { line, segment } = nearestSegment(lines, [to.longitude, to.latitude], (l) => part === undefined || part === parts[first[l]]);
+      const [a, b] = [lines[line][segment], lines[line][segment + 1]];
+      const at = between(a, b, onSegment([to.longitude, to.latitude], a, b).fraction);
+      const length = metres(a, b);
+      return { line, segment, fraction: length === 0 ? 0 : Math.min(1, metres(a, at) / length), at };
     },
     partOf,
     path(from, to) {
@@ -72,21 +67,32 @@ export function createRouteNetwork(
       add(to.at);
       return way;
     },
+    distancesFrom(from) {
+      const { dist } = explore(graph, ends(from), []);
+      return (to) =>
+        from.line === to.line && from.segment === to.segment
+          ? metres(from.at, to.at)
+          : Math.min(...ends(to).map(([node, rest]) => dist[node] + rest));
+    },
   };
 }
 
-/** Returns the line nearest to `p` among those `accepted`, measured in a flat projection around `p`. */
-function nearestLine(lines: readonly (readonly LngLat[])[], p: LngLat, accepted: (line: number) => boolean): number {
-  let best = -1;
+/** Returns the segment nearest to `p` among the lines `accepted`, measured in a flat projection around `p`. */
+function nearestSegment(
+  lines: readonly (readonly LngLat[])[],
+  p: LngLat,
+  accepted: (line: number) => boolean,
+): { line: number; segment: number } {
+  let best = { line: -1, segment: -1 };
   let bestSquared = Infinity;
   lines.forEach((line, l) => {
     if (line.length < 2 || !accepted(l)) return;
     for (let s = 1; s < line.length; s += 1) {
       const squared = onSegment(p, line[s - 1], line[s]).squared;
-      if (squared < bestSquared) [best, bestSquared] = [l, squared];
+      if (squared < bestSquared) [best, bestSquared] = [{ line: l, segment: s - 1 }, squared];
     }
   });
-  if (best < 0) throw new Error('No line to snap to');
+  if (best.line < 0) throw new Error('No line to snap to');
   return best;
 }
 
@@ -149,7 +155,18 @@ function partsOf({ offsets, targets }: Graph): Int32Array {
  * Dijkstra from several sources, each with its starting distance, to the nearest of several targets, each with a
  * remaining distance. Returns the nodes of the shortest way; empty if no target can be reached.
  */
-function shortestWay({ offsets, targets, weights }: Graph, sources: [number, number][], goals: [number, number][]) {
+function shortestWay(graph: Graph, sources: [number, number][], goals: [number, number][]): number[] {
+  const { previous, last } = explore(graph, sources, goals);
+  const way: number[] = [];
+  for (let node = last; node >= 0; node = previous[node]) way.push(node);
+  return way.reverse();
+}
+
+/**
+ * The search behind {@link shortestWay}: the distance of each node reached and the node before it, and the last node
+ * of the shortest way to a goal. Without goals every reachable node is measured.
+ */
+function explore({ offsets, targets, weights }: Graph, sources: [number, number][], goals: [number, number][]) {
   const dist = new Float64Array(offsets.length - 1).fill(Infinity);
   const previous = new Int32Array(dist.length).fill(-1);
   const heap = new MinHeap();
@@ -171,7 +188,5 @@ function shortestWay({ offsets, targets, weights }: Graph, sources: [number, num
       }
     }
   }
-  const way: number[] = [];
-  for (let node = last; node >= 0; node = previous[node]) way.push(node);
-  return way.reverse();
+  return { dist, previous, last };
 }

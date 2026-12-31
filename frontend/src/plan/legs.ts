@@ -55,16 +55,34 @@ export function withReplacedSection(plan: Plan, ref: SectionRef, section: Sectio
   return withLegSections(plan, ref, (sections) => sections.with(ref.index, section));
 }
 
+/**
+ * Returns the plan with the sections of the leg from `from` to `to` set; the same plan if there is no
+ * such leg or it already holds that very list.
+ */
+export function withSections(plan: Plan, from: string, to: string, sections: readonly Section[]): Plan {
+  const leg = findLeg(plan, from, to);
+  return !leg || leg.sections === sections ? plan : withLeg(plan, leg, { ...leg, sections });
+}
+
 /** Changes the sections of the ref's leg if the ref points to a section; otherwise returns the same plan. */
 function withLegSections(
   plan: Plan,
   { from, to, index }: SectionRef,
   change: (sections: readonly Section[]) => readonly Section[],
 ): Plan {
-  const leg = plan.legs?.find((candidate) => candidate.from === from && candidate.to === to);
+  const leg = findLeg(plan, from, to);
   if (!leg || index < 0 || index >= leg.sections.length) {
     return plan;
   }
-  const changed: Leg = { ...leg, sections: change(leg.sections) };
+  return withLeg(plan, leg, { ...leg, sections: change(leg.sections) });
+}
+
+/** Returns the leg from `from` to `to`, if the plan has one. */
+function findLeg(plan: Plan, from: string, to: string): Leg | undefined {
+  return plan.legs?.find((leg) => leg.from === from && leg.to === to);
+}
+
+/** Returns the plan with the leg replaced by the changed one. */
+function withLeg(plan: Plan, leg: Leg, changed: Leg): Plan {
   return { ...plan, legs: plan.legs!.map((candidate) => (candidate === leg ? changed : candidate)) };
 }

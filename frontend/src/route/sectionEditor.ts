@@ -3,6 +3,7 @@ import type { LngLat, Section } from '../plan/section';
 import type { Position } from '../plan/waypoint';
 import type { RouteData } from './routeData';
 import { createRouteNetwork, type RoutePoint } from './routeNetwork';
+import { sectionOn } from './routeSection';
 
 /** Handles the two handles the rider drags along a route to choose a section of it for a leg. */
 export interface SectionEditor {
@@ -27,8 +28,6 @@ export interface SectionEditor {
 /** Shortest distance in metres between the handles that makes a section. */
 const MIN_SECTION_M = 1;
 
-const round = (value: number): number => Math.round(value * 1e5) / 1e5;
-
 /** Creates an editor on the route with the handles nearest to the leg's waypoints `from` and `to`. */
 export function createSectionEditor(route: RouteData, from: Position, to: Position): SectionEditor {
   const network = createRouteNetwork(route.lines);
@@ -50,12 +49,6 @@ export function createSectionEditor(route: RouteData, from: Position, to: Positi
     },
     line,
     canApply: () => distance([...start.at], [...end.at], { units: 'meters' }) >= MIN_SECTION_M,
-    section: () => ({
-      routeId: route.id,
-      ...(route.ref === undefined ? {} : { ref: route.ref }),
-      name: route.name,
-      level: route.level,
-      line: line().map(([lng, lat]) => [round(lng), round(lat)] as const),
-    }),
+    section: () => sectionOn(route, line()),
   };
 }
