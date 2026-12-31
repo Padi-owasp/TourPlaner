@@ -1,0 +1,93 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "creator": "BRouter-1.7.11-beta",
+    "name": "brouter_trekking_0",
+    "track-length": "32192",
+    "filtered ascend": "122",
+    "plain-ascend": "18",
+    "total-time": "5873",
+    "total-energy": "585011",
+    "cost": "34227",
+    "messages": [
+     [
+      "Longitude",
+      "Latitude",
+      "Elevation",
+      "Distance",
+      "CostPerKm",
+      "ElevCost",
+      "TurnCost",
+      "NodeCost",
+      "InitialCost",
+      "WayTags",
+      "NodeTags",
+      "Time",
+      "Energy"
+     ],
+     [
+      "7447447",
+      "46947982",
+      "540",
+      "3",
+      "1150",
+      "0",
+      "0",
+      "0",
+      "0",
+      "highway=residential surface=sett",
+      "railway=unknown",
+      "0",
+      "50"
+     ]
+    ],
+    "times": [
+     0,
+     0.504,
+     1.008,
+     1.344,
+     3.528,
+     5.544
+    ]
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7.447417,
+      46.947972,
+      540.0
+     ],
+     [
+      7.447447,
+      46.947982,
+      540.0
+     ],
+     [
+      7.44748,
+      46.947992,
+      540.0
+     ],
+     [
+      7.4475,
+      46.947998,
+      540.0
+     ],
+     [
+      7.447661,
+      46.948037,
+      540.0
+     ],
+     [
+      7.447821,
+      46.948042,
+      540.0
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -103,15 +103,15 @@ The mapper does three jobs. Afterwards each has one place:
 - Error answers are plain text with status 400. Permanent → `NoPath`: the text contains `not mapped in existing datafile`, `island detected`, `no track found`, or matches `datafile .* not found`. Everything else (such as `operation killed by thread-priority-watchdog`), other statuses and timeouts are temporary: try again, then throw.
 - BRouter has no answer meaning "too far", so this adapter never returns `TooFar`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `WayCalculatorTest` (fake router as a lambda): `attachesTheWayToBothEnds`; `addsNoPointWhereTheWayAlreadyStarts`; `simplifiesTheWay`; `aWayFarFromTheRequestedPointIsNoPath` (first point 600 m away; also for the last); `passesOnThatThereIsNoWay` (`NoPath`, `TooFar`).
   - `BikeRouterContract`, for every adapter, with abstract methods to create a router whose service answers a way, a permanent and a temporary failure: `answersAWayFromStartToEnd`; `answersNoPathForAPermanentFailure`; `throwsUnavailableForATemporaryFailure`.
   - `BRouterBikeRouterTest extends BikeRouterContract` (fake `BRouterClient`): `triesAgainWhenTheServerIsBusy` (busy twice, then a way → `Path`, 3 calls, waits 2 s and 4 s); `givesUpAfterFourAttempts`; `doesNotTryAgainWithoutAPath` (1 call); `asksInLongitudeLatitudeOrder` (`lonlats` is `7.4474,46.948|7.5,46.93`, independent of the default locale).
   - `BRouterMapperTest`: `readsTheLine`, `rejectsAnAnswerWithoutLine`, and a parameterized test of the permanent and temporary error texts above.
-- [ ] **Step 2:** Run `./gradlew test` → the new tests fail.
-- [ ] **Step 3:** Implement, with the values of the Global Constraints in `application.properties` (`quarkus.rest-client.brouter.*`, `quarkus.cache.caffeine."ways".*`, `tourplaner.routing.brouter.{profile,attempts,first-retry-delay}`).
-- [ ] **Step 4:** Run `./gradlew test` → passes.
-- [ ] **Step 5: Commit** `feat: calculate a way between two points with BRouter`.
+- [x] **Step 2:** Run `./gradlew test` → the new tests fail.
+- [x] **Step 3:** Implement, with the values of the Global Constraints in `application.properties` (`quarkus.rest-client.brouter.*`, `quarkus.cache.caffeine."ways".*`, `tourplaner.routing.brouter.{profile,attempts,first-retry-delay}`).
+- [x] **Step 4:** Run `./gradlew test` → passes.
+- [x] **Step 5: Commit** `feat: calculate a way between two points with BRouter`.
 
 ### Task 4: REST endpoint and choice of the engine
 
