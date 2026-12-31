@@ -14,7 +14,7 @@ As a rider I want neighbouring sections to connect by themselves so that I do no
 
 ## S4.2 Rideable leg
 
-Status: open
+Status: done
 
 As a rider I want each leg joined into one continuous line so that I see the tour I will actually ride.
 

@@ -10,7 +10,7 @@ As soon as two waypoints that follow each other are set, **Define leg** appears 
 
 *Define leg between the start Zürich and the destination Bern.*
 
-Click **Define leg**. A bar at the top of the map shows which leg you are defining, for example *Define leg Zürich → Bern*, and a dashed line connects the two waypoints. Clicks on the map now pick routes instead of setting waypoints.
+Click **Define leg**. A bar at the top of the map shows which leg you are defining, for example *Define leg Zürich → Bern*. Clicks on the map now pick routes instead of setting waypoints.
 
 ## Pick a route
 
@@ -81,7 +81,25 @@ You do not have to place the handles exactly where two routes meet. Whenever you
 - Where the routes of two sections in a row cross or touch close to where the first ends and the second starts (within about 200 m), both sections are extended or shortened to meet there.
 - The first section is extended or shortened to reach the leg's start if its route passes close by, and the last section likewise to reach the leg's end.
 
-Click **✎** to see a section's new ends. Your waypoints never move, and a section you are adjusting is connected only when you are finished. Where routes do not come close enough, a gap stays between the sections. An opened tour stays as it was saved until you change it.
+Click **✎** to see a section's new ends. Your waypoints never move, and a section you are adjusting is connected only when you are finished. Where routes do not come close enough, a gap stays between the sections. In an opened tour the sections stay as they were saved until you change it.
+
+## Gaps are filled for you
+
+Your tour is always one continuous line. Wherever no section leads on, TourPlaner looks for a quiet way for bikes: between two sections, from the start of a leg to its first section, and from the last section to the end of the leg. A leg without sections is filled as a whole. You do not have to do anything; whenever you change the tour, the ways that no longer fit are replaced.
+
+![The leg Zürich → Bern with the Aare-Route as section and a quiet way leading to it](images/legs-filled-gaps.png)
+
+*The Aare-Route is the section, in the color of its level. The thinner dark blue line is the way from Zürich to it; at Bern the section reaches the destination by itself.*
+
+- A **thin dark blue line** is such a way. It is not a signposted route, so you will not find signs for it everywhere.
+- A **dashed straight line** is a gap without a way: it is still being looked for, or none was found. Do not take it for a way you can ride.
+
+Finding a way can take a moment, and several gaps are filled one after the other. If something does not work, a message appears above the waypoint list:
+
+- *Some gaps could not be routed.* No answer came at the moment. Click **Try again**, now or later.
+- *Some gaps have no way for bikes. Add a stop or a section there.* There is no way to be found, for example because a waypoint lies far from any road. Move the waypoint, add a stop, or choose a section that leads across.
+
+The ways are saved with your tour. When you open it again you see the same ways as before.
 
 ## When waypoints change
 
