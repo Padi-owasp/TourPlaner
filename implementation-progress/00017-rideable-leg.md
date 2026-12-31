@@ -127,13 +127,13 @@ The mapper does three jobs. Afterwards each has one place:
   - `WayCalculatorProducer`: picks the bean by `@Identifier` from an `@Any Instance<BikeRouter>`; package-private `static BikeRouter choose(String engine, Function<String, Optional<BikeRouter>> byName)` throws `IllegalStateException("Unknown routing engine: <engine>")`.
   - `FakeBRouter`: by default answers a straight line between the requested points (WireMock response transformer, one middle point); `busy()` and `noPath()` stubs with the texts from Task 3; `slow(Duration)` for the browser tests. Sets the client's URL and `tourplaner.routing.brouter.first-retry-delay` to 10 ms.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `WayCalculatorProducerTest`: `choosesTheEngineByName`, `rejectsAnUnknownEngine`.
   - `WayCalcIT` (own coordinates per test, because of the cache): `answersTheWay` (line starts and ends exactly at the given points; the request has `profile=trekking`, `format=geojson` and a User-Agent `TourPlaner/.*`); `answersNoPath`; `busyServerIsUnavailable` (503 after 4 requests); `sameWayIsAskedOnce` (two calls, 1 request); `anUnavailableAnswerIsNotKept`; `invalidCoordinatesAreRejected` (missing, `abc`, latitude 91 → 400, no request).
-- [ ] **Step 2:** Run `./gradlew test quarkusIntTest --tests '*WayCalc*'` → the new tests fail.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run the same command → passes.
-- [ ] **Step 5: Commit** `feat: offer way calculation to the frontend`.
+- [x] **Step 2:** Run `./gradlew test quarkusIntTest --tests '*WayCalc*'` → the new tests fail.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run the same command → passes.
+- [x] **Step 5: Commit** `feat: offer way calculation to the frontend`.
 
 ### Task 5: Gaps and fills in the plan
 
