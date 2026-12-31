@@ -1,6 +1,6 @@
 package ch.tourplaner.place.nominatim;
 
-import ch.tourplaner.place.domain.Coordinates;
+import ch.tourplaner.geo.Coordinates;
 import ch.tourplaner.place.domain.Geocoder;
 import ch.tourplaner.place.domain.GeocoderUnavailableException;
 import ch.tourplaner.place.domain.Place;

@@ -14,7 +14,7 @@ The panel on the left has a field for the **Start** (blue pin) and one for the *
 
 *Zürich is the start and has a blue pin on the map. "Bern" was typed into the destination field and the matching place is offered in the list.*
 
-When you choose a place, a pin appears on the map and the map centres on it. The start pin is blue, the destination pin is orange and stops are green with their number.
+As soon as two points are set, a line shows the way between them (see [Defining legs](04-defining-legs.md)). When you choose a place, a pin appears on the map and the map centres on it. The start pin is blue, the destination pin is orange and stops are green with their number.
 
 You can type any place across Europe. Adding the country helps when several places share a name.
 

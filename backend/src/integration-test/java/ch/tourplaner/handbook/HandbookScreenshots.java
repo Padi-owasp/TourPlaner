@@ -54,6 +54,8 @@ class HandbookScreenshots {
     private static final double QUIET_TIMEOUT_MILLIS = 30_000;
     private static final double SUGGESTION_TIMEOUT_MILLIS = 10_000;
     private static final double ROUTE_TIMEOUT_MILLIS = 20_000;
+    private static final double WAYS_TIMEOUT_MILLIS = 120_000;
+    private static final String WAY_CALCULATION = "/api/route-calc";
     private static final String AARE_ROUTE = "relation/12931";
 
     private static Playwright playwright;
@@ -89,8 +91,11 @@ class HandbookScreenshots {
         openRequests.clear();
         lastNetworkActivity = System.currentTimeMillis();
         page.onRequest(request -> {
-            openRequests.add(request);
-            touchNetwork();
+            // Ways can take longer than the map; awaitWays waits for them.
+            if (!request.url().contains(WAY_CALCULATION)) {
+                openRequests.add(request);
+                touchNetwork();
+            }
         });
         page.onRequestFinished(this::requestDone);
         page.onRequestFailed(this::requestDone);
@@ -266,6 +271,7 @@ class HandbookScreenshots {
         pickAareRoute();
         legModeButton("Apply").click();
         legModeButton("Done").click();
+        awaitWays();
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit 8 Aare-Route").setExact(true)).click();
         page.locator(".leg-mode-bar").getByText("Edit section 8 Aare-Route").waitFor();
         Locator start = page.getByLabel("Section start");
@@ -281,6 +287,17 @@ class HandbookScreenshots {
         page.mouse().up();
         waitUntilNetworkQuiet();
         capture("legs-section-edit");
+    }
+
+    /** Chapter "Defining legs": the Aare-Route applied, the ways to it and on from it calculated. */
+    @Test
+    void legsFilledGaps() throws IOException {
+        openAndWaitForMap();
+        showWholeTour();
+        pickAareRoute();
+        legModeButton("Apply").click();
+        legModeButton("Done").click();
+        capture("legs-filled-gaps");
     }
 
     /** Chapter "Defining legs": a click where several routes meet, the menu to choose one open. */
@@ -469,11 +486,28 @@ class HandbookScreenshots {
         }
     }
 
+    /** Waits until every gap of the tour has a way, trying again as a rider would while the service is busy. */
+    private void awaitWays() {
+        Locator tryAgain = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Try again"));
+        try {
+            page.waitForCondition(() -> {
+                if (tryAgain.isVisible()) {
+                    tryAgain.click();
+                }
+                return "0".equals(page.locator("#map").getAttribute("data-gaps"));
+            }, new Page.WaitForConditionOptions().setTimeout(WAYS_TIMEOUT_MILLIS));
+        } catch (TimeoutError e) {
+            throw new AssertionError("The gaps were not filled within " + seconds(WAYS_TIMEOUT_MILLIS)
+                    + " s. Is the routing service busy?", e);
+        }
+    }
+
     private static long seconds(double millis) {
         return (long) (millis / 1_000);
     }
 
     private void capture(String name) throws IOException {
+        awaitWays();
         byte[] png = page.screenshot();
         BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
         assertEquals(WIDTH, image.getWidth());

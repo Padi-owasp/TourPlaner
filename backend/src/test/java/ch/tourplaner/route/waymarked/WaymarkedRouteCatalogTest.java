@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import ch.tourplaner.geo.WebMercator;
 import ch.tourplaner.route.domain.BoundingBox;
 import ch.tourplaner.route.domain.RouteServiceUnavailableException;
 import ch.tourplaner.throttle.RequestThrottle;

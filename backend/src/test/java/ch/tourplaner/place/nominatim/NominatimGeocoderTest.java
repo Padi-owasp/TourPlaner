@@ -3,7 +3,7 @@ package ch.tourplaner.place.nominatim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import ch.tourplaner.place.domain.Coordinates;
+import ch.tourplaner.geo.Coordinates;
 import ch.tourplaner.place.domain.GeocoderUnavailableException;
 import ch.tourplaner.place.domain.Place;
 import ch.tourplaner.throttle.RequestThrottle;

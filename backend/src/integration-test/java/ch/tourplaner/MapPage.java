@@ -31,8 +31,19 @@ final class MapPage {
         this.page = page;
     }
 
-    /** Creates a browser context whose tile requests are answered by local fakes. */
+    /**
+     * Creates a browser context whose tile requests and way calculations are answered by fakes: no gap of a
+     * tour has a way, so the plan stays as the test made it.
+     */
     static BrowserContext newContextWithFakeTiles(Browser browser) throws URISyntaxException {
+        BrowserContext context = newContextWithRouting(browser);
+        context.route("**/api/route-calc**", route -> route.fulfill(new Route.FulfillOptions()
+                .setContentType("application/json").setBody("{\"result\":\"no-path\"}")));
+        return context;
+    }
+
+    /** Creates a browser context whose tile requests are answered by fakes; the application calculates ways. */
+    static BrowserContext newContextWithRouting(Browser browser) throws URISyntaxException {
         BrowserContext context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1280, 800));
         Path style = resource("/fake-tiles/style.json");
         Path tile = resource("/fake-tiles/overlay-tile.png");

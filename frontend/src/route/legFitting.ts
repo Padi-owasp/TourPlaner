@@ -16,6 +16,10 @@ export type LegFittingSteps = Readonly<{
 export interface LegFitting {
   /** Fits the legs skipped while they were busy and no longer are. */
   retry(): void;
+  /** Whether a fit of the leg is running, from the edit until its result is written or dropped. */
+  pending(from: string, to: string): boolean;
+  /** Registers a listener told whenever a fit has ended, whatever its outcome. */
+  subscribe(listener: () => void): void;
 }
 
 /**
@@ -27,9 +31,24 @@ export function startLegFitting(store: PlanStore, steps: LegFittingSteps): LegFi
   let writing = false;
   /** The waypoints of the legs to fit once they are no longer busy, by leg. */
   const skipped = new Map<string, Pick<Leg, 'from' | 'to'>>();
-  const skip = ({ from, to }: Leg): void => void skipped.set(`${from} ${to}`, { from, to });
+  /** How many fits run, by leg: a leg edited again meanwhile has several. */
+  const running = new Map<string, number>();
+  const ended = new Set<() => void>();
+  const keyOf = (from: string, to: string): string => `${from} ${to}`;
+  const skip = ({ from, to }: Leg): void => void skipped.set(keyOf(from, to), { from, to });
 
   const fit = async (leg: Leg): Promise<void> => {
+    const key = keyOf(leg.from, leg.to);
+    const count = (change: number): void => void running.set(key, (running.get(key) ?? 0) + change);
+    count(1);
+    try {
+      await fitNow(leg);
+    } finally {
+      count(-1);
+      ended.forEach((listener) => listener());
+    }
+  };
+  const fitNow = async (leg: Leg): Promise<void> => {
     if (steps.busy(leg.from, leg.to)) return skip(leg);
     const plan = store.plan();
     let routes: Map<string, RouteData>;
@@ -67,6 +86,8 @@ export function startLegFitting(store: PlanStore, steps: LegFittingSteps): LegFi
         if (leg) void fit(leg);
       }
     },
+    pending: (from, to) => (running.get(keyOf(from, to)) ?? 0) > 0,
+    subscribe: (listener) => void ended.add(listener),
   };
 }
 

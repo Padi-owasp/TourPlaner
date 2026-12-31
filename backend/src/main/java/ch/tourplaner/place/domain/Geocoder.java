@@ -1,5 +1,6 @@
 package ch.tourplaner.place.domain;
 
+import ch.tourplaner.geo.Coordinates;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,7 +19,7 @@ public interface Geocoder {
     /**
      * Finds the place nearest to a position.
      *
-     * @param rounded position, already rounded by {@link Coordinates#rounded()}
+     * @param rounded position, already rounded to three decimals
      * @return the nearest place; empty if nothing is near
      * @throws GeocoderUnavailableException if the service cannot answer
      */

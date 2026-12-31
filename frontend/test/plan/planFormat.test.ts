@@ -33,7 +33,7 @@ describe('planFormat', () => {
   });
 
   it('writes the format version', () => {
-    expect(JSON.parse(serializePlan({ stops: [] })).version).toBe(2);
+    expect(JSON.parse(serializePlan({ stops: [] })).version).toBe(3);
   });
 
   it('names a waypoint by its coordinates when its lookup was still running', () => {
@@ -49,7 +49,7 @@ describe('planFormat', () => {
   });
 
   it('rejects a newer format version', () => {
-    expect(parsePlan(stored({ stops: [] }, 3))).toBeUndefined();
+    expect(parsePlan(stored({ stops: [] }, 4))).toBeUndefined();
   });
 
   it('rejects a document without version', () => {
@@ -114,8 +114,8 @@ describe('readPlan', () => {
   });
 
   it('reports a newer version as too new', () => {
-    expect(readPlan(stored({ stops: [] }, 3))).toEqual({ kind: 'too-new' });
-    expect(readPlan(stored('broken', 3))).toEqual({ kind: 'too-new' });
+    expect(readPlan(stored({ stops: [] }, 4))).toEqual({ kind: 'too-new' });
+    expect(readPlan(stored('broken', 4))).toEqual({ kind: 'too-new' });
     expect(readPlan(stored({ stops: [] }, 2.5))).toEqual({ kind: 'unreadable' });
   });
 
@@ -166,6 +166,27 @@ describe('readPlan', () => {
 
       expect(readPlan(stored({ ...ends, legs: short }, 2))).toEqual({ kind: 'unreadable' });
       expect(readPlan(stored({ ...ends, legs: infinite }, 2))).toEqual({ kind: 'unreadable' });
+    });
+  });
+
+  describe('fills', () => {
+    const ends = { start: zurich, stops: [], destination: bern };
+    const fill = [[8.54, 47.37], [8, 47.1], [7.45, 46.95]] as const;
+
+    it('reads back fills', () => {
+      const plan: Plan = { ...ends, fills: [fill] };
+
+      expect(parsePlan(serializePlan(plan))).toEqual(plan);
+    });
+
+    it('reads version 2 without fills', () => {
+      expect(parsePlan(stored(ends, 2))).toEqual(ends);
+    });
+
+    it('rejects an invalid fill', () => {
+      for (const fills of ['x', [[[8, 47]]], [[[8, 47], [null, 46]]], ['x']]) {
+        expect(readPlan(stored({ ...ends, fills }, 3))).toEqual({ kind: 'unreadable' });
+      }
     });
   });
 });

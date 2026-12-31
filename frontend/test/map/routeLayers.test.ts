@@ -6,6 +6,7 @@ import type { Section } from '../../src/plan/section';
 import { pendingWaypoint, type Waypoint } from '../../src/plan/waypoint';
 import { createLegMode, type LegMode, type LegModeState } from '../../src/route/legMode';
 import type { RouteData } from '../../src/route/routeData';
+import { rounded } from '../../src/route/routeSection';
 import { createSectionEditor } from '../../src/route/sectionEditor';
 import { at, position } from '../route/geometry';
 
@@ -93,18 +94,40 @@ describe('routeFeatures', () => {
     expect(edited.section.features[0].geometry).toMatchObject({ type: 'LineString' });
   });
 
-  it('draws the leg as a straight line while the mode is on', () => {
-    const straight = [
-      [zurich.position.longitude, zurich.position.latitude],
-      [bern.position.longitude, bern.position.latitude],
-    ];
+  describe('gaps', () => {
+    const direct: Plan = { start: zurich, destination: bern, stops: [] };
+    const ends = [at(0, 0), at(1000, 0)].map(rounded);
+    const fill = [ends[0], rounded(at(500, 300)), ends[1]];
+    const lines = (features: FeatureCollection) =>
+      features.features.map((feature) => feature.geometry.type === 'LineString' && feature.geometry.coordinates);
 
-    expect(routeFeatures(plan, { kind: 'off' }).leg.features).toEqual([]);
-    expect(routeFeatures(plan, { kind: 'picking', from: zurich.id, to: bern.id }).leg.features[0].geometry).toEqual({
-      type: 'LineString',
-      coordinates: straight,
+    it('draws a filled gap as a fill', () => {
+      const drawn = routeFeatures({ ...direct, fills: [fill] }, { kind: 'off' });
+
+      expect(lines(drawn.fills)).toEqual([fill]);
+      expect(drawn.gaps.features).toEqual([]);
     });
-    expect(routeFeatures(plan, editing).leg.features).toHaveLength(1);
+
+    it('draws a gap without a fill as a straight line', () => {
+      const drawn = routeFeatures(direct, { kind: 'off' });
+
+      expect(lines(drawn.gaps)).toEqual([ends]);
+      expect(drawn.fills.features).toEqual([]);
+    });
+
+    it('draws a short distance as a join', () => {
+      const almost: Section = { ...section, line: [at(0, 0), at(990, 0)] };
+      const drawn = routeFeatures({ ...direct, legs: [{ from: zurich.id, to: bern.id, sections: [almost] }] }, { kind: 'off' });
+
+      expect(lines(drawn.fills)).toEqual([[rounded(at(990, 0)), ends[1]]]);
+      expect(drawn.gaps.features).toEqual([]);
+    });
+
+    it('draws no outdated fill', () => {
+      const outdated = [ends[0], rounded(at(0, 5000))];
+
+      expect(routeFeatures({ ...direct, fills: [outdated] }, { kind: 'off' }).fills.features).toEqual([]);
+    });
   });
 });
 
@@ -149,7 +172,8 @@ describe('syncRouteLayers', () => {
 
     onLoad!();
 
-    expect([...data.keys()].sort()).toEqual(['route-edited', 'route-highlight', 'route-leg', 'route-section', 'route-sections']);
+    expect([...data.keys()].sort()).toEqual(['gap-fills', 'gaps', 'route-edited', 'route-highlight', 'route-section', 'route-sections']);
+    expect(layers.slice(0, 4)).toEqual(['gaps', 'gap-fills-casing', 'gap-fills', 'route-sections-casing']);
     const sections = layers.indexOf('route-sections');
     expect(layers.slice(sections, sections + 4)).toEqual(['route-sections', 'route-highlight-casing', 'route-highlight', 'route-edited']);
   });
@@ -189,12 +213,14 @@ describe('syncRouteLayers', () => {
     expect(container.dataset.highlighted).toBe('0');
   });
 
-  it('redraws the leg when the mode changes', () => {
+  it('writes the numbers of fills and gaps to the map container', () => {
     syncRouteLayers(fakeMap(), store, mode);
+    expect(container.dataset).toMatchObject({ fills: '0', gaps: '1' });
 
-    mode.start(zurich.id, bern.id);
+    store.setFills([[rounded(at(0, 0)), rounded(at(1000, 0))]]);
 
-    expect(data.get('route-leg')!.features).toHaveLength(1);
+    expect(container.dataset).toMatchObject({ fills: '1', gaps: '0' });
+    expect(data.get('gap-fills')!.features).toHaveLength(1);
   });
 
   it('redraws the section on refresh', async () => {

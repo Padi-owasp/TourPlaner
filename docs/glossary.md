@@ -13,8 +13,9 @@
 | Route | An official, signposted cycle route as recorded in OpenStreetMap. |
 | Route level | Importance of a route: international (e.g. EuroVelo), national, regional or local. |
 | Section | The part of a route the rider chose for a leg; a leg can have several sections. |
-| Gap | A stretch between two sections, or between a waypoint and a section, where the sections do not meet; it is filled by bike routing. |
-| Segment | A continuous piece of the tour, either part of a route or a filled gap. |
+| Gap | A stretch between two sections, or between a waypoint and a section, where the sections do not meet; it is filled with a calculated way. |
+| Calculated way | A quiet way for bikes between two points, calculated because no chosen route covers the stretch. It is not an official route. |
+| Segment | A continuous piece of the tour, either part of a route or a calculated way. |
 | Stage | One day's ride. |
 | Stage end | Where a stage ends and the rider spends the night. |
 | Rest day | A day without riding after a stage. |

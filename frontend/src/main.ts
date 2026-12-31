@@ -1,6 +1,6 @@
 import './style.css';
 import { renderAppShell } from './appShell';
-import { fetchAppInfo, loadRoute, reversePlace, routesIn, searchPlaces } from './api/backendApi';
+import { calculateWay, fetchAppInfo, loadRoute, reversePlace, routesIn, searchPlaces } from './api/backendApi';
 import { Marker } from 'maplibre-gl';
 import { clickBox } from './map/clickBox';
 import { createMap } from './map/createMap';
@@ -20,6 +20,7 @@ import { createPlanStorage } from './plan/planStorage';
 import { createPlanStore, findWaypoint, waypointsInOrder, type Plan } from './plan/planStore';
 import { importTour } from './plan/tourImport';
 import { replaceTour, type ReplaceAnswer } from './plan/tourReplacement';
+import { startGapFilling } from './route/gapFilling';
 import { startLegFitting } from './route/legFitting';
 import { createLegMode } from './route/legMode';
 import { cachedRoutes } from './route/routeCache';
@@ -27,6 +28,7 @@ import { createAboutDialog } from './ui/aboutDialog';
 import { createChoiceDialog } from './ui/choiceDialog';
 import { downloadText } from './ui/download';
 import { createFileOpener } from './ui/fileOpener';
+import { createGapNotice } from './ui/gapNotice';
 import { createLegModeBar } from './ui/legModeBar';
 import { renderHeader } from './ui/header';
 import { createStorageNotice } from './ui/storageNotice';
@@ -87,19 +89,30 @@ const legMode = createLegMode(store, {
   chooseRoute: (routes, at) => routeChoice.choose(routes, at),
   hint: (text, at) => showMapHint(shell.map, text, at),
 });
-const legFitting = startLegFitting(store, {
-  loadRoute: routes,
-  busy: (from, to) => {
-    const state = legMode.state();
-    const replacing = (state.kind === 'loading' || state.kind === 'editing') && state.replacing !== undefined;
-    return replacing && state.from === from && state.to === to;
-  },
+const isReplacingIn = (from: string, to: string): boolean => {
+  const state = legMode.state();
+  const replacing = (state.kind === 'loading' || state.kind === 'editing') && state.replacing !== undefined;
+  return replacing && state.from === from && state.to === to;
+};
+const legFitting = startLegFitting(store, { loadRoute: routes, busy: isReplacingIn });
+// Started after the leg fitting, so that a changed leg is already pending when its gaps are looked at.
+const gapFilling = startGapFilling(store, {
+  calculate: (start, end, signal) => calculateWay(start, end, signal),
+  waits: (from, to) => isReplacingIn(from, to) || legFitting.pending(from, to),
+  pause: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 });
-legMode.subscribe(() => legFitting.retry());
+const gapNotice = createGapNotice(() => gapFilling.retry());
+gapFilling.subscribe(() => gapNotice.show(gapFilling.problems()));
+legFitting.subscribe(() => gapFilling.check());
+legMode.subscribe(() => {
+  legFitting.retry();
+  gapFilling.check();
+});
 const legModeBar = createLegModeBar(legMode, (id) => findWaypoint(store.plan(), id)?.name ?? '');
 store.subscribe(() => legModeBar.refresh());
 shell.sidebarContent.append(
   storageNotice.element,
+  gapNotice.element,
   renderWaypointPanel(store, (query) => searchPlaces(query), {
     define: (from, to) => legMode.start(from, to),
     edit: (ref) => legMode.edit(ref),

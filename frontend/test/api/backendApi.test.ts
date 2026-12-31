@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  calculateWay,
   fetchAppInfo,
   loadRoute,
   PlaceSearchUnavailableError,
@@ -136,5 +137,40 @@ describe('loadRoute', () => {
       throw new TypeError('network down');
     });
     await expect(loadRoute('relation/9001', fetchFn)).rejects.toBeInstanceOf(RoutesUnavailableError);
+  });
+});
+
+describe('calculateWay', () => {
+  const start = [7.4474, 46.948] as const;
+  const end = [7.5, 46.93] as const;
+  const { signal } = new AbortController();
+  const way = { result: 'path', line: [start, [7.48, 46.94], end] };
+
+  it('asks for a way', async () => {
+    const fetchFn = answering(JSON.stringify(way));
+
+    expect(await calculateWay(start, end, signal, fetchFn)).toEqual(way);
+    expect(fetchFn).toHaveBeenCalledWith('/api/route-calc?fromLat=46.948&fromLon=7.4474&toLat=46.93&toLon=7.5', { signal });
+  });
+
+  it.each(['no-path', 'too-far'])('reads that there is no path: %s', async (result) => {
+    expect(await calculateWay(start, end, signal, answering(JSON.stringify({ result })))).toEqual({ result });
+  });
+
+  it('asks on the real world for points on a copy of the world map', async () => {
+    const fetchFn = answering(JSON.stringify({ result: 'path', line: [[7.44741, 46.948], [7.5, 46.93]] }));
+
+    const answer = await calculateWay([367.44741, 46.948], [367.5, 46.93], signal, fetchFn);
+
+    expect(fetchFn).toHaveBeenCalledWith('/api/route-calc?fromLat=46.948&fromLon=7.44741&toLat=46.93&toLon=7.5', { signal });
+    expect(answer).toEqual({ result: 'path', line: [[367.44741, 46.948], [367.5, 46.93]] });
+  });
+
+  it.each([503, 400])('rejects with status %i', async (status) => {
+    await expect(calculateWay(start, end, signal, answering('', status))).rejects.toThrow();
+  });
+
+  it.each(['null', '{}', '{"result":"path"}', '{"result":"path","line":[[7,46]]}', '<html>'])('rejects body %s', async (body) => {
+    await expect(calculateWay(start, end, signal, answering(body))).rejects.toThrow();
   });
 });
