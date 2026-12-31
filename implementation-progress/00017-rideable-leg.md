@@ -225,11 +225,11 @@ The mapper does three jobs. Afterwards each has one place:
 - Consumes: `gapsOf`, `fillOf`, `joinsOf` (Task 5).
 - Produces: `RouteFeatures` gets `fills` (fills of current gaps and the joins) and `gaps` (straight lines of gaps without a fill) and loses `leg`, with its source and layer. Layers, both below the sections: `gap-fills` `#1f3b57`, width 3, on a white casing of width 5; `gaps` `#1f3b57`, width 2, dash `[2, 2]`. The map container also gets `data-fills` (filled gaps, without joins) and `data-gaps`.
 
-- [ ] **Step 1: Write the failing tests:** `draws a filled gap as a fill`; `draws a gap without a fill as a straight line`; `draws a short distance as a join`; `draws no outdated fill`; `writes the numbers of fills and gaps to the map container`. Remove the tests of the straight leg line.
-- [ ] **Step 2:** Run `npm test` → they fail.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run `npm test` and `npm run build` → pass.
-- [ ] **Step 5: Commit** `feat: draw each leg as one line`.
+- [x] **Step 1: Write the failing tests:** `draws a filled gap as a fill`; `draws a gap without a fill as a straight line`; `draws a short distance as a join`; `draws no outdated fill`; `writes the numbers of fills and gaps to the map container`. Remove the tests of the straight leg line.
+- [x] **Step 2:** Run `npm test` → they fail.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run `npm test` and `npm run build` → pass.
+- [x] **Step 5: Commit** `feat: draw each leg as one line`.
 
 ### Task 8: Browser tests
 
