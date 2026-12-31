@@ -1,4 +1,4 @@
-package ch.tourplaner.route.api;
+package ch.tourplaner.route.config;
 
 import ch.tourplaner.route.domain.RouteCatalog;
 import ch.tourplaner.route.domain.RouteFinder;

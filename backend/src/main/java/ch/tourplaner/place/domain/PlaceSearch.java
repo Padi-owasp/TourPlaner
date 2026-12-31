@@ -1,5 +1,9 @@
 package ch.tourplaner.place.domain;
 
+import ch.tourplaner.geo.Coordinates;
+import ch.tourplaner.geo.DegreesText;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -9,6 +13,8 @@ public class PlaceSearch {
 
     /** Maximum number of places returned by {@link #find(String)}. */
     public static final int MAX_RESULTS = 5;
+
+    private static final int LOOKUP_DECIMALS = 3;
 
     private final Geocoder geocoder;
 
@@ -39,7 +45,7 @@ public class PlaceSearch {
     }
 
     /**
-     * Finds the place nearest to a position.
+     * Finds the place nearest to a position, rounded to about 100 m so that nearby lookups share one answer.
      *
      * @param latitude  latitude in degrees as text
      * @param longitude longitude in degrees as text
@@ -48,7 +54,21 @@ public class PlaceSearch {
      * @throws GeocoderUnavailableException if the geocoder cannot answer
      */
     public Optional<Place> at(String latitude, String longitude) {
-        return geocoder.reverse(Coordinates.parse(latitude, longitude).rounded());
+        return geocoder.reverse(lookupPosition(latitude, longitude));
+    }
+
+    private static Coordinates lookupPosition(String latitude, String longitude) {
+        try {
+            Coordinates exact = new Coordinates(
+                    DegreesText.parse(latitude, "Latitude"), DegreesText.parse(longitude, "Longitude"));
+            return new Coordinates(rounded(exact.latitude()), rounded(exact.longitude()));
+        } catch (IllegalArgumentException e) {
+            throw new InvalidPlaceQueryException(e.getMessage(), e);
+        }
+    }
+
+    private static double rounded(double degrees) {
+        return BigDecimal.valueOf(degrees).setScale(LOOKUP_DECIMALS, RoundingMode.HALF_UP).doubleValue();
     }
 
     /**

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import ch.tourplaner.geo.Coordinates;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -95,7 +96,8 @@ class PlaceSearchTest {
         }));
 
         assertEquals(Optional.of(thun), search.at("46.68634", "7.66175"));
-        assertEquals(List.of(new Coordinates(46.686, 7.662)), reversed);
+        search.at("46.686", "7.6615");
+        assertEquals(List.of(new Coordinates(46.686, 7.662), new Coordinates(46.686, 7.662)), reversed);
     }
 
     @Test

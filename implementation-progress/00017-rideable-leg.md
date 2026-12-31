@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in review
+**Status:** in progress
 
 **Goal:** Every leg is one continuous line: gaps between waypoints and sections are filled by bike routing, drawn differently from official routes, and saved in the tour.
 
@@ -50,11 +50,11 @@
   - `geo.DegreesText.parse(String text, String name)`: `double`; the existing `parseDegrees` with `IllegalArgumentException`, same messages.
   - `PlaceSearch.at(String, String)` is unchanged for callers: it parses, rounds to 3 decimals itself (private) and turns `IllegalArgumentException` into `InvalidPlaceQueryException`.
 
-- [ ] **Step 1:** Run `./gradlew test` in `backend/` → green baseline.
-- [ ] **Step 2: Write the failing tests.** Move the existing assertions to their new places: range tests to `CoordinatesTest` (now `IllegalArgumentException`), parse tests to `DegreesTextTest`. New: `CoordinatesTest.measuresTheDistance` (47.3769/8.5417 to 46.9480/7.4474 is 95 km ± 1 km); `PlaceSearchTest.roundsThePositionToThreeDecimals` and `rejectsAnInvalidPosition` (null, `"abc"`, latitude `"91"` → `InvalidPlaceQueryException`), unless it already covers them.
-- [ ] **Step 3:** Move and change the classes. `route.domain.BoundingBox` keeps its own parsing, which accepts other number forms.
-- [ ] **Step 4:** Run `./gradlew test quarkusIntTest --tests '*Place*' --tests '*RoutesIT'` → passes; the integration tests are unchanged.
-- [ ] **Step 5: Commit** `refactor: move coordinates to geo and wiring to config packages`.
+- [x] **Step 1:** Run `./gradlew test` in `backend/` → green baseline.
+- [x] **Step 2: Write the failing tests.** Move the existing assertions to their new places: range tests to `CoordinatesTest` (now `IllegalArgumentException`), parse tests to `DegreesTextTest`. New: `CoordinatesTest.measuresTheDistance` (47.3769/8.5417 to 46.9480/7.4474 is 95 km ± 1 km); `PlaceSearchTest.roundsThePositionToThreeDecimals` and `rejectsAnInvalidPosition` (null, `"abc"`, latitude `"91"` → `InvalidPlaceQueryException`), unless it already covers them.
+- [x] **Step 3:** Move and change the classes. `route.domain.BoundingBox` keeps its own parsing, which accepts other number forms.
+- [x] **Step 4:** Run `./gradlew test quarkusIntTest --tests '*Place*' --tests '*RoutesIT'` → passes; the integration tests are unchanged.
+- [x] **Step 5: Commit** `refactor: move coordinates to geo and wiring to config packages`.
 
 ### Task 2: Split `WaymarkedRouteMapper` (refactoring)
 

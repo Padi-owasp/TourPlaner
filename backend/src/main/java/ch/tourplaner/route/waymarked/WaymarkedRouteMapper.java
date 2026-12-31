@@ -1,5 +1,6 @@
 package ch.tourplaner.route.waymarked;
 
+import ch.tourplaner.geo.WebMercator;
 import ch.tourplaner.route.domain.Route;
 import ch.tourplaner.route.domain.RouteLevel;
 import ch.tourplaner.route.domain.RouteServiceUnavailableException;

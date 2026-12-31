@@ -1,4 +1,4 @@
-package ch.tourplaner.route.waymarked;
+package ch.tourplaner.geo;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 

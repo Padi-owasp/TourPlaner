@@ -1,4 +1,4 @@
-package ch.tourplaner.place.api;
+package ch.tourplaner.place.config;
 
 import ch.tourplaner.place.domain.Geocoder;
 import ch.tourplaner.place.domain.PlaceSearch;
