@@ -80,11 +80,11 @@ The mapper does three jobs. Afterwards each has one place:
   - `LineSimplifier.simplify(List<Coordinates> line, double toleranceMetres)`: `List<Coordinates>`, the same for a line in degrees (at least 2 points).
 - The mapper turns `Coordinates` into `Route`'s `[longitude, latitude]` arrays and still wraps unexpected `RuntimeException`s in `RouteServiceUnavailableException`.
 
-- [ ] **Step 1: Write the failing tests:** `LineJoinerTest`: `joinsLinesSharingEnds` (2 lines → 1), `cutsALineWhereAnotherStarts` (T junction → 3 lines), `joinsNothingFromNothing`. `LineSimplifierTest`: `dropsPointsWithinTheTolerance`, `keepsPointsBeyondTheTolerance`, `keepsBothEnds`, `roundsToFiveDecimals`. `WaymarkedWayReaderTest`: `readsTheWaysOfAllParts`, `skipsWaysWithFewerThanTwoPoints`, `rejectsAWayWithoutCoordinates`, `rejectsANonFinitePoint`.
-- [ ] **Step 2:** Run `./gradlew test` → the new tests fail.
-- [ ] **Step 3:** Move the code; the mapper keeps no JTS operation and no geometry constant.
-- [ ] **Step 4:** Run `./gradlew test quarkusIntTest --tests '*RoutesIT'` → passes, `WaymarkedRouteMapperTest` without a change.
-- [ ] **Step 5: Commit** `refactor: separate reading, joining and simplifying of route lines`.
+- [x] **Step 1: Write the failing tests:** `LineJoinerTest`: `joinsLinesSharingEnds` (2 lines → 1), `cutsALineWhereAnotherStarts` (T junction → 3 lines), `joinsNothingFromNothing`. `LineSimplifierTest`: `dropsPointsWithinTheTolerance`, `keepsPointsBeyondTheTolerance`, `keepsBothEnds`, `roundsToFiveDecimals`. `WaymarkedWayReaderTest`: `readsTheWaysOfAllParts`, `skipsWaysWithFewerThanTwoPoints`, `rejectsAWayWithoutCoordinates`, `rejectsANonFinitePoint`.
+- [x] **Step 2:** Run `./gradlew test` → the new tests fail.
+- [x] **Step 3:** Move the code; the mapper keeps no JTS operation and no geometry constant.
+- [x] **Step 4:** Run `./gradlew test quarkusIntTest --tests '*RoutesIT'` → passes, `WaymarkedRouteMapperTest` without a change.
+- [x] **Step 5: Commit** `refactor: separate reading, joining and simplifying of route lines`.
 
 ### Task 3: Calculate a way (domain and BRouter adapter)
 
