@@ -240,10 +240,10 @@ The mapper does three jobs. Afterwards each has one place:
 **Interfaces:**
 - Consumes: `FakeBRouter` (Task 4), `data-fills` and `data-gaps` (Task 7).
 
-- [ ] **Step 1:** Keep the other browser tests off the public server: `MapPage.newContextWithFakeTiles` answers `**/api/route-calc**` with `{"result":"no-path"}`; `MapPage.newContextWithRouting` leaves the endpoint alone. `HandbookScreenshots` has a context of its own and uses the live service.
-- [ ] **Step 2: Write the tests** in `RideableLegIT` (with `FakeBRouter`, `newContextWithRouting`): `joinsALegWithoutSections` (Zürich–Bern → `data-fills="1"`, `data-gaps="0"`, the stored fill starts and ends at the waypoints); `fillsTheGapsAroundASection`; `rebuildsOnlyTheChangedLeg` (with a stop, moving the destination → exactly 1 more request); `anOpenedTourKeepsItsFills` (reload → no request); `busyServerShowsTheNoticeAndTryAgainFills`; `noPathSuggestsAStop`; `typingSurvivesAnArrivingFill` (slow answer; type into a new stop field; after the fill arrived, text and focus are unchanged).
-- [ ] **Step 3:** Run `./gradlew build` in `backend/` → all tests pass; a failure is a bug in Tasks 1–7 and fixed there, with a unit test first.
-- [ ] **Step 4: Commit** `test: rideable legs in the browser`.
+- [x] **Step 1:** Keep the other browser tests off the public server: `MapPage.newContextWithFakeTiles` answers `**/api/route-calc**` with `{"result":"no-path"}`; `MapPage.newContextWithRouting` leaves the endpoint alone. `HandbookScreenshots` has a context of its own and uses the live service.
+- [x] **Step 2: Write the tests** in `RideableLegIT` (with `FakeBRouter`, `newContextWithRouting`): `joinsALegWithoutSections` (Zürich–Bern → `data-fills="1"`, `data-gaps="0"`, the stored fill starts and ends at the waypoints); `fillsTheGapsAroundASection`; `rebuildsOnlyTheChangedLeg` (with a stop, moving the destination → exactly 1 more request); `anOpenedTourKeepsItsFills` (reload → no request); `busyServerShowsTheNoticeAndTryAgainFills`; `noPathSuggestsAStop`; `typingSurvivesAnArrivingFill` (slow answer; type into a new stop field; after the fill arrived, text and focus are unchanged).
+- [x] **Step 3:** Run `./gradlew build` in `backend/` → all tests pass; a failure is a bug in Tasks 1–7 and fixed there, with a unit test first.
+- [x] **Step 4: Commit** `test: rideable legs in the browser`.
 
 ### Task 9: Handbook and documentation
 
