@@ -1,10 +1,10 @@
 import { keepNeighbourLegs } from './legs';
-import { withEnds, type Leg, type Plan } from './plan';
+import { withEnds, type GapFill, type Leg, type Plan } from './plan';
 import { ROUTE_LEVELS, type LngLat, type RouteLevel, type Section } from './section';
 import { nameFor, type NameSource, type Position, type Waypoint } from './waypoint';
 
 /** Version of the plan format written by this tool; documents of a newer version are not read. */
-export const PLAN_FORMAT_VERSION = 2;
+export const PLAN_FORMAT_VERSION = 3;
 
 const NAME_SOURCES: readonly NameSource[] = ['search', 'lookup', 'rider', 'pending'];
 
@@ -39,7 +39,7 @@ export function readPlan(text: string): PlanReading {
   if (!isRecord(document.plan)) {
     return UNREADABLE;
   }
-  const { start, stops, destination, legs } = document.plan;
+  const { start, stops, destination, legs, fills } = document.plan;
   const ends = [start, destination].filter((end) => end !== undefined);
   if (!Array.isArray(stops) || ![...ends, ...stops].every(isWaypoint) || !haveDistinctIds([...ends, ...stops])) {
     return UNREADABLE;
@@ -47,9 +47,13 @@ export function readPlan(text: string): PlanReading {
   if (legs !== undefined && !(Array.isArray(legs) && legs.every(isLeg))) {
     return UNREADABLE;
   }
+  if (fills !== undefined && !(Array.isArray(fills) && fills.every(isLine))) {
+    return UNREADABLE;
+  }
   const loaded = (waypoint: unknown) => (waypoint === undefined ? undefined : named(waypoint as Waypoint));
   const base = withEnds({ stops: stops.map((stop) => named(stop as Waypoint)) }, loaded(start), loaded(destination));
-  return { kind: 'plan', plan: keepNeighbourLegs(legs ? { ...base, legs: legs as Leg[] } : base) };
+  const plan = { ...base, ...(legs && { legs: legs as Leg[] }), ...(fills && { fills: fills as GapFill[] }) };
+  return { kind: 'plan', plan: keepNeighbourLegs(plan) };
 }
 
 /** Reads a plan from a versioned JSON document; `undefined` if it cannot be read (see {@link readPlan}). */
@@ -107,10 +111,12 @@ function isSection(value: unknown): value is Section {
     typeof value.name === 'string' &&
     ROUTE_LEVELS.includes(value.level as RouteLevel) &&
     (value.ref === undefined || typeof value.ref === 'string') &&
-    Array.isArray(value.line) &&
-    value.line.length >= 2 &&
-    value.line.every(isLngLat)
+    isLine(value.line)
   );
+}
+
+function isLine(value: unknown): boolean {
+  return Array.isArray(value) && value.length >= 2 && value.every(isLngLat);
 }
 
 function isLngLat(value: unknown): value is LngLat {

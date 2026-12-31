@@ -158,6 +158,60 @@ describe('planStore sections', () => {
 
     expect(listener).not.toHaveBeenCalled();
   });
+
+  describe('fills', () => {
+    const fills = [[at(0, 0), at(1000, 0)]];
+
+    it('sets the fills and notifies once', () => {
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      store.setFills(fills);
+      store.setFills(fills);
+
+      expect(store.plan().fills).toBe(fills);
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener).toHaveBeenCalledWith(store.plan(), 'edit');
+    });
+
+    it('holds no fills after setting an empty list', () => {
+      store.setFills(fills);
+
+      store.setFills([]);
+
+      expect(store.plan()).not.toHaveProperty('fills');
+    });
+
+    it('notifies nobody when there are no fills to remove', () => {
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      store.setFills([]);
+
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('keeps the fills through every other change', () => {
+      store.setFills(fills);
+      const changes: (() => void)[] = [
+        () => store.addSection(zurich.id, bern.id, section),
+        () => store.removeSection({ from: zurich.id, to: bern.id, index: 0 }),
+        () => store.addStop(0, thun),
+        () => store.update(thun.id, { position: position(5, 5) }),
+        () => store.move(thun.id, 0),
+        () => store.turnAround(),
+        () => store.remove(thun.id),
+        () => store.setEnd('destination', spiez),
+      ];
+
+      for (const change of changes) {
+        const before = store.plan();
+        change();
+        expect(store.plan()).not.toBe(before);
+        expect(store.plan().fills).toBe(fills);
+      }
+    });
+  });
 });
 
 const along = (routeId: string, from: number, to: number): Section => ({

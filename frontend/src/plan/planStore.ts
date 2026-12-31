@@ -1,11 +1,11 @@
-import { findWaypoint, sectionsOf, withEnds, type EndRole, type Plan, type SectionRef } from './plan';
+import { findWaypoint, sectionsOf, withEnds, type EndRole, type GapFill, type Plan, type SectionRef } from './plan';
 import type { Waypoint } from './waypoint';
 import { withJoinedLeg, withReversedLegs, withSplitLeg } from './legChanges';
 import { keepNeighbourLegs, withMovedSection, withReplacedSection, withSection, withSections, withoutSection } from './legs';
 import type { Section } from './section';
 import { moveWaypoint, reversedTour, withoutWaypoint } from './waypointOrder';
 
-export { findWaypoint, waypointsInOrder, type EndRole, type Leg, type Plan, type SectionRef } from './plan';
+export { findWaypoint, waypointsInOrder, type EndRole, type GapFill, type Leg, type Plan, type SectionRef } from './plan';
 
 /** Why the plan changed: an edit of the rider, or a whole plan loaded, e.g. from a tour file. */
 export type ChangeCause = 'edit' | 'load';
@@ -57,6 +57,8 @@ export interface PlanStore {
    * if it is the leg's current list. The list must not be empty: use {@link removeSection} to empty a leg.
    */
   setSections(from: string, to: string, sections: readonly Section[]): void;
+  /** Sets the fills of the gaps, all at once. Notifies nobody if it is the current list. */
+  setFills(fills: readonly GapFill[]): void;
   /** Replaces the whole plan, e.g. with one read from a tour file; tells it as a load. */
   load(plan: Plan): void;
   /** Registers a listener for plan changes and their cause; returns a function that unregisters it. */
@@ -107,12 +109,22 @@ export function createPlanStore(initial: Plan = { stops: [] }): PlanStore {
     moveSection: (ref, gap) => publish(withMovedSection(plan, ref, gap)),
     replaceSection: (ref, section) => publish(withReplacedSection(plan, ref, section)),
     setSections: (from, to, sections) => publish(withSections(plan, from, to, sections)),
+    setFills: (fills) => publish(withFills(plan, fills)),
     load: (next) => publish(next, 'load'),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
   };
+}
+
+/** Returns the plan with the fills set; the same plan if nothing changes. */
+function withFills(plan: Plan, fills: readonly GapFill[]): Plan {
+  if (fills === plan.fills || (fills.length === 0 && !plan.fills)) {
+    return plan;
+  }
+  const { fills: _previous, ...rest } = plan;
+  return fills.length > 0 ? { ...rest, fills } : rest;
 }
 
 /** Applies the given fields of the change to the waypoint; a new position drops the search details. */

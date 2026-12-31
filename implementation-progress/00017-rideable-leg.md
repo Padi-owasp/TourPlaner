@@ -162,14 +162,14 @@ The mapper does three jobs. Afterwards each has one place:
     `from` and `to` are waypoint ids; `start` and `end` are rounded to 5 decimals.
   - Format version 3 writes `fills`; versions 1 and 2 are read without fills. A fill that is not a list of at least 2 points makes the file unreadable, like an invalid section.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `gaps.test.ts` (helpers of `geometry.ts`): `is one gap from waypoint to waypoint without sections`; `finds the gaps before, between and after sections`; `has no gap where sections meet within 20 m` (15 m apart → no gap, one join); `has no gap between waypoints at the same place`; `has no gap with fewer than two waypoints`; `finds the fill of a gap`; `does not use a fill in the other direction`.
   - `planStore.sections.test.ts`: `sets the fills and notifies once`; `keeps the fills through every other change` (update, addStop, move, remove, turnAround, addSection, removeSection).
   - `planFormat.test.ts`: `reads back fills`; `writes the format version` → 3; `reads version 2 without fills`; `rejects an invalid fill`.
-- [ ] **Step 2:** Run `npm test` in `frontend/` → the new tests fail.
-- [ ] **Step 3:** Implement. In the integration tests: `ExportIT` expects version 3, the too-new file of `ImportIT` gets version 4.
-- [ ] **Step 4:** Run `npm test` and `npx tsc --noEmit` → pass.
-- [ ] **Step 5: Commit** `feat: keep gap fills in the plan`.
+- [x] **Step 2:** Run `npm test` in `frontend/` → the new tests fail.
+- [x] **Step 3:** Implement. In the integration tests: `ExportIT` expects version 3, the too-new file of `ImportIT` gets version 4.
+- [x] **Step 4:** Run `npm test` and `npx tsc --noEmit` → pass.
+- [x] **Step 5: Commit** `feat: keep gap fills in the plan`.
 
 ### Task 6: Fill the gaps
 
