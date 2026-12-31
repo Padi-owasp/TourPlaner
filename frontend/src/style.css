@@ -465,6 +465,14 @@ button:focus-visible {
   display: none;
 }
 
+.gap-notice p {
+  margin: 0;
+}
+
+.gap-notice button {
+  margin: 0.25rem 0;
+}
+
 .waypoint-panel__gap {
   display: flex;
   gap: 1rem;

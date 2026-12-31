@@ -205,15 +205,15 @@ The mapper does three jobs. Afterwards each has one place:
   - `gapNotice.ts`: `createGapNotice(onRetry: () => void): { element: HTMLElement; show(problems: GapProblems): void }`, styled like the storage notice, `role="status"`; each sentence only if its count is above 0, the button only with `unavailable`.
   - `main.ts`: `waits` is the fitting's `busy` condition (extracted to one function) or `legFitting.pending`; `legMode` and `legFitting` changes call `check()`; the notice stands below the storage notice.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `gapFilling.test.ts` (real store, controllable `calculate`): `fills the gap of a leg without sections`; `fills the gaps of a loaded tour`; `asks only for gaps without a fill`; `asks for one gap at a time`; `asks only for the changed leg` (moving the destination of a tour with a stop requests 1 gap); `waits for a leg that is still changing`; `drops the answer for a gap that is gone`; `goes on with the gaps of a tour loaded meanwhile`; `counts an unavailable gap and goes on`; `asks again on retry, only for unavailable gaps`; `does not ask again for a gap without a path`; `forgets the problem when the gap changes`; `removes outdated fills when it writes`.
   - `legFitting.test.ts`: `is pending until the fit is written`; `tells when a fit ends, also after a failed load`.
   - `gapNotice.test.ts`: `is hidden without problems`; `offers to try again`; `suggests a stop or a section`; `shows both sentences`.
   - `backendApi.test.ts`: `asks for a way` (URL and result), `reads that there is no path`, `rejects when unavailable or malformed`.
-- [ ] **Step 2:** Run `npm test` → the new tests fail.
-- [ ] **Step 3:** Implement and wire.
-- [ ] **Step 4:** Run `npm test` and `npm run build` → pass.
-- [ ] **Step 5: Commit** `feat: fill the gaps of a tour by bike routing`.
+- [x] **Step 2:** Run `npm test` → the new tests fail.
+- [x] **Step 3:** Implement and wire.
+- [x] **Step 4:** Run `npm test` and `npm run build` → pass.
+- [x] **Step 5: Commit** `feat: fill the gaps of a tour by bike routing`.
 
 ### Task 7: Draw the joined line
 

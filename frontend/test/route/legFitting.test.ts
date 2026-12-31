@@ -190,4 +190,42 @@ describe('legFitting', () => {
 
     expect(sections()).toEqual([a, b]);
   });
+
+  it('is pending until the fit is written', async () => {
+    const seen: boolean[] = [];
+    store.subscribe(() => seen.push(fitting.pending(start.id, destination.id)));
+
+    add(b);
+    await settle();
+
+    expect(seen).toEqual([true, true]);
+    expect(fitting.pending(start.id, destination.id)).toBe(false);
+    expect(fitting.pending(destination.id, start.id)).toBe(false);
+  });
+
+  it('stays pending while a newer fit of the leg runs', async () => {
+    held = true;
+    add(b);
+    release();
+    held = true;
+    store.update(start.id, { position: position(50, 10) });
+    await settle();
+    expect(fitting.pending(start.id, destination.id)).toBe(true);
+
+    release();
+    await settle();
+
+    expect(fitting.pending(start.id, destination.id)).toBe(false);
+  });
+
+  it('tells when a fit ends, also after a failed load', async () => {
+    const states: boolean[] = [];
+    fitting.subscribe(() => states.push(fitting.pending(start.id, destination.id)));
+    loadRoute.mockRejectedValue(new Error('offline'));
+
+    add(b);
+    await settle();
+
+    expect(states).toEqual([false]);
+  });
 });

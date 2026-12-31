@@ -1,5 +1,8 @@
 import type { Place } from '../plan/place';
 import type { Position } from '../plan/waypoint';
+import type { LngLat } from '../plan/section';
+import type { WayAnswer } from '../route/gapFilling';
+import { rounded } from '../route/routeSection';
 import { RoutesUnavailableError, type GeoBox, type RouteData, type RouteSummary } from '../route/routeData';
 
 /** Name and version of the running backend. */
@@ -82,6 +85,28 @@ export async function loadRoute(id: string, fetchFn: typeof fetch = fetch): Prom
     throw new RoutesUnavailableError(new Error('Backend answered something other than a route'));
   }
   return body as RouteData;
+}
+
+/**
+ * Calculates a quiet way for bikes between two points. Points on a copy of the world map, as the map
+ * reports them beyond ±180°, are asked for on the real world. Rejects if no answer is available.
+ */
+export async function calculateWay(start: LngLat, end: LngLat, fetchFn: typeof fetch = fetch): Promise<WayAnswer> {
+  const shift = Math.round(start[0] / 360) * 360;
+  const moved = ([lng, lat]: LngLat, by: number): LngLat => (by === 0 ? [lng, lat] : rounded([lng + by, lat]));
+  const [[fromLon, fromLat], [toLon, toLat]] = [moved(start, -shift), moved(end, -shift)];
+  const response = await fetchFn(`/api/route-calc?fromLat=${fromLat}&fromLon=${fromLon}&toLat=${toLat}&toLon=${toLon}`);
+  if (!response.ok) {
+    throw new Error(`Backend answered ${response.status}`);
+  }
+  const body = (await response.json()) as { result?: unknown; line?: unknown } | null;
+  if (body?.result === 'no-path' || body?.result === 'too-far') {
+    return { result: body.result };
+  }
+  if (body?.result !== 'path' || !Array.isArray(body.line) || body.line.length < 2) {
+    throw new Error('Backend answered something other than a way');
+  }
+  return { result: 'path', line: (body.line as LngLat[]).map((point) => moved(point, shift)) };
 }
 
 /** Fetches the JSON body of a routes request; rejects with {@link RoutesUnavailableError} on any failure. */
