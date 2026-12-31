@@ -97,8 +97,9 @@ const isReplacingIn = (from: string, to: string): boolean => {
 const legFitting = startLegFitting(store, { loadRoute: routes, busy: isReplacingIn });
 // Started after the leg fitting, so that a changed leg is already pending when its gaps are looked at.
 const gapFilling = startGapFilling(store, {
-  calculate: (start, end) => calculateWay(start, end),
+  calculate: (start, end, signal) => calculateWay(start, end, signal),
   waits: (from, to) => isReplacingIn(from, to) || legFitting.pending(from, to),
+  pause: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 });
 const gapNotice = createGapNotice(() => gapFilling.retry());
 gapFilling.subscribe(() => gapNotice.show(gapFilling.problems()));

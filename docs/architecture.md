@@ -94,14 +94,14 @@ sequenceDiagram
     UI->>API: GET /api/route-calc?fromLat=…&fromLon=…&toLat=…&toLon=…
     API->>C: way(from, to)
     C->>B: BikeRouter.route(from, to)
-    B-->>C: path, no path or too far (cached, throttled, repeated while busy)
+    B-->>C: path, no path or too far (cached, throttled)
     C-->>API: path simplified and attached to both points
     API-->>UI: result and line (503 = unavailable right now)
 ```
 
 The backend calculates a quiet way for bikes between two points; that such a way fills a gap of a tour is known only to the frontend. `BikeRouter` promises a quiet way without saying how: rules and settings of a routing service stay in its adapter and in the application's configuration. The setting `tourplaner.routing.engine` names the adapter to use, so another service or a router inside the application can take over by adding one package; shared contract tests describe what each adapter must do.
 
-BRouter was chosen because it prefers signposted routes and quiet roads most strongly. Its public server drops requests while it is busy, so a request is repeated a few times with growing waits before the way is reported as unavailable. Calls are at least a second apart and answers are kept for a day.
+BRouter was chosen because it prefers signposted routes and quiet roads most strongly. Its public server drops requests while it is busy; the backend then reports the way as unavailable, and the frontend asks again a few times, as long as the way is still needed. Calls are at least a second apart and answers are kept for a day.
 
 Routing services move a point to the nearest road, however far away that is. A way starting or ending more than 500 m from the requested point therefore counts as no path; otherwise a stretch across a lake would look rideable.
 
@@ -137,7 +137,7 @@ The waypoint panel lists each leg's sections below its Define leg button, collap
 
 After every edit, a leg fitting lets the sections of the changed legs meet: it loads their routes (kept in the browser once loaded), extends or shortens neighbouring sections along their route networks to where the routes cross or touch near their ends, lets the first and last section reach the leg's waypoints likewise, and writes the result back to the plan store. Ends that already touch stay. An end only moves along its section's line, never past the other end or onto another strand of the route; if one of two neighbours cannot move to a meeting place, both stay. A loaded tour stays as saved, a leg with a section open for editing waits until the edit ends, and a leg with a route that cannot be loaded stays as it is.
 
-The gap filling closes what is left between waypoints and sections. A gap is a stretch longer than about 20 m; shorter ones are drawn as a straight line. After every change of the plan, also after loading a tour, it takes the first gap without a fill, asks the backend for a way and writes it to the plan, then looks at the plan again. So there is never more than one request at a time, answers for gaps that are gone are dropped, and unaffected legs keep their ways. A leg still being fitted or edited waits. A fill belongs to a gap by its two ends and its direction, because one-way streets can make the way back a different one. Gaps that got no answer or have no path are remembered while the tour is open, not in the plan.
+The gap filling closes what is left between waypoints and sections. A gap is a stretch longer than about 20 m; shorter ones are drawn as a straight line. After every change of the plan, also after loading a tour, it takes the first gap without a fill, asks the backend for a way and writes it to the plan, then looks at the plan again. So there is never more than one request at a time, and unaffected legs keep their ways. A failed request is repeated with growing pauses before the gap counts as unavailable. If a change of the tour removes the gap being asked for, the request is abandoned and the next gap follows at once. A leg still being fitted or edited waits. A fill belongs to a gap by its two ends and its direction, because one-way streets can make the way back a different one. Gaps that got no answer or have no path are remembered while the tour is open, not in the plan.
 
 ```mermaid
 flowchart LR

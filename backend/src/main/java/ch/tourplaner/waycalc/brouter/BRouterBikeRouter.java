@@ -18,9 +18,9 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.logging.Logger;
 
 /**
- * {@link BikeRouter} backed by a BRouter server. The public server drops requests while it is busy, so a
- * failed call is repeated a few times with growing waits. Calls are spaced by a {@link RequestThrottle}
- * and answers are cached to keep the load on the server low.
+ * {@link BikeRouter} backed by a BRouter server. Calls are spaced by a {@link RequestThrottle} and answers are
+ * cached to keep the load on the public server low. That server drops requests while it is busy; whether to
+ * ask again is left to the caller, who knows if the way is still needed.
  */
 @ApplicationScoped
 @Identifier("brouter")
@@ -32,74 +32,44 @@ public class BRouterBikeRouter implements BikeRouter {
     private final BRouterClient client;
     private final String profile;
     private final RequestThrottle throttle;
-    private final RequestThrottle.Sleeper sleeper;
-    private final int attempts;
-    private final Duration firstRetryDelay;
 
     /**
      * Creates the router with the production throttle of one call per second.
      *
-     * @param client          REST client of BRouter
-     * @param profile         BRouter's rules that rate the roads
-     * @param attempts        how often a call is made at most
-     * @param firstRetryDelay wait before the second attempt; doubles with each further one
+     * @param client   REST client of BRouter
+     * @param profile  BRouter's rules that rate the roads
      */
     @Inject
     BRouterBikeRouter(@RestClient BRouterClient client,
-            @ConfigProperty(name = "tourplaner.routing.brouter.profile") String profile,
-            @ConfigProperty(name = "tourplaner.routing.brouter.attempts") int attempts,
-            @ConfigProperty(name = "tourplaner.routing.brouter.first-retry-delay") Duration firstRetryDelay) {
-        this(client, profile, RequestThrottle.every(CALL_INTERVAL, BRouterBikeRouter::interrupted),
-                nanos -> Thread.sleep(Duration.ofNanos(nanos)), attempts, firstRetryDelay);
+            @ConfigProperty(name = "tourplaner.routing.brouter.profile") String profile) {
+        this(client, profile, RequestThrottle.every(CALL_INTERVAL,
+                e -> new BikeRouterUnavailableException("Interrupted while waiting for BRouter", e)));
     }
 
     /**
-     * Creates the router with a given throttle and way to wait.
+     * Creates the router with a given throttle.
      *
-     * @param client          REST client of BRouter
-     * @param profile         BRouter's rules that rate the roads
-     * @param throttle        spaces the calls to BRouter
-     * @param sleeper         used to wait between attempts
-     * @param attempts        how often a call is made at most
-     * @param firstRetryDelay wait before the second attempt; doubles with each further one
+     * @param client   REST client of BRouter
+     * @param profile  BRouter's rules that rate the roads
+     * @param throttle spaces the calls to BRouter
      */
-    BRouterBikeRouter(BRouterClient client, String profile, RequestThrottle throttle, RequestThrottle.Sleeper sleeper,
-            int attempts, Duration firstRetryDelay) {
+    BRouterBikeRouter(BRouterClient client, String profile, RequestThrottle throttle) {
         this.client = client;
         this.profile = profile;
         this.throttle = throttle;
-        this.sleeper = sleeper;
-        this.attempts = attempts;
-        this.firstRetryDelay = firstRetryDelay;
     }
 
     /**
-     * Asks BRouter for a way, repeatedly if it is busy.
+     * Asks BRouter for a way.
      *
      * @param from where the way starts
      * @param to   where the way ends
      * @return the way, or that there is none
-     * @throws BikeRouterUnavailableException if no attempt was answered
+     * @throws BikeRouterUnavailableException if BRouter is busy or cannot be reached
      */
     @Override
     @CacheResult(cacheName = "ways")
     public RoutingResult route(Coordinates from, Coordinates to) {
-        Duration delay = firstRetryDelay;
-        for (int attempt = 1; ; attempt++) {
-            try {
-                return ask(from, to);
-            } catch (BikeRouterUnavailableException e) {
-                LOG.infof("BRouter attempt %d of %d failed: %s", attempt, attempts, e.getMessage());
-                if (attempt >= attempts) {
-                    throw e;
-                }
-            }
-            sleep(delay);
-            delay = delay.multipliedBy(2);
-        }
-    }
-
-    private RoutingResult ask(Coordinates from, Coordinates to) {
         String lonlats = lonLat(from) + "|" + lonLat(to);
         try {
             return BRouterMapper.path(throttle.run(() -> client.route(lonlats, profile, 0, "geojson")));
@@ -108,23 +78,12 @@ public class BRouterBikeRouter implements BikeRouter {
             if (BRouterMapper.isPermanent(error)) {
                 return new RoutingResult.NoPath();
             }
+            LOG.infof("BRouter is unavailable: %s", error.strip());
             throw new BikeRouterUnavailableException("BRouter answered: " + error.strip(), e);
         } catch (ProcessingException e) {
+            LOG.infof("BRouter cannot be reached: %s", e.getMessage());
             throw new BikeRouterUnavailableException("BRouter cannot be reached", e);
         }
-    }
-
-    private void sleep(Duration delay) {
-        try {
-            sleeper.sleepNanos(delay.toNanos());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw interrupted(e);
-        }
-    }
-
-    private static BikeRouterUnavailableException interrupted(InterruptedException e) {
-        return new BikeRouterUnavailableException("Interrupted while waiting for BRouter", e);
     }
 
     private static String errorText(WebApplicationException e) {

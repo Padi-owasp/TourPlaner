@@ -19,8 +19,7 @@ import java.util.Map;
 /**
  * Fake BRouter for tests: a WireMock server that by default answers a way straight from the first to the
  * last requested point, with one point in the middle. Tests add {@link #busy} and {@link #noPath} stubs.
- * Points the application's BRouter client at itself and shortens the waits between attempts. The
- * application caches ways as long as it runs, so tests that count requests use points of their own.
+ * Points the application's BRouter client at itself. The application caches ways as long as it runs, so tests that count requests use points of their own.
  */
 public class FakeBRouter implements QuarkusTestResourceLifecycleManager {
 
@@ -68,9 +67,7 @@ public class FakeBRouter implements QuarkusTestResourceLifecycleManager {
         server = new WireMockServer(options().dynamicPort().extensions(new StraightWay()));
         server.start();
         reset(server);
-        return Map.of(
-                "quarkus.rest-client.brouter.url", server.baseUrl(),
-                "tourplaner.routing.brouter.first-retry-delay", "10ms");
+        return Map.of("quarkus.rest-client.brouter.url", server.baseUrl());
     }
 
     /**

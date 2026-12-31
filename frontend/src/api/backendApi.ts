@@ -89,13 +89,20 @@ export async function loadRoute(id: string, fetchFn: typeof fetch = fetch): Prom
 
 /**
  * Calculates a quiet way for bikes between two points. Points on a copy of the world map, as the map
- * reports them beyond ±180°, are asked for on the real world. Rejects if no answer is available.
+ * reports them beyond ±180°, are asked for on the real world. Rejects if no answer is available,
+ * or as soon as the signal is aborted.
  */
-export async function calculateWay(start: LngLat, end: LngLat, fetchFn: typeof fetch = fetch): Promise<WayAnswer> {
+export async function calculateWay(
+  start: LngLat,
+  end: LngLat,
+  signal: AbortSignal,
+  fetchFn: typeof fetch = fetch,
+): Promise<WayAnswer> {
   const shift = Math.round(start[0] / 360) * 360;
   const moved = ([lng, lat]: LngLat, by: number): LngLat => (by === 0 ? [lng, lat] : rounded([lng + by, lat]));
   const [[fromLon, fromLat], [toLon, toLat]] = [moved(start, -shift), moved(end, -shift)];
-  const response = await fetchFn(`/api/route-calc?fromLat=${fromLat}&fromLon=${fromLon}&toLat=${toLat}&toLon=${toLon}`);
+  const url = `/api/route-calc?fromLat=${fromLat}&fromLon=${fromLon}&toLat=${toLat}&toLon=${toLon}`;
+  const response = await fetchFn(url, { signal });
   if (!response.ok) {
     throw new Error(`Backend answered ${response.status}`);
   }

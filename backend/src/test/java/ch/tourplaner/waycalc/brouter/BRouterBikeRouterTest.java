@@ -1,7 +1,6 @@
 package ch.tourplaner.waycalc.brouter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import ch.tourplaner.geo.Coordinates;
@@ -9,7 +8,6 @@ import ch.tourplaner.throttle.RequestThrottle;
 import ch.tourplaner.waycalc.BikeRouterContract;
 import ch.tourplaner.waycalc.domain.BikeRouter;
 import ch.tourplaner.waycalc.domain.BikeRouterUnavailableException;
-import ch.tourplaner.waycalc.domain.RoutingResult;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -27,18 +25,15 @@ class BRouterBikeRouterTest extends BikeRouterContract {
             {"features":[{"geometry":{"type":"LineString","coordinates":[[7.4474,46.948,540],[7.5,46.93,520]]}}]}""";
 
     private final List<String> asked = new ArrayList<>();
-    private final List<Duration> waits = new ArrayList<>();
 
-    /** Creates a router whose service gives the answers in order, the last one again and again. */
-    @SafeVarargs
-    private BikeRouter router(Supplier<String>... answers) {
+    /** Creates a router whose service gives the answer to every request. */
+    private BikeRouter router(Supplier<String> answer) {
         BRouterClient client = (lonlats, profile, alternative, format) -> {
             asked.add(lonlats);
-            return answers[Math.min(asked.size(), answers.length) - 1].get();
+            return answer.get();
         };
         RequestThrottle unthrottled = new RequestThrottle(Duration.ZERO, () -> 0, nanos -> { }, IllegalStateException::new);
-        return new BRouterBikeRouter(client, "trekking", unthrottled, nanos -> waits.add(Duration.ofNanos(nanos)), 4,
-                Duration.ofSeconds(2));
+        return new BRouterBikeRouter(client, "trekking", unthrottled);
     }
 
     private static Supplier<String> way() {
@@ -75,38 +70,21 @@ class BRouterBikeRouterTest extends BikeRouterContract {
     }
 
     @Test
-    void triesAgainWhenTheServerIsBusy() {
-        RoutingResult result = router(busy(), busy(), way()).route(FROM, TO);
-
-        assertInstanceOf(RoutingResult.Path.class, result);
-        assertEquals(3, asked.size());
-        assertEquals(List.of(Duration.ofSeconds(2), Duration.ofSeconds(4)), waits);
-    }
-
-    @Test
-    void triesAgainAfterATimeout() {
-        Supplier<String> timeout = () -> {
-            throw new ProcessingException("timeout");
-        };
-
-        assertInstanceOf(RoutingResult.Path.class, router(timeout, way()).route(FROM, TO));
-    }
-
-    @Test
-    void givesUpAfterFourAttempts() {
+    void asksOnlyOnceWhenTheServerIsBusy() {
         BikeRouter router = router(busy());
 
         assertThrows(BikeRouterUnavailableException.class, () -> router.route(FROM, TO));
 
-        assertEquals(4, asked.size());
-        assertEquals(List.of(Duration.ofSeconds(2), Duration.ofSeconds(4), Duration.ofSeconds(8)), waits);
+        assertEquals(1, asked.size());
     }
 
     @Test
-    void doesNotTryAgainWithoutAPath() {
-        router(noWay()).route(FROM, TO);
+    void aTimeoutIsATemporaryFailure() {
+        BikeRouter router = router(() -> {
+            throw new ProcessingException("timeout");
+        });
 
-        assertEquals(1, asked.size());
+        assertThrows(BikeRouterUnavailableException.class, () -> router.route(FROM, TO));
     }
 
     @Test

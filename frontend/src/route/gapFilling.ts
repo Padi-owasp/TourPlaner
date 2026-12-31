@@ -7,11 +7,19 @@ export type WayAnswer = { result: 'path'; line: readonly LngLat[] } | { result: 
 
 /** What the gap filling needs from outside. */
 export type GapFillingSteps = Readonly<{
-  /** Calculates a way that starts and ends exactly at the points; rejects if that is not possible right now. */
-  calculate(start: LngLat, end: LngLat): Promise<WayAnswer>;
+  /**
+   * Calculates a way that starts and ends exactly at the points; rejects if that is not possible right
+   * now. The signal tells that the answer is no longer needed.
+   */
+  calculate(start: LngLat, end: LngLat, signal: AbortSignal): Promise<WayAnswer>;
   /** Whether the leg is still changing, so its gaps must wait. */
   waits(from: string, to: string): boolean;
+  /** Resolves after the time in milliseconds. */
+  pause(ms: number): Promise<void>;
 }>;
+
+/** Pauses in milliseconds before a failed request is repeated; after the last one the gap is given up. */
+const RETRY_PAUSES_MS = [2000, 4000, 8000];
 
 /** How many gaps could not be filled: `unavailable` ones may work later, `unroutable` ones have no way. */
 export type GapProblems = Readonly<{ unavailable: number; unroutable: number }>;
@@ -30,12 +38,16 @@ export interface GapFilling {
 
 /**
  * Starts filling the gaps of the store's plan, now and after every change. One gap is asked for at a
- * time, always the first open one of the current plan, so answers for gaps that are gone are dropped.
+ * time, always the first open one of the current plan. A failed request is repeated a few times, because
+ * the routing service is often busy only for a moment. When the gap asked for is gone, its request is
+ * abandoned and the next gap follows at once.
  */
 export function startGapFilling(store: PlanStore, steps: GapFillingSteps): GapFilling {
   const problems = new Map<string, keyof GapProblems>();
   const listeners = new Set<() => void>();
   let running = false;
+  /** The gap being asked for. */
+  let current: { key: string; abandoned: AbortController } | undefined;
 
   const keyOf = (gap: Gap): string => gapKey([gap.start, gap.end]);
   const currentKeys = (): Set<string> => new Set(gapsOf(store.plan()).map(keyOf));
@@ -45,18 +57,27 @@ export function startGapFilling(store: PlanStore, steps: GapFillingSteps): GapFi
     );
   const notify = (): void => listeners.forEach((listener) => listener());
 
-  const calculate = async ({ start, end }: Gap): Promise<WayAnswer | undefined> => {
-    try {
-      return await steps.calculate(start, end);
-    } catch {
-      return undefined;
+  /** Asks for the way, repeatedly if that fails; `undefined` if no attempt was answered or the gap is gone. */
+  const calculate = async ({ start, end }: Gap, signal: AbortSignal): Promise<WayAnswer | undefined> => {
+    for (const pause of [...RETRY_PAUSES_MS, undefined]) {
+      try {
+        return await unlessAborted(steps.calculate(start, end, signal), signal);
+      } catch {
+        if (signal.aborted || pause === undefined) return undefined;
+      }
+      await unlessAborted(steps.pause(pause), signal).catch(() => {});
+      if (signal.aborted) return undefined;
     }
+    return undefined;
   };
   const fill = async (gap: Gap): Promise<void> => {
     const key = keyOf(gap);
-    const answer = await calculate(gap);
+    const abandoned = new AbortController();
+    current = { key, abandoned };
+    const answer = await calculate(gap, abandoned.signal);
+    current = undefined;
     const keys = currentKeys();
-    if (!keys.has(key)) return;
+    if (abandoned.signal.aborted || !keys.has(key)) return;
     if (answer?.result === 'path' && gapKey(answer.line) === key) {
       const kept = (store.plan().fills ?? []).filter((line) => keys.has(gapKey(line)));
       store.setFills([...kept, answer.line]);
@@ -77,6 +98,7 @@ export function startGapFilling(store: PlanStore, steps: GapFillingSteps): GapFi
   const check = (): void => {
     const keys = currentKeys();
     [...problems.keys()].filter((key) => !keys.has(key)).forEach((key) => problems.delete(key));
+    if (current && !keys.has(current.key)) current.abandoned.abort();
     notify();
     void run();
   };
@@ -100,4 +122,13 @@ export function startGapFilling(store: PlanStore, steps: GapFillingSteps): GapFi
     },
     subscribe: (listener) => void listeners.add(listener),
   };
+}
+
+/** Settles like the promise, but rejects as soon as the signal is aborted. */
+function unlessAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const abort = (): void => reject(new Error('No longer needed'));
+    signal.addEventListener('abort', abort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
 }

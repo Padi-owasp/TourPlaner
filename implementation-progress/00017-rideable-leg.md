@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** Every leg is one continuous line: gaps between waypoints and sections are filled by bike routing, drawn differently from official routes, and saved in the tour.
 
@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Branch `feat/s4.2-rideable-leg` (exists, on top of `feat/s4.1-sections-meet`). Never commit to `main`.
+- Branch `feat/s4.2-rideable-leg` (exists, created from `main` after S4.1 was merged). Never commit to `main`.
 - A gap is a distance of more than `TOUCH_M` (20 m, `meetingPoint.ts`). Shorter distances above 0 are joined by a straight line.
 - Gap ends are rounded to 5 decimals; a fill belongs to the gap whose rounded ends equal its first and last point, in that direction.
 - BRouter: `GET /brouter?lonlats=<lon>,<lat>|<lon>,<lat>&profile=trekking&alternativeidx=0&format=geojson`, base URL `https://brouter.de`, the User-Agent of the other clients. At least 1 s between calls, 4 attempts, waiting 2, 4 and 8 s between them, connect timeout 3 s, read timeout 15 s. Cache: 500 entries, 1 day; failures are not cached.
@@ -242,7 +242,7 @@ The mapper does three jobs. Afterwards each has one place:
 
 - [x] **Step 1:** Keep the other browser tests off the public server: `MapPage.newContextWithFakeTiles` answers `**/api/route-calc**` with `{"result":"no-path"}`; `MapPage.newContextWithRouting` leaves the endpoint alone. `HandbookScreenshots` has a context of its own and uses the live service.
 - [x] **Step 2: Write the tests** in `RideableLegIT` (with `FakeBRouter`, `newContextWithRouting`): `joinsALegWithoutSections` (Zürich–Bern → `data-fills="1"`, `data-gaps="0"`, the stored fill starts and ends at the waypoints); `fillsTheGapsAroundASection`; `rebuildsOnlyTheChangedLeg` (with a stop, moving the destination → exactly 1 more request); `anOpenedTourKeepsItsFills` (reload → no request); `busyServerShowsTheNoticeAndTryAgainFills`; `noPathSuggestsAStop`; `typingSurvivesAnArrivingFill` (slow answer; type into a new stop field; after the fill arrived, text and focus are unchanged).
-- [ ] **Step 3:** Run `./gradlew build` in `backend/` → all tests pass; a failure is a bug in Tasks 1–7 and fixed there, with a unit test first.
+- [x] **Step 3:** Run `./gradlew build` in `backend/` → all tests pass; a failure is a bug in Tasks 1–7 and fixed there, with a unit test first.
 - [x] **Step 4: Commit** `test: rideable legs in the browser`.
 
 ### Task 9: Handbook and documentation
@@ -250,10 +250,19 @@ The mapper does three jobs. Afterwards each has one place:
 **Files:**
 - Modify: `docs/handbook/04-defining-legs.md`, `docs/handbook/02-waypoints.md` (where a picture now shows a line), `docs/architecture.md`, `docs/glossary.md`, `docs/epics/E4-tour-building.md`, `.claude/CLAUDE.md` (only if a listed fact changed), `HandbookScreenshots.java`, `docs/handbook/images`
 
-- [ ] **Step 1:** Handbook chapter 4, new section "Gaps are filled for you": the thin dark blue line is a quiet way between your sections, a dashed line has no way yet; **Try again**; adding a stop or a section where there is no way; opening a tour shows the saved ways. Correct the sentence about the dashed line between the waypoints. Rider's view only, no names of services.
-- [ ] **Step 2:** `HandbookScreenshots`: new `legsFilledGaps` → `legs-filled-gaps.png`; pictures with two or more waypoints wait for `data-gaps="0"` (up to 2 minutes; the public server is often busy).
-- [ ] **Step 3:** `architecture.md`: package diagram with `geo`, `waycalc` and `config`; a section "Way calculation" (replaceable engine, spacing, retries, cache); in the frontend part, gap filling after leg fitting, and format version 3.
-- [ ] **Step 4:** Glossary: new **Calculated way** ("A quiet way for bikes between two points, calculated because no chosen route covers it. Not an official route."); **Gap** and **Segment** refer to it. E4: S4.2 `Status: done`.
-- [ ] **Step 5:** Run `./gradlew handbookScreenshots` and look at every changed picture. If the public server stays busy, say so and keep the old pictures instead of publishing dashed ones.
-- [ ] **Step 6:** Run `./gradlew build` → passes. Set **Status** to `finished`.
-- [ ] **Step 7: Commit** `docs: S4.2 handbook and documentation`.
+- [x] **Step 1:** Handbook chapter 4, new section "Gaps are filled for you": the thin dark blue line is a quiet way between your sections, a dashed line has no way yet; **Try again**; adding a stop or a section where there is no way; opening a tour shows the saved ways. Correct the sentence about the dashed line between the waypoints. Rider's view only, no names of services.
+- [x] **Step 2:** `HandbookScreenshots`: new `legsFilledGaps` → `legs-filled-gaps.png`; pictures with two or more waypoints wait for `data-gaps="0"` (up to 2 minutes; the public server is often busy).
+- [x] **Step 3:** `architecture.md`: package diagram with `geo`, `waycalc` and `config`; a section "Way calculation" (replaceable engine, spacing, retries, cache); in the frontend part, gap filling after leg fitting, and format version 3.
+- [x] **Step 4:** Glossary: new **Calculated way** ("A quiet way for bikes between two points, calculated because no chosen route covers it. Not an official route."); **Gap** and **Segment** refer to it. E4: S4.2 `Status: done`.
+- [x] **Step 5:** Run `./gradlew handbookScreenshots` and look at every changed picture. If the public server stays busy, say so and keep the old pictures instead of publishing dashed ones.
+- [x] **Step 6:** Run `./gradlew build` → passes. Set **Status** to `finished`.
+- [x] **Step 7: Commit** `docs: S4.2 handbook and documentation`.
+
+---
+
+## Changes against the plan
+
+- The browser, not the BRouter adapter, repeats failed requests (same 4 attempts, pauses of 2, 4 and 8 s), and abandons the request when its gap is gone. With the loop in the backend, a changed tour waited up to about 75 s for the retries of an outdated gap. The adapter asks once per request.
+- `BRouterMapper` and `BRouterClient` work on the answer as text, since errors come as plain text.
+- `calculateWay` moves points on a copy of the world map onto the real world and back.
+- An answer that misses the ends of its gap counts as unavailable, so it is not asked for endlessly.

@@ -73,14 +73,14 @@ class WayCalcIT {
         brouter.verify(1, getRequestedFor(urlPathEqualTo("/brouter")));
     }
 
-    /** A busy server is asked four times before the way is reported as unavailable. */
+    /** A busy server is reported at once; asking again is up to the caller. */
     @Test
     void busyServerIsUnavailable() {
         brouter.stubFor(FakeBRouter.busy());
 
         wayFrom("46.902").statusCode(503);
 
-        brouter.verify(4, getRequestedFor(urlPathEqualTo("/brouter")));
+        brouter.verify(1, getRequestedFor(urlPathEqualTo("/brouter")));
     }
 
     /** The same way is calculated once. */

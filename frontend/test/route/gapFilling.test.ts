@@ -13,22 +13,29 @@ const direct: Plan = { start, stops: [], destination };
 const withStop: Plan = { start, stops: [stop], destination };
 const settle = (): Promise<void> => new Promise((done) => setTimeout(done));
 
-type Request = { start: LngLat; end: LngLat; answer(answer: WayAnswer): void; fail(): void };
+type Request = { start: LngLat; end: LngLat; signal: AbortSignal; answer(answer: WayAnswer): void; fail(): void };
 
 describe('gapFilling', () => {
   let store: PlanStore;
   let filling: GapFilling;
   let requests: Request[];
   let waiting: Set<string>;
+  let pauses: number[];
+  /** Whether pauses between attempts end only when the gap is gone. */
+  let endlessPauses: boolean;
 
   const begin = (plan: Plan): void => {
     store = createPlanStore(plan);
     filling = startGapFilling(store, {
-      calculate: (from, to) =>
+      calculate: (from, to, signal) =>
         new Promise((resolve, reject) => {
-          requests.push({ start: from, end: to, answer: resolve, fail: () => reject(new Error('busy')) });
+          requests.push({ start: from, end: to, signal, answer: resolve, fail: () => reject(new Error('busy')) });
         }),
       waits: (from) => waiting.has(from),
+      pause: (ms) => {
+        pauses.push(ms);
+        return endlessPauses ? new Promise(() => {}) : Promise.resolve();
+      },
     });
   };
   const wayFor = ({ start: from, end }: Request): WayAnswer => ({ result: 'path', line: [from, at(500, 300), end] });
@@ -37,11 +44,17 @@ describe('gapFilling', () => {
     reply(requests.at(-1)!);
     await settle();
   };
+  /** Fails the latest request and its repetitions until the gap is given up. */
+  const failForGood = async (): Promise<void> => {
+    for (let attempt = 1; attempt <= 4; attempt++) await answer((request) => request.fail());
+  };
   const filled = (): number => gapsOf(store.plan()).filter((gap) => fillOf(store.plan(), gap)).length;
 
   beforeEach(() => {
     requests = [];
     waiting = new Set();
+    pauses = [];
+    endlessPauses = false;
   });
 
   it('fills the gap of a leg without sections', async () => {
@@ -112,6 +125,7 @@ describe('gapFilling', () => {
     const [outdated] = requests;
 
     store.update(destination.id, { position: position(3000, 0) });
+    await settle();
     outdated.answer(wayFor(outdated));
     await settle();
 
@@ -123,7 +137,7 @@ describe('gapFilling', () => {
     begin(direct);
 
     store.load({ start: stop, stops: [], destination });
-    await answer((request) => request.fail());
+    await settle();
     await answer();
 
     expect(filled()).toBe(1);
@@ -135,7 +149,7 @@ describe('gapFilling', () => {
     const listener = vi.fn();
     filling.subscribe(listener);
 
-    await answer((request) => request.fail());
+    await failForGood();
     expect(listener).toHaveBeenCalled();
     await answer();
 
@@ -143,16 +157,74 @@ describe('gapFilling', () => {
     expect(filled()).toBe(1);
   });
 
+  it('repeats a failed request with growing pauses', async () => {
+    begin(direct);
+
+    await answer((request) => request.fail());
+    await answer((request) => request.fail());
+    expect(filling.problems()).toEqual({ unavailable: 0, unroutable: 0 });
+    await answer();
+
+    expect(pauses).toEqual([2000, 4000]);
+    expect(filled()).toBe(1);
+  });
+
+  it('gives up after four attempts', async () => {
+    begin(direct);
+
+    await failForGood();
+
+    expect(requests).toHaveLength(4);
+    expect(pauses).toEqual([2000, 4000, 8000]);
+    expect(filling.problems()).toEqual({ unavailable: 1, unroutable: 0 });
+  });
+
+  it('asks for the new gap at once when the requested one is gone', async () => {
+    begin(direct);
+
+    store.update(destination.id, { position: position(3000, 0) });
+    await settle();
+
+    expect(requests).toHaveLength(2);
+    expect(requests[0].signal.aborted).toBe(true);
+    expect(requests[1].signal.aborted).toBe(false);
+    await answer();
+    expect(filled()).toBe(1);
+  });
+
+  it('ends the pause between attempts when the gap is gone', async () => {
+    endlessPauses = true;
+    begin(direct);
+    await answer((request) => request.fail());
+    expect(requests).toHaveLength(1);
+
+    store.update(destination.id, { position: position(3000, 0) });
+    await settle();
+
+    expect(requests).toHaveLength(2);
+    expect(filling.problems()).toEqual({ unavailable: 0, unroutable: 0 });
+  });
+
+  it('goes on with the open request when another leg changes', async () => {
+    begin(withStop);
+
+    store.update(destination.id, { position: position(3000, 0) });
+    await settle();
+
+    expect(requests).toHaveLength(1);
+    expect(requests[0].signal.aborted).toBe(false);
+  });
+
   it('asks again on retry, only for unavailable gaps', async () => {
     begin(withStop);
     await answer((request) => request.answer({ result: 'no-path' }));
-    await answer((request) => request.fail());
+    await failForGood();
 
     filling.retry();
     expect(filling.problems()).toEqual({ unavailable: 0, unroutable: 1 });
     await answer();
 
-    expect(requests).toHaveLength(3);
+    expect(requests).toHaveLength(6);
     expect(filled()).toBe(1);
   });
 
@@ -173,10 +245,13 @@ describe('gapFilling', () => {
 
     store.update(destination.id, { position: position(3000, 0) });
     expect(filling.problems()).toEqual({ unavailable: 0, unroutable: 0 });
+    await settle();
     store.update(destination.id, { position: destination.position });
-    await answer((request) => request.fail());
+    await settle();
+    await answer();
 
-    expect(requests).toHaveLength(3);
+    expect(filled()).toBe(1);
+    expect(filling.problems()).toEqual({ unavailable: 0, unroutable: 0 });
   });
 
   it('forgets the problems when a tour is loaded', async () => {

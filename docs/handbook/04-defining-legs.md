@@ -85,7 +85,7 @@ Click **✎** to see a section's new ends. Your waypoints never move, and a sect
 
 ## Gaps are filled for you
 
-Your tour is always one continuous line. Wherever no section leads on, TourPlaner looks for a quiet way for bikes: between two sections, from the start of a leg to its first section, and from the last section to the end of the leg. A leg without sections is filled as a whole. You do not have to do anything; whenever you change the tour, the ways that no longer fit are replaced.
+TourPlaner joins your tour into one continuous line. Wherever no section leads on, TourPlaner looks for a quiet way for bikes: between two sections, from the start of a leg to its first section, and from the last section to the end of the leg. A leg without sections is filled as a whole. You do not have to do anything; whenever you change the tour, the ways that no longer fit are replaced.
 
 ![The leg Zürich → Bern with the Aare-Route as section and a quiet way leading to it](images/legs-filled-gaps.png)
 

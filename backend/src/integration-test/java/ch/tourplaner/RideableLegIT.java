@@ -1,11 +1,13 @@
 package ch.tourplaner;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import io.quarkus.test.common.WithTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
@@ -21,6 +23,9 @@ import java.net.URL;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.containing;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -33,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @WithTestResource(FakeNominatim.class)
 @WithTestResource(FakeBRouter.class)
 class RideableLegIT {
+
+    /** The page repeats a failed request after 2, 4 and 8 s. */
+    private static final double GIVE_UP_TIMEOUT_MILLIS = 40_000;
 
     private static Playwright playwright;
     private static Browser browser;
@@ -141,6 +149,23 @@ class RideableLegIT {
         assertEquals(before + 1, wayRequests.get());
     }
 
+    /** Once the tour has changed, a failing way of the old tour is no longer asked for. */
+    @Test
+    void changingTheTourAbandonsAFailedWay() {
+        RequestPatternBuilder toBern = waysTo("7.4");
+        RequestPatternBuilder toGeneva = waysTo("6.1");
+        brouter.stubFor(FakeBRouter.busy());
+        chooseTour("Sion", "Bern");
+        map.awaitCondition(() -> brouter.findAll(toBern).size() >= 2, "the first way to be repeated");
+
+        map.choosePlace("Destination", "Genève");
+        map.awaitCondition(() -> !brouter.findAll(toGeneva).isEmpty(), "a request for the changed tour");
+        FakeBRouter.reset(brouter);
+
+        map.awaitCondition(() -> "1".equals(mapElement().getAttribute("data-fills")), "the way of the changed tour");
+        brouter.verify(0, toBern);
+    }
+
     /** An opened tour shows its saved ways without asking for them again. */
     @Test
     void anOpenedTourKeepsItsFills() {
@@ -159,7 +184,9 @@ class RideableLegIT {
     void busyServerShowsTheNoticeAndTryAgainFills() {
         brouter.stubFor(FakeBRouter.busy());
         chooseTour("Lausanne", "Sion");
-        assertThat(notice().getByText("Some gaps could not be routed.")).isVisible();
+        assertThat(notice().getByText("Some gaps could not be routed."))
+                .isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(GIVE_UP_TIMEOUT_MILLIS));
+        assertEquals(4, wayRequests.get());
         assertFillsAndGaps(0, 1);
         FakeBRouter.reset(brouter);
 
@@ -200,6 +227,11 @@ class RideableLegIT {
     private void chooseTour(String start, String destination) {
         map.choosePlace("Start", start);
         map.choosePlace("Destination", destination);
+    }
+
+    /** Requests to BRouter for ways whose end has a longitude starting with the digits. */
+    private static RequestPatternBuilder waysTo(String longitude) {
+        return getRequestedFor(urlPathEqualTo("/brouter")).withQueryParam("lonlats", containing("|" + longitude));
     }
 
     private void assertFillsAndGaps(int fills, int gaps) {
