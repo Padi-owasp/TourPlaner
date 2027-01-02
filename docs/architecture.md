@@ -117,6 +117,7 @@ flowchart LR
     Store -->|notifies| UI
     Store -->|notifies| Pins[Map pins]
     Store -->|notifies| TV[Tour view control]
+    Store -->|notifies| Sum[Tour summary]
     Map -->|clicks, drags| Edit[Map editing]
     Edit -->|changes| Store
     Edit -->|looks up names| API[Backend API]
@@ -136,6 +137,8 @@ A leg mode controller decides what a map click means while a leg is defined: it 
 The waypoint panel lists each leg's sections below its Define leg button, collapsible per leg. Removing or reordering entries goes through the plan store, as does the button that turns the tour around; pointing at an entry tells the route layers which section to highlight. The edit button of an entry asks the leg mode to open that section again: the leg mode reloads its route, puts the handles at the section's ends and, on Apply, replaces the section at its place in the leg.
 
 After every edit, a leg fitting lets the sections of the changed legs meet: it loads their routes (kept in the browser once loaded), extends or shortens neighbouring sections along their route networks to where the routes cross or touch near their ends, lets the first and last section reach the leg's waypoints likewise, and writes the result back to the plan store. Ends that already touch stay. An end only moves along its section's line, never past the other end or onto another strand of the route; if one of two neighbours cannot move to a meeting place, both stay. A loaded tour stays as saved, a leg with a section open for editing waits until the edit ends, and a leg with a route that cannot be loaded stays as it is.
+
+The distances of the legs (in the waypoint panel) and of the tour (in the tour summary) are measured in the browser from the lines of the plan: sections, calculated ways, and straight lines for gaps without a way, which are marked as "at least". They are measured again on every change and never saved, so they cannot contradict the lines.
 
 The gap filling closes what is left between waypoints and sections. A gap is a stretch longer than about 20 m; shorter ones are drawn as a straight line. After every change of the plan, also after loading a tour, it takes the first gap without a fill, asks the backend for a way and writes it to the plan, then looks at the plan again. So there is never more than one request at a time, and unaffected legs keep their ways. A failed request is repeated with growing pauses before the gap counts as unavailable. If a change of the tour removes the gap being asked for, the request is abandoned and the next gap follows at once. A leg still being fitted or edited waits. A fill belongs to a gap by its two ends and its direction, because one-way streets can make the way back a different one. Gaps that got no answer or have no path are remembered while the tour is open, not in the plan.
 

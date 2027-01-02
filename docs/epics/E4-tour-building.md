@@ -24,7 +24,7 @@ As a rider I want each leg joined into one continuous line so that I see the tou
 
 ## S4.3 Tour summary
 
-Status: open
+Status: done
 
 As a rider I want to see distances so that I can judge the tour.
 

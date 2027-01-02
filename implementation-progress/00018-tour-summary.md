@@ -135,8 +135,8 @@ Each test chooses a tour, then moves its waypoints in `localStorage` onto the me
 **Files:**
 - Modify: `docs/handbook/04-defining-legs.md`, `docs/handbook/02-waypoints.md`, `docs/handbook/images/*.png`, `docs/architecture.md`, `docs/glossary.md`, `docs/epics/E4-tour-building.md`, this plan
 
-- [ ] **Step 1:** Handbook chapter 4, new section "See how long the tour is" after "Gaps are filled for you": the distance beside **Define leg**, the summary below the list, what "≥" and "at least" mean, that climbs are not included. It refers to the picture of the filled gaps, which shows both. Chapter 2, "Choosing a start and a destination": one sentence that the distance appears, with a link.
-- [ ] **Step 2:** `architecture.md`, "Frontend data flow": distances are measured from the plan's lines on every change and never saved; the diagram gets the summary. Glossary: **Tour summary** ("Distance of the whole tour and its shares of official routes and calculated ways."). E4: S4.3 `Status: done`.
+- [x] **Step 1:** Handbook chapter 4, new section "See how long the tour is" after "Gaps are filled for you": the distance beside **Define leg**, the summary below the list, what "≥" and "at least" mean, that climbs are not included. It refers to the picture of the filled gaps, which shows both. Chapter 2, "Choosing a start and a destination": one sentence that the distance appears, with a link.
+- [x] **Step 2:** `architecture.md`, "Frontend data flow": distances are measured from the plan's lines on every change and never saved; the diagram gets the summary. Glossary: **Tour summary** ("Distance of the whole tour and its shares of official routes and calculated ways."). E4: S4.3 `Status: done`.
 - [ ] **Step 3:** Run `./gradlew handbookScreenshots` and look at every changed picture.
 - [ ] **Step 4:** Run `./gradlew build` in `backend/` → passes. Set **Status** to `finished`.
 - [ ] **Step 5: Commit** `docs: S4.3 handbook and documentation`.
