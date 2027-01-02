@@ -81,15 +81,15 @@
   export function createTourSummary(): { element: HTMLElement; show(plan: Plan): void };
   ```
 
-- [ ] **Step 1:** Write the failing tests.
+- [x] **Step 1:** Write the failing tests.
   - `kilometres`: `0` → `0 km`; `40` → `0 km`; `4_240` → `4.2 km`; `9_940` → `9.9 km`; `9_960` → `10 km`; `142_400` → `142 km`; `1_334_000` → `1334 km`
   - `percentages`: `[1, 1, 1]` → `[34, 33, 33]`; `[128, 14, 31]` → `[74, 8, 18]`; `[5, 0, 0]` → `[100, 0, 0]`; `[0, 0, 0]` → `[0, 0, 0]`
   - `tourSummary` (real plans, rows read as term and value): `is hidden with fewer than two waypoints`; `shows total and shares`; `says at least while a gap has no way` (`Total` starts with `at least`, row `Not routed yet` present); `leaves out kinds the tour does not have` (official only → rows `Total` and `Official routes`, value ends with `100 %`); `shows official routes with 0 km` (`0 km · 0 %`); `shows no percentages for a tour without length` (same place twice → `Total` `0 km`, `Official routes` `0 km`)
-- [ ] **Step 2:** Run `npx vitest run test/ui/distanceText.test.ts test/ui/tourSummary.test.ts` → FAIL, modules missing.
-- [ ] **Step 3:** Implement. `percentages` rounds down and gives the missing points to the largest remainders, the first one on a tie. The summary is a `section` with class `tour-summary` and `aria-label` "Tour summary" holding a `dl`; it is not a live region, so that arriving ways are not read out.
-- [ ] **Step 4:** In `main.ts` append it after the waypoint panel, show the plan once and on every change of the store. Style: values right-aligned, a thin line above, text size as the section lists.
-- [ ] **Step 5:** Run `npm test` and `npx tsc --noEmit` → PASS.
-- [ ] **Step 6: Commit** `feat: show the distance and shares of the tour`.
+- [x] **Step 2:** Run `npx vitest run test/ui/distanceText.test.ts test/ui/tourSummary.test.ts` → FAIL, modules missing.
+- [x] **Step 3:** Implement. `percentages` rounds down and gives the missing points to the largest remainders, the first one on a tie. The summary is a `section` with class `tour-summary` and `aria-label` "Tour summary" holding a `dl`; it is not a live region, so that arriving ways are not read out.
+- [x] **Step 4:** In `main.ts` append it after the waypoint panel, show the plan once and on every change of the store. Style: values right-aligned, a thin line above, text size as the section lists.
+- [x] **Step 5:** Run `npm test` and `npx tsc --noEmit` → PASS.
+- [x] **Step 6: Commit** `feat: show the distance and shares of the tour`.
 
 ### Task 3: Distance of each leg
 
