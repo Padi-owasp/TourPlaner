@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in review
+**Status:** in progress
 
 **Goal:** The rider sees the distance of each leg, the total, and the shares of official routes, calculated ways and stretches not routed yet.
 
@@ -52,17 +52,17 @@
   export function lengthOf(distance: Distance): number;
   ```
 
-- [ ] **Step 1:** Write the failing tests, with `at`, `position` and `length` of `test/route/geometry.ts` (values rounded to metres):
+- [x] **Step 1:** Write the failing tests, with `at`, `position` and `length` of `test/route/geometry.ts` (values rounded to metres):
   - `measures a leg without sections as unrouted`: waypoints 1000 m apart → `{ official: 0, calculated: 0, unrouted: 1000 }`
   - `measures a filled gap along its way`: a fill with a detour → `calculated` equals `length(fill)`, `unrouted` 0
   - `adds up sections, ways and open gaps`: waypoints at 0 and 2000 m, sections 100–500 and 700–1800, a straight fill for 0–100 → `{ official: 1500, calculated: 100, unrouted: 400 }`
   - `counts a stretch of up to 20 m as official`: sections 0–500 and 515–2000 → `{ official: 2000, calculated: 0, unrouted: 0 }`
   - `gives one entry per leg in tour order`: one stop → the ids of both legs in `from`/`to`; `sumOf` of both equals the sum per kind
   - `has no legs with fewer than two waypoints` → `[]`; `sumOf([])` is all 0
-- [ ] **Step 2:** Run `npx vitest run test/route/tourDistance.test.ts` in `frontend/` → FAIL, module missing.
-- [ ] **Step 3:** Implement the functions with the signatures above.
-- [ ] **Step 4:** Run `npx vitest run test/route` → PASS.
-- [ ] **Step 5: Commit** `feat: measure the legs of a tour`.
+- [x] **Step 2:** Run `npx vitest run test/route/tourDistance.test.ts` in `frontend/` → FAIL, module missing.
+- [x] **Step 3:** Implement the functions with the signatures above.
+- [x] **Step 4:** Run `npx vitest run test/route` → PASS.
+- [x] **Step 5: Commit** `feat: measure the legs of a tour`.
 
 ### Task 2: Summary below the waypoints
 
