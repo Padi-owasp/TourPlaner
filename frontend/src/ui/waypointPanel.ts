@@ -2,6 +2,8 @@ import type { Place } from '../plan/place';
 import { sectionsOf, waypointsInOrder } from '../plan/plan';
 import type { EndRole, Plan, PlanStore } from '../plan/planStore';
 import { waypointFromPlace } from '../plan/waypoint';
+import { legDistances, lengthOf, type LegDistance } from '../route/tourDistance';
+import { kilometres } from './distanceText';
 import { createPlaceSearchField, type PlaceSearchField, type WaypointSlot } from './placeSearchField';
 import { enableDragReorder } from './dragReorder';
 import { createLegLists, type LegActions } from './legLists';
@@ -15,9 +17,9 @@ type Row = { slot: WaypointSlot; stopIndex: number };
  * Builds the sidebar section "Waypoints": Start, the numbered stops and Destination, each a search
  * field, with a "+ Add stop" button between neighbours. The button opens an empty stop field that
  * exists only on the page until a place is chosen in it; it disappears when the focus leaves it.
- * When `legs` is given, a "Define leg" button is offered between two set waypoints, and below it the
- * collapsible list of the leg's sections, if it has any (see {@link createLegLists}); a list
- * expands by itself when the rider's edit adds a section. Set waypoints can be dragged by their
+ * When `legs` is given, "Define leg" and the distance of the leg stand between two set waypoints, and
+ * below them the collapsible list of the leg's sections, if it has any (see {@link createLegLists}); a
+ * list expands by itself when the rider's edit adds a section. Set waypoints can be dragged by their
  * handle to another place in the tour; starting a drag closes the empty stop field. Below the fields,
  * "Turn tour around" reverses the whole tour once two waypoints are set.
  */
@@ -123,21 +125,22 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
   };
 
   /**
-   * The gap in front of the row: "+ Add stop" and, between two set waypoints, "Define leg" followed
-   * by the leg's list of sections, if it has any.
+   * The gap in front of the row: "+ Add stop" and, between two set waypoints, "Define leg" and the
+   * distance, followed by the leg's list of sections, if it has any.
    */
-  const gapBefore = (row: Row, previous: Row, plan: Plan, expand: boolean): HTMLElement[] => {
+  const gapBefore = (row: Row, previous: Row, plan: Plan, distances: LegDistance[], expand: boolean): HTMLElement[] => {
     const gap = gaps.get(row.slot.key) ?? createGap();
     gaps.set(row.slot.key, gap);
     gap.add.onclick = () => openEmptyStop(row.stopIndex);
     const from = previous.slot.current(plan);
     const to = row.slot.current(plan);
     if (!legs || !legLists || !from || !to) {
-      gap.define.remove();
+      arrange(gap.element, [gap.add]);
       return [gap.element];
     }
     gap.define.onclick = () => legs.define(from.id, to.id);
-    gap.element.append(gap.define);
+    showDistance(gap.distance, distances.find((leg) => leg.from === from.id && leg.to === to.id)!);
+    arrange(gap.element, [gap.add, gap.define, gap.distance]);
     return sectionsOf(plan, from.id, to.id).length > 0
       ? [gap.element, legLists.listFor(from.id, to.id, plan, expand)]
       : [gap.element];
@@ -149,6 +152,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     legLists?.dropEmpty(plan);
     turnAround.hidden = waypointsInOrder(plan).length < 2;
     const wanted = rows(plan);
+    const distances = legDistances(plan);
     const keys = new Set(wanted.map((row) => row.slot.key));
     for (const [key, field] of fields) {
       if (!keys.has(key)) {
@@ -160,7 +164,7 @@ export function renderWaypointPanel(store: PlanStore, search: (query: string) =>
     arrange(
       list,
       wanted.flatMap((row, position) =>
-        position === 0 ? [fieldFor(row)] : [...gapBefore(row, wanted[position - 1], plan, expand), fieldFor(row)],
+        position === 0 ? [fieldFor(row)] : [...gapBefore(row, wanted[position - 1], plan, distances, expand), fieldFor(row)],
       ),
     );
   };
@@ -224,10 +228,10 @@ function createTurnAround(store: PlanStore): HTMLButtonElement {
   return button;
 }
 
-/** The buttons between two rows of the panel. */
-type Gap = { element: HTMLElement; add: HTMLButtonElement; define: HTMLButtonElement };
+/** The buttons and the distance between two rows of the panel. */
+type Gap = { element: HTMLElement; add: HTMLButtonElement; define: HTMLButtonElement; distance: HTMLElement };
 
-/** A gap holding a "+ Add stop" button; the "Define leg" button is added only when it applies. */
+/** A gap holding a "+ Add stop" button; "Define leg" and the distance are added only when they apply. */
 function createGap(): Gap {
   const element = document.createElement('div');
   element.className = 'waypoint-panel__gap';
@@ -241,8 +245,31 @@ function createGap(): Gap {
   define.type = 'button';
   define.className = 'add-stop define-leg';
   define.textContent = 'Define leg';
+  const distance = document.createElement('span');
+  distance.className = 'leg-distance';
   element.append(add);
-  return { element, add, define };
+  return { element, add, define, distance };
+}
+
+/**
+ * Shows the distance of the leg. While the leg has a gap without a way it reads "≥ 31 km", and
+ * "at least 31 km" in the tooltip and for screen readers.
+ */
+function showDistance(element: HTMLElement, leg: LegDistance): void {
+  const text = kilometres(lengthOf(leg));
+  if (leg.unrouted === 0) {
+    element.removeAttribute('title');
+    element.textContent = text;
+    return;
+  }
+  const visible = document.createElement('span');
+  visible.setAttribute('aria-hidden', 'true');
+  visible.textContent = `≥ ${text}`;
+  const spoken = document.createElement('span');
+  spoken.className = 'visually-hidden';
+  spoken.textContent = `at least ${text}`;
+  element.title = spoken.textContent;
+  element.replaceChildren(visible, spoken);
 }
 
 /**

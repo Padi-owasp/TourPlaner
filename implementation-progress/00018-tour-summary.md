@@ -101,17 +101,17 @@
 - Consumes: `legDistances`, `lengthOf`, `kilometres`.
 - Produces: `.leg-distance` in the row `.waypoint-panel__gap` between two set waypoints, after "Define leg".
 
-- [ ] **Step 1:** Write the failing tests (`describe('renderWaypointPanel leg distance')`):
+- [x] **Step 1:** Write the failing tests (`describe('renderWaypointPanel leg distance')`):
   - `shows the distance between two set waypoints`: with a fill, the row shows `kilometres` of its length and has no tooltip
   - `marks a leg with an open gap`: visible text `≥ 95 km` style, tooltip and accessible name `at least 95 km`
   - `updates when a way arrives`: `store.setFills` → the `≥` is gone
   - `shows no distance next to an empty stop field`
   - `keeps the focus on Define leg when a way arrives`: focus the button, `store.setFills` → `document.activeElement` is still the button. (Each redraw appends the button again, which takes the focus out of it.)
-- [ ] **Step 2:** Run `npx vitest run test/ui/waypointPanel.test.ts` → the new tests FAIL.
-- [ ] **Step 3:** Implement. Measure the plan once per redraw. Place the row's children with the existing `arrange`, so nodes in place are not moved. The visible text is `aria-hidden`; a visually hidden text carries "at least …" (new utility class `visually-hidden`).
-- [ ] **Step 4:** Style: `margin-left: auto`, `white-space: nowrap`, text size of `.add-stop`, normal weight.
-- [ ] **Step 5:** Run `npm test` and `npx tsc --noEmit` → PASS.
-- [ ] **Step 6: Commit** `feat: show the distance of each leg`.
+- [x] **Step 2:** Run `npx vitest run test/ui/waypointPanel.test.ts` → the new tests FAIL.
+- [x] **Step 3:** Implement. Measure the plan once per redraw. Place the row's children with the existing `arrange`, so nodes in place are not moved. The visible text is `aria-hidden`; a visually hidden text carries "at least …" (new utility class `visually-hidden`).
+- [x] **Step 4:** Style: `margin-left: auto`, `white-space: nowrap`, text size of `.add-stop`, normal weight.
+- [x] **Step 5:** Run `npm test` and `npx tsc --noEmit` → PASS.
+- [x] **Step 6: Commit** `feat: show the distance of each leg`.
 
 ### Task 4: In the browser
 
