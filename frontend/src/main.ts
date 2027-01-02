@@ -32,6 +32,7 @@ import { createGapNotice } from './ui/gapNotice';
 import { createLegModeBar } from './ui/legModeBar';
 import { renderHeader } from './ui/header';
 import { createStorageNotice } from './ui/storageNotice';
+import { createTourSummary } from './ui/tourSummary';
 import { renderWaypointPanel } from './ui/waypointPanel';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -110,6 +111,9 @@ legMode.subscribe(() => {
 });
 const legModeBar = createLegModeBar(legMode, (id) => findWaypoint(store.plan(), id)?.name ?? '');
 store.subscribe(() => legModeBar.refresh());
+const tourSummary = createTourSummary();
+tourSummary.show(store.plan());
+store.subscribe((plan) => tourSummary.show(plan));
 shell.sidebarContent.append(
   storageNotice.element,
   gapNotice.element,
@@ -119,6 +123,7 @@ shell.sidebarContent.append(
     // Called only after start-up, when the route layers exist.
     highlight: (ref) => routeLayers.highlight(ref),
   }),
+  tourSummary.element,
 );
 const map = createMap(
   shell.map,

@@ -35,7 +35,7 @@ export function joinsOf(plan: Plan): LngLat[][] {
 }
 
 /** Returns what lies between consecutive waypoints and sections, however short, in tour order. */
-function stretchesOf(plan: Plan): Gap[] {
+export function stretchesOf(plan: Plan): Gap[] {
   const order = waypointsInOrder(plan);
   return order.slice(1).flatMap((next, index) => {
     const previous = order[index]!;

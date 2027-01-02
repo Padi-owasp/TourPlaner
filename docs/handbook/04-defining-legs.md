@@ -101,6 +101,17 @@ Finding a way can take a moment, and several gaps are filled one after the other
 
 The ways are saved with your tour. When you open it again you see the same ways as before.
 
+## See how long the tour is
+
+As soon as two waypoints are set, you see how far you will ride; the picture above shows both places:
+
+- Beside **Define leg** stands the distance of that leg.
+- Below the waypoint list, a summary shows the **Total** of the tour, and how much of it follows **Official routes** and **Calculated ways**, in kilometres and percent.
+
+While a gap has no way, it counts with its straight line. The way you will ride there is longer, so the leg shows **≥** in front of its distance, the total says **at least**, and the summary shows the missing part as **Not routed yet**.
+
+The numbers follow every change of the tour. While you mark or adjust a section they stay as they are until you click **Apply**. Climbs are not included.
+
 ## When waypoints change
 
 Your sections follow the changes you make to the waypoints:

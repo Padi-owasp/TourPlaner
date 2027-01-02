@@ -15,6 +15,7 @@
 | Section | The part of a route the rider chose for a leg; a leg can have several sections. |
 | Gap | A stretch between two sections, or between a waypoint and a section, where the sections do not meet; it is filled with a calculated way. |
 | Calculated way | A quiet way for bikes between two points, calculated because no chosen route covers the stretch. It is not an official route. |
+| Tour summary | Distance of the whole tour and its shares of official routes and calculated ways. |
 | Segment | A continuous piece of the tour, either part of a route or a calculated way. |
 | Stage | One day's ride. |
 | Stage end | Where a stage ends and the rider spends the night. |

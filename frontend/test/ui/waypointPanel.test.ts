@@ -3,6 +3,7 @@ import type { Place } from '../../src/plan/place';
 import { createPlanStore, type PlanStore } from '../../src/plan/planStore';
 import { waypointFromPlace } from '../../src/plan/waypoint';
 import type { Section } from '../../src/plan/section';
+import { gapsOf } from '../../src/route/gaps';
 import type { LegActions } from '../../src/ui/legLists';
 import { renderWaypointPanel } from '../../src/ui/waypointPanel';
 
@@ -97,6 +98,66 @@ describe('renderWaypointPanel Define leg', () => {
     store.setEnd('destination', waypointFromPlace(bern));
 
     expect([...plain.querySelectorAll('button')].some((b) => b.textContent === 'Define leg')).toBe(false);
+  });
+});
+
+describe('renderWaypointPanel leg distance', () => {
+  let store: PlanStore;
+  let panel: HTMLElement;
+  const distances = () => [...panel.querySelectorAll<HTMLElement>('.leg-distance')];
+  /** What the rider sees of the distance, without the text meant for screen readers only. */
+  const visibleText = (element: HTMLElement) => {
+    const copy = element.cloneNode(true) as Element;
+    copy.querySelectorAll('.visually-hidden').forEach((hidden) => hidden.remove());
+    return copy.textContent;
+  };
+  const fillGaps = () => store.setFills(gapsOf(store.plan()).map(({ start, end }) => [start, end]));
+
+  beforeEach(() => {
+    store = createPlanStore();
+    panel = renderWaypointPanel(store, async () => [], { define: () => {}, highlight: () => {}, edit: () => {} });
+    document.body.replaceChildren(panel);
+    store.setEnd('start', waypointFromPlace(zurich));
+    store.setEnd('destination', waypointFromPlace(bern));
+  });
+
+  it('shows the distance between two set waypoints', () => {
+    fillGaps();
+
+    expect(distances()).toHaveLength(1);
+    expect(visibleText(distances()[0]!)).toBe('95 km');
+    expect(accessibleName(distances()[0]!)).toBe('95 km');
+    expect(distances()[0]!.title).toBe('');
+    expect(distances()[0]!.previousElementSibling!.textContent).toBe('Define leg');
+  });
+
+  it('marks a leg with an open gap', () => {
+    expect(visibleText(distances()[0]!)).toBe('≥ 95 km');
+    expect(distances()[0]!.title).toBe('at least 95 km');
+    expect(accessibleName(distances()[0]!)).toBe('at least 95 km');
+  });
+
+  it('updates when a way arrives', () => {
+    expect(visibleText(distances()[0]!)).toContain('≥');
+
+    fillGaps();
+
+    expect(visibleText(distances()[0]!)).not.toContain('≥');
+  });
+
+  it('shows no distance next to an empty stop field', () => {
+    panel.querySelector<HTMLButtonElement>('.add-stop')!.click();
+
+    expect(distances()).toHaveLength(0);
+  });
+
+  it('keeps the focus on Define leg when a way arrives', () => {
+    const define = panel.querySelector<HTMLButtonElement>('.define-leg')!;
+    define.focus();
+
+    fillGaps();
+
+    expect(document.activeElement).toBe(define);
   });
 });
 
