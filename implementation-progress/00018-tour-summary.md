@@ -123,12 +123,12 @@
 
 Each test chooses a tour, then moves its waypoints in `localStorage` onto the meridian 8.0° E and reloads, so that lengths are known (0.1° of latitude = 11.12 km). Each test uses latitudes of its own, because the application keeps calculated ways.
 
-- [ ] **Step 1:** Write the tests:
+- [x] **Step 1:** Write the tests:
   - `showsDistancesAndShares`: waypoints at 47.0 and 47.3, a section 47.1–47.2 → leg `33 km`, `Total` `33 km`, `Official routes` `11 km · 33 %`, `Calculated ways` `22 km · 67 %`, no `Not routed yet`; the same after another reload
   - `saysAtLeastUntilTheWayIsFound`: BRouter busy, waypoints at 46.0 and 46.3 → leg `≥ 33 km`, `Total` `at least 33 km`, `Not routed yet` `33 km · 100 %`; after `FakeBRouter.reset` the leg becomes `33 km` and `Not routed yet` disappears (wait up to 40 s, the page pauses up to 8 s between attempts)
   - `aLongLegFitsIntoItsRow`: `noPath`, waypoints at 40.0 and 52.0 → `≥ 1334 km`; its box ends within the panel and overlaps vertically with "Define leg"
-- [ ] **Step 2:** Run `./gradlew quarkusIntTest --tests '*TourSummaryIT' -Dquarkus.quinoa.run-tests=false` in `backend/` → PASS; a failure is a bug in Tasks 1–3 and fixed there, with a unit test first.
-- [ ] **Step 3: Commit** `test: tour summary in the browser`.
+- [x] **Step 2:** Run `./gradlew quarkusIntTest --tests '*TourSummaryIT' -Dquarkus.quinoa.run-tests=false` in `backend/` → PASS; a failure is a bug in Tasks 1–3 and fixed there, with a unit test first.
+- [x] **Step 3: Commit** `test: tour summary in the browser`.
 
 ### Task 5: Handbook and documentation
 

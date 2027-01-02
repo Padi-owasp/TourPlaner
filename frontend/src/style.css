@@ -475,8 +475,26 @@ button:focus-visible {
 
 .waypoint-panel__gap {
   display: flex;
-  gap: 1rem;
+  gap: 0.25rem;
   align-items: baseline;
+}
+
+/* The space between the two buttons; it gives way when a long distance needs the room. */
+.waypoint-panel__gap::before {
+  content: '';
+  flex: 0 1 1.25rem;
+}
+
+.waypoint-panel__gap .add-stop {
+  flex: none;
+}
+
+.waypoint-panel__gap .add-stop:not(.define-leg) {
+  order: -1;
+}
+
+.waypoint-panel__gap .define-leg {
+  margin-left: 0;
 }
 
 .leg-sections {
