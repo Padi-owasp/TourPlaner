@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** in progress
+**Status:** finished
 
 **Goal:** The rider sees the distance of each leg, the total, and the shares of official routes, calculated ways and stretches not routed yet.
 
@@ -137,6 +137,6 @@ Each test chooses a tour, then moves its waypoints in `localStorage` onto the me
 
 - [x] **Step 1:** Handbook chapter 4, new section "See how long the tour is" after "Gaps are filled for you": the distance beside **Define leg**, the summary below the list, what "≥" and "at least" mean, that climbs are not included. It refers to the picture of the filled gaps, which shows both. Chapter 2, "Choosing a start and a destination": one sentence that the distance appears, with a link.
 - [x] **Step 2:** `architecture.md`, "Frontend data flow": distances are measured from the plan's lines on every change and never saved; the diagram gets the summary. Glossary: **Tour summary** ("Distance of the whole tour and its shares of official routes and calculated ways."). E4: S4.3 `Status: done`.
-- [ ] **Step 3:** Run `./gradlew handbookScreenshots` and look at every changed picture.
-- [ ] **Step 4:** Run `./gradlew build` in `backend/` → passes. Set **Status** to `finished`.
-- [ ] **Step 5: Commit** `docs: S4.3 handbook and documentation`.
+- [x] **Step 3:** Run `./gradlew handbookScreenshots` and look at every changed picture.
+- [x] **Step 4:** Run `./gradlew build` in `backend/` → passes. Set **Status** to `finished`.
+- [x] **Step 5: Commit** `docs: S4.3 handbook and documentation`.
